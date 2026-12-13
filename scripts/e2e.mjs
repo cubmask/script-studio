@@ -25,7 +25,7 @@ try {
   await page.reload();
   await page.waitForSelector('.page svg', { timeout: 60000 });
 
-  const langs = ['Arabic', 'Hebrew', 'Persian (Farsi)', 'Thai', 'Vietnamese', 'Amharic', 'Korean', 'Japanese'];
+  const langs = ['Arabic', 'Hebrew', 'Persian (Farsi)', 'Urdu', 'Hindi', 'Punjabi (Gurmukhi)', 'Punjabi (Shahmukhi)', 'Thai', 'Vietnamese', 'Amharic', 'Korean', 'Japanese'];
   const modes = [['Characters', 'character'], ['Words', 'word'], ['Text', 'text']];
   for (const lang of langs) {
     await page.locator('.lang', { hasText: lang }).click();
@@ -40,7 +40,7 @@ try {
         warnings: Array.from(document.querySelectorAll('.notices p')).map((p) => p.textContent),
         pageno: document.querySelector('.pageno')?.textContent,
       }));
-      const slug = `${lang.split(' ')[0].toLowerCase()}-${mode}`;
+      const slug = `${lang.toLowerCase().replace(' (farsi)', '').replace(/[^a-z]+/g, '-').replace(/-$/, '')}-${mode}`;
       await page.locator('.page').first().screenshot({ path: path.join(out, `${slug}-preview.png`) });
       const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: 'Download PDF' }).click()]);
       const pdfPath = path.join(out, `${slug}.pdf`);
@@ -213,6 +213,21 @@ try {
   results.push({ r3managerPhoneOverflow: modalOverflow });
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 900 });
+
+  // Hindi, Urdu, Punjabi: transliteration, conjunct cells, Nastaliq guide
+  await useSet('Hindi', 'Beginner words');
+  await page.getByLabel(/Add automatic/).check();
+  const hiT = await feature('hindi-translit');
+  if (!/pānī|kitāba/.test(hiT.text)) errors.push('Hindi transliteration not shown');
+  await page.getByLabel(/Add automatic/).uncheck();
+  await useSet('Punjabi (Gurmukhi)', 'Subjoined');
+  await page.selectOption('#guide', 'square');
+  await feature('punjabi-pairin-square');
+  await page.selectOption('#guide', 'auto');
+  await useSet('Urdu', 'Beginner sentences');
+  await feature('urdu-nastaliq-text');
+  await useSet('Punjabi (Shahmukhi)', 'Numbers 1');
+  await feature('shahmukhi-numbers');
 
   // Release 4: stroke order, activities, practice window
   await page.locator('.lang', { hasText: 'Japanese' }).click();

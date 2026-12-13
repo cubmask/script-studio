@@ -108,7 +108,8 @@ describe('library inventories', () => {
     expect([count('arabic', 'ar-alphabet'), count('persian', 'fa-alphabet'), count('hebrew', 'he-alefbet'), count('vietnamese', 'vi-alphabet')]).toEqual([28, 32, 22, 29]);
   });
   it('every language has every library category except where noted', () => {
-    for (const id of LANGUAGE_ORDER) expect(new Set(LIBRARY[id].map((s) => s.category)).size).toBeGreaterThanOrEqual(8);
+    // Shahmukhi is deliberately short: spelling varies, so only sets that can be stated confidently are included.
+    for (const id of LANGUAGE_ORDER) expect(new Set(LIBRARY[id].map((s) => s.category)).size).toBeGreaterThanOrEqual(id === 'shahmukhi' ? 5 : 8);
   });
 });
 

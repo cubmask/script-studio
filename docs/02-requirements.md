@@ -68,3 +68,13 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 | FR-43 | Activities: trace, write from memory, recognition, dictation, progressive (trace → copy → recall), each with an answer key where it has answers | ✅ |
 | FR-44 | Practice window: Write (canvas + stroke demo), Recognise and recall (multiple choice from the learner's own data), Listen and write (dictation player) | ✅ |
 | FR-45 | Stroke check reports order, count and direction only, and says it is not handwriting recognition | ✅ |
+
+## Hindi, Urdu and Punjabi additions
+| ID | Requirement | Status |
+|---|---|---|
+| FR-46 | Hindi (Devanagari): two OFL fonts, head-line guide, conjuncts and reordered vowel signs from the shaper, conjuncts kept in one cell, Devanagari digits | ✅ |
+| FR-47 | Urdu: Nastaliq by default (Noto Nastaliq Urdu, Gulzar) plus Naskh, Nastaliq guide without a Naskh tooth line, taller rows, Urdu digit forms, aʿrāb layer | ✅ |
+| FR-48 | Punjabi in Gurmukhi (default) and Shahmukhi (separate entry, Nastaliq), subjoined letters kept in one cell, ݨ covered | ✅ |
+| FR-49 | Optional letter-by-letter transliteration for Devanagari and Gurmukhi, labelled as a spelling key and not a pronunciation guide; none for Urdu and Shahmukhi | ✅ |
+| FR-50 | Learning sets for all four; Shahmukhi deliberately limited to content that can be stated confidently | ✅ |
+| FR-51 | Audio never uses a Gurmukhi voice for Shahmukhi or the reverse | ✅ |

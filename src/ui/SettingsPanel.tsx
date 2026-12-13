@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { isCellGuide, type GuideId, type WorksheetConfig } from '../engine/types';
+import { resolveGuide } from '../engine/layout';
+import type { LanguageAdapter } from '../languages';
+import type { Presets } from './App';
+import { Field, Segmented, Slider, Stepper, Toggle } from './controls';
+
+export const GUIDE_LABELS: Record<GuideId, string> = {
+  square: 'Plain squares', cross: 'Cross-centred squares', diagonal: 'Squares with diagonals', nine: 'Nine-part squares',
+  genko: 'Genkō yōshi (manuscript)', 'syllable-block': 'Syllable-block grid',
+  baseline: 'Baseline + midline', ruled: 'Ruled line', 'four-line': 'Four-line (ascender / x-height / baseline / descender)',
+  'three-line': 'Three-line (body, dotted middle, baseline)', connected: 'Connected-script lines', 'thai-zones': 'Thai mark zones', blank: 'Blank writing space',
+};
+
+interface Props {
+  cfg: WorksheetConfig; adapter: LanguageAdapter; update: (p: Partial<WorksheetConfig>) => void;
+  presets: Presets; savePreset: (n: string) => void; loadPreset: (n: string) => void; deletePreset: (n: string) => void;
+}
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+export function SettingsPanel({ cfg, adapter, update, presets, savePreset, loadPreset, deletePreset }: Props) {
+  const guide = resolveGuide(cfg, adapter);
+  const recommended = adapter.recommendedGuide[cfg.mode];
+  const cell = isCellGuide(guide);
+  const [presetName, setPresetName] = useState('');
+  const isText = cfg.mode === 'text';
+
+  return (
+    <div className="panel-body">
+      <h2 className="panel-title">Writing guide</h2>
+      <Field label="Guide" htmlFor="guide">
+        <select id="guide" value={cfg.guide === 'auto' ? 'auto' : guide} onChange={(e) => update({ guide: e.target.value as GuideId | 'auto' })}>
+          <option value="auto">Recommended: {GUIDE_LABELS[recommended]}</option>
+          {adapter.guides.map((g) => <option key={g} value={g}>{GUIDE_LABELS[g]}{g === recommended ? ' ★' : ''}</option>)}
+        </select>
+      </Field>
+      <Field label="Font" htmlFor="font">
+        <select id="font" value={cfg.fontId || adapter.fonts[0].id} onChange={(e) => update({ fontId: e.target.value })}>
+          {adapter.fonts.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+        </select>
+      </Field>
+      {cell ? (
+        <Field label="Cell size" htmlFor="cell"><Slider id="cell" min={8} max={40} value={cfg.cellMm} onChange={(cellMm) => update({ cellMm })} format={(v) => `${v} mm`} /></Field>
+      ) : (
+        <Field label="Line height" htmlFor="rowh"><Slider id="rowh" min={8} max={40} value={cfg.rowHeightMm} onChange={(rowHeightMm) => update({ rowHeightMm })} format={(v) => `${v} mm`} /></Field>
+      )}
+      <Field label="Character size" htmlFor="gscale" hint="Share of the cell or line the script fills">
+        <Slider id="gscale" min={0.4} max={0.95} step={0.01} value={cfg.glyphScale} onChange={(glyphScale) => update({ glyphScale })} format={pct} />
+      </Field>
+
+      <h2 className="panel-title">Practice positions</h2>
+      <p className="hint">{isText ? 'Each line of text gets a model row, tracing rows, then blank rows.' : 'Each row starts with model copies, then tracing, then blank space.'}</p>
+      <div className="grid2">
+        <Field label="Model" htmlFor="m"><Stepper id="m" min={0} max={isText ? 1 : 10} value={cfg.modelCount} onChange={(modelCount) => update({ modelCount })} /></Field>
+        <Field label="Dark trace" htmlFor="d"><Stepper id="d" min={0} max={10} value={cfg.darkTraceCount} onChange={(darkTraceCount) => update({ darkTraceCount })} /></Field>
+        <Field label="Light trace" htmlFor="l"><Stepper id="l" min={0} max={10} value={cfg.lightTraceCount} onChange={(lightTraceCount) => update({ lightTraceCount })} /></Field>
+        <Field label={isText ? 'Blank rows' : 'Blank slots'} htmlFor="b" hint={isText ? undefined : cell ? 'Cells always fill the row' : '0 = fill the row'}>
+          <Stepper id="b" min={0} max={20} value={cfg.blankCount} onChange={(blankCount) => update({ blankCount })} />
+        </Field>
+      </div>
+      {!isText && <Field label="Rows per item" htmlFor="rows"><Stepper id="rows" min={1} max={8} value={cfg.rowsPerUnit} onChange={(rowsPerUnit) => update({ rowsPerUnit })} /></Field>}
+      <Field label="Dark trace opacity" htmlFor="dop"><Slider id="dop" min={0} max={1} step={0.01} value={cfg.darkOpacity} onChange={(darkOpacity) => update({ darkOpacity })} format={pct} /></Field>
+      <Field label="Light trace opacity" htmlFor="lop"><Slider id="lop" min={0} max={1} step={0.01} value={cfg.lightOpacity} onChange={(lightOpacity) => update({ lightOpacity })} format={pct} /></Field>
+      <Field label="Trace style" htmlFor="ts">
+        <Segmented label="Trace style" value={cfg.traceStyle} onChange={(traceStyle) => update({ traceStyle })}
+          options={[{ value: 'fill', label: 'Faded' }, { value: 'outline', label: 'Outline' }, { value: 'dotted', label: 'Dotted' }]} />
+      </Field>
+
+      <h2 className="panel-title">Page</h2>
+      <div className="grid2">
+        <Field label="Paper" htmlFor="paper">
+          <select id="paper" value={cfg.paper} onChange={(e) => update({ paper: e.target.value as WorksheetConfig['paper'] })}>
+            <option value="a4">A4</option><option value="letter">US Letter</option>
+          </select>
+        </Field>
+        <Field label="Orientation" htmlFor="ori">
+          <select id="ori" value={cfg.orientation} onChange={(e) => update({ orientation: e.target.value as WorksheetConfig['orientation'] })}>
+            <option value="portrait">Portrait</option><option value="landscape">Landscape</option>
+          </select>
+        </Field>
+      </div>
+      <Field label="Header" htmlFor="hdr">
+        <select id="hdr" value={cfg.header} onChange={(e) => update({ header: e.target.value as WorksheetConfig['header'] })}>
+          <option value="both">Title + name, date, class</option><option value="title">Title only</option>
+          <option value="fields">Name, date, class only</option><option value="none">None</option>
+        </select>
+      </Field>
+      {(cfg.header === 'both' || cfg.header === 'title') && (
+        <Field label="Title" htmlFor="title"><input id="title" type="text" value={cfg.title} placeholder={`${adapter.name} practice`} onChange={(e) => update({ title: e.target.value })} /></Field>
+      )}
+      <Toggle checked={cfg.pageNumbers} onChange={(pageNumbers) => update({ pageNumbers })} label="Page numbers" />
+      <Toggle checked={cfg.showAnnotations} onChange={(showAnnotations) => update({ showAnnotations })} label="Print readings and meanings you supplied" />
+
+      <details className="advanced">
+        <summary>Advanced</summary>
+        <Field label="Margins" htmlFor="mar"><Slider id="mar" min={5} max={30} value={cfg.marginMm} onChange={(marginMm) => update({ marginMm })} format={(v) => `${v} mm`} /></Field>
+        {!cell && <Field label="Space between copies" htmlFor="gap"><Slider id="gap" min={0.1} max={2} step={0.05} value={cfg.slotGap} onChange={(slotGap) => update({ slotGap })} format={pct} /></Field>}
+      </details>
+
+      <h2 className="panel-title">Presets</h2>
+      <div className="preset-row">
+        <input type="text" aria-label="Preset name" placeholder="Preset name" value={presetName} onChange={(e) => setPresetName(e.target.value)} />
+        <button disabled={!presetName.trim()} onClick={() => { savePreset(presetName.trim()); setPresetName(''); }}>Save preset</button>
+      </div>
+      {Object.keys(presets).length > 0 && (
+        <ul className="preset-list">
+          {Object.keys(presets).map((n) => (
+            <li key={n}><button className="link" onClick={() => loadPreset(n)}>{n}</button><button className="link danger" aria-label={`Delete preset ${n}`} onClick={() => deletePreset(n)}>×</button></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,98 @@
+# Part 3 — Solution architecture
+
+## System context
+```mermaid
+flowchart LR
+  user([Learner / teacher]) -->|text, settings| app[Script Studio<br/>static web app in the browser]
+  app -->|vector PDF download| user
+  app -->|print dialog| printer[(Printer)]
+  host[(Static host or local server)] -->|HTML, JS, WASM, fonts| app
+  app -.->|localStorage: settings, texts, presets| store[(Browser storage)]
+```
+There is no backend. All text processing, shaping, layout and PDF creation run in the browser, so a learner's material never leaves the device.
+
+## Logical components
+```mermaid
+flowchart TB
+  subgraph UI[UI — React]
+    CP[ContentPanel] --- SP[SettingsPanel] --- PP[PreviewPanel]
+  end
+  subgraph Engine[Engine — framework-free TypeScript]
+    C[content.ts<br/>parse, segment, dedupe]
+    L[layout.ts<br/>guides, rows, pagination]
+    F[fonts.ts<br/>HarfBuzz shaping + bidi]
+    S[svg.ts<br/>preview renderer]
+    P[pdf.ts<br/>vector PDF renderer]
+  end
+  subgraph Lang[Language adapters]
+    A1[arabic] & A2[hebrew] & A3[persian] & A4[thai] & A5[vietnamese] & A6[amharic] & A7[korean] & A8[japanese]
+  end
+  UI --> C --> L
+  L --> F
+  L --> M[(DocumentModel<br/>pages of primitives)]
+  M --> S --> PP
+  M --> P --> PP
+  Lang --> C & L
+  Fonts[(OFL fonts)] --> F
+```
+
+## Worksheet-generation flow
+1. **Input** (text, `word | reading | meaning` lines) → `adapter.normalize` (NFC; composes Vietnamese diacritics and Hangul jamo).
+2. Optional `adapter.stripMarks` (harakat / niqqud).
+3. **Units** by mode: `adapter.characters` (letter graphemes), list items or `adapter.words` (ICU segmentation for Thai/Japanese), or paragraphs.
+4. **Metrics**: the chosen font's ink extents for the adapter's reference letters (body, ascender, descender) and every unit, so guides fit the real letters and no mark clips.
+5. **Layout**: the guide decides cell rows (one grapheme per cell) or line rows (one shaped run per slot). Slots get kinds model → dark → light → blank; RTL fills from the right.
+6. **Pagination** keeps each item's block together.
+7. The **DocumentModel** (lines, rects, positioned glyph ids) is drawn by `svg.ts` for the preview and `pdf.ts` for export, so they cannot disagree.
+
+## Language-adapter architecture
+`src/languages/types.ts` defines `LanguageAdapter`: direction, ISO script, BCP-47 locale, joining flag, em-box flag, fonts (with licence and source), recommended guide per mode, allowed guides, guide metric reference letters, optional marks layer (`marksLabel`, `stripMarks`), `normalize`, `characters`, `words`, `cells`, capability flags (stroke order, transliteration, audio, each with an honest note), notes, samples and size defaults. The engine and UI never branch on a language id. To add a language: write one adapter, drop its fonts in `public/fonts`, register it in `src/languages/index.ts`.
+
+## PDF-generation architecture
+- **Shaping:** HarfBuzz (WebAssembly, `harfbuzzjs`) applies OpenType GSUB/GPOS for every script — joining, ligatures, mark positioning, stacking.
+- **Bidi:** `bidi-js` (UAX #9) splits mixed-direction lines into runs; each run is shaped in its direction and runs are reordered visually (rule L2).
+- **Vector output:** each glyph outline from HarfBuzz becomes a PDF Form XObject (quadratic curves converted to cubic), drawn with a transform per placement. Repeated characters reuse one XObject, so a full page of tracing costs ~20–50 KB. Streams are Flate-compressed; opacity uses ExtGState. Written with `pdf-lib` low-level APIs.
+- **Trade-off:** text is drawn as outlines, so it is not selectable or searchable in the PDF (see ADR-3).
+
+## Data model
+```ts
+WorksheetConfig { language, mode, guide|'auto', fontId, paper, orientation, marginMm, cellMm, rowHeightMm,
+  glyphScale, slotGap, rowsPerUnit, modelCount, darkTraceCount, lightTraceCount, blankCount,
+  darkOpacity, lightOpacity, traceStyle, marks, dedupe, header, title, pageNumbers, showAnnotations }
+ContentUnit { text; reading?; meaning? }          // user data kept verbatim
+DocumentModel { pages: PageModel[]; title; warnings; guide }
+PageModel { width; height; items: (LinePrim | RectPrim | GlyphsPrim)[] }   // pt, y down
+GlyphsPrim { fontKey; scale; glyphs: {gid,x,y}[]; color; opacity; style: fill|outline|dotted; text }
+```
+Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`, `ss.theme`.
+
+## Component responsibilities
+| Component | Responsibility |
+|---|---|
+| `engine/fonts.ts` | Load fonts, shape with HarfBuzz, bidi line shaping, glyph extents/paths, caches |
+| `engine/content.ts` | Parse input lines and annotations, build units per mode, de-duplicate |
+| `engine/layout.ts` | Guide resolution, script metrics, cell and line rows, header/footer, pagination, warnings |
+| `engine/svg.ts` | DocumentModel page → SVG (`<use>` of shared glyph paths) |
+| `engine/pdf.ts` | DocumentModel → vector PDF |
+| `engine/generate.ts` | Public API: `ensureFonts`, `generate` |
+| `languages/*` | Script rules, fonts, guides, samples, capability notes |
+| `ui/*` | Panels, controls, persistence, print, download |
+
+## Technology selection
+| Need | Choice | Why |
+|---|---|---|
+| Complex-script shaping | HarfBuzz WASM | Reference OpenType shaper used by Chrome, Firefox, Android; handles all eight scripts. Basic JS PDF libraries (pdf-lib/fontkit, jsPDF) do not shape Arabic or Thai reliably. |
+| PDF | pdf-lib (low-level) + own content streams | Small, MIT, runs in the browser; we only need vector paths. |
+| Bidi | bidi-js | Complete UAX #9, MIT, tiny. |
+| Segmentation | `Intl.Segmenter` | Built-in ICU grapheme and dictionary word breaking; no data to ship. |
+| UI | React 19 + TypeScript + Vite, plain CSS | Small, typed, fast builds; no CSS framework needed. |
+| Tests | Vitest (unit/layout/PDF) + Playwright-core with Chrome (end-to-end) + Poppler for raster comparison | |
+| Fonts | Noto (Naskh Arabic, Sans Hebrew, Serif Hebrew, Sans Thai Looped, Sans, Sans Ethiopic, Sans JP), Vazirmatn, Sarabun, Andika, Abyssinica SIL, Nanum Gothic/Myeongjo, Klee One — all SIL OFL 1.1 | Free to embed and redistribute; script-appropriate learner styles. |
+
+## Architecture Decision Records
+- **ADR-1 Client-only, no server.** Privacy (local-first), zero infrastructure, deployable to any static host. Cost: first load of large CJK fonts (Klee One 8.7 MB, Noto Sans JP 9.6 MB), loaded only when Japanese is chosen.
+- **ADR-2 One layout model, two renderers.** Preview (SVG) and PDF draw identical primitives; verified by raster comparison.
+- **ADR-3 Glyph outlines instead of embedded text in the PDF.** Guarantees the shaped result is exactly what prints, in every viewer, without relying on the viewer's shaping. Cost: no selectable text. Planned: an invisible text layer (ToUnicode) in a later release.
+- **ADR-4 Guides measured from the font.** Guide lines are placed from the ink of reference letters in the chosen font (e.g. Hebrew ב/ל/ק, Thai อ/ป/ฎ, Arabic س/ا/ن), and row size from the actual content, so swapping fonts never misaligns guides or clips marks.
+- **ADR-5 Never invent linguistic data.** No automatic readings, tones or stroke order in R1; user-supplied readings are printed verbatim; unsupported features are labelled.
+- **ADR-6 Cell vs line guides.** Square cells for em-box scripts (CJK, Hangul) and optionally Ethiopic; writing lines for connected and mark-stacking scripts; choosing cells for a connected script shows a warning.

@@ -1,0 +1,261 @@
+{
+  "results": [
+    {
+      "lang": "Arabic",
+      "mode": "character",
+      "previewPages": 4,
+      "glyphUses": 324,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 30721,
+      "pdfFile": "script-studio-arabic-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Arabic",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 315,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 28506,
+      "pdfFile": "script-studio-arabic-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Arabic",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 427,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 27707,
+      "pdfFile": "script-studio-arabic-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Hebrew",
+      "mode": "character",
+      "previewPages": 3,
+      "glyphUses": 221,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 24792,
+      "pdfFile": "script-studio-hebrew-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Hebrew",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 273,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 21933,
+      "pdfFile": "script-studio-hebrew-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Hebrew",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 222,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 19877,
+      "pdfFile": "script-studio-hebrew-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "mode": "character",
+      "previewPages": 4,
+      "glyphUses": 273,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 38442,
+      "pdfFile": "script-studio-persian-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 206,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 27065,
+      "pdfFile": "script-studio-persian-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "mode": "text",
+      "previewPages": 1,
+      "glyphUses": 158,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 20266,
+      "pdfFile": "script-studio-persian-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Thai",
+      "mode": "character",
+      "previewPages": 5,
+      "glyphUses": 340,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 52264,
+      "pdfFile": "script-studio-thai-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Thai",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 276,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 31420,
+      "pdfFile": "script-studio-thai-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Thai",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 280,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 29278,
+      "pdfFile": "script-studio-thai-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Vietnamese",
+      "mode": "character",
+      "previewPages": 3,
+      "glyphUses": 235,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 30992,
+      "pdfFile": "script-studio-vietnamese-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Vietnamese",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 175,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 23741,
+      "pdfFile": "script-studio-vietnamese-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Vietnamese",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 231,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 22144,
+      "pdfFile": "script-studio-vietnamese-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Amharic",
+      "mode": "character",
+      "previewPages": 2,
+      "glyphUses": 174,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 23896,
+      "pdfFile": "script-studio-amharic-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Amharic",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 188,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 24551,
+      "pdfFile": "script-studio-amharic-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Amharic",
+      "mode": "text",
+      "previewPages": 1,
+      "glyphUses": 140,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 18487,
+      "pdfFile": "script-studio-amharic-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Korean",
+      "mode": "character",
+      "previewPages": 2,
+      "glyphUses": 188,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 27516,
+      "pdfFile": "script-studio-korean-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Korean",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 205,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 28786,
+      "pdfFile": "script-studio-korean-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Korean",
+      "mode": "text",
+      "previewPages": 1,
+      "glyphUses": 129,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 25912,
+      "pdfFile": "script-studio-korean-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Japanese",
+      "mode": "character",
+      "previewPages": 1,
+      "glyphUses": 102,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 25773,
+      "pdfFile": "script-studio-japanese-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Japanese",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 164,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 45342,
+      "pdfFile": "script-studio-japanese-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Japanese",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 144,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 32679,
+      "pdfFile": "script-studio-japanese-text.pdf",
+      "warnings": []
+    },
+    {
+      "layout": "desktop",
+      "horizontalOverflow": false
+    },
+    {
+      "layout": "tablet-landscape",
+      "horizontalOverflow": false
+    },
+    {
+      "layout": "tablet-portrait",
+      "horizontalOverflow": false
+    },
+    {
+      "layout": "phone",
+      "horizontalOverflow": false
+    }
+  ],
+  "errors": []
+}

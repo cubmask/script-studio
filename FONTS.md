@@ -1,0 +1,22 @@
+# Fonts and licences
+
+All bundled fonts are licensed under the SIL Open Font License 1.1, which allows embedding in PDFs and redistribution. Licence texts are in `public/fonts/licenses/`. Fonts were downloaded unmodified from the google/fonts repository.
+
+| File | Font | Used for | Upstream |
+|---|---|---|---|
+| NotoNaskhArabic.ttf | Noto Naskh Arabic | Arabic, Persian | github.com/notofonts/arabic |
+| Vazirmatn.ttf | Vazirmatn | Persian, Arabic | github.com/rastikerdar/vazirmatn |
+| NotoSansHebrew.ttf | Noto Sans Hebrew | Hebrew | github.com/notofonts/hebrew |
+| NotoSerifHebrew.ttf | Noto Serif Hebrew | Hebrew | github.com/notofonts/hebrew |
+| NotoSansThaiLooped.ttf | Noto Sans Thai Looped | Thai | github.com/notofonts/thai |
+| Sarabun-Regular.ttf | Sarabun | Thai | github.com/cadsondemak/Sarabun |
+| Andika-Regular.ttf | Andika (SIL) | Vietnamese | software.sil.org/andika |
+| NotoSans.ttf | Noto Sans | Vietnamese, interface labels | github.com/notofonts/latin-greek-cyrillic |
+| NotoSansEthiopic.ttf | Noto Sans Ethiopic | Amharic | github.com/notofonts/ethiopic |
+| AbyssinicaSIL-Regular.ttf | Abyssinica SIL | Amharic | software.sil.org/abyssinica |
+| NanumGothic-Regular.ttf | Nanum Gothic | Korean | hangeul.naver.com |
+| NanumMyeongjo-Regular.ttf | Nanum Myeongjo | Korean | hangeul.naver.com |
+| KleeOne-Regular.ttf | Klee One | Japanese | github.com/fontworks-fonts/Klee |
+| NotoSansJP.ttf | Noto Sans JP | Japanese | github.com/notofonts/noto-cjk |
+
+Code dependencies: HarfBuzz/harfbuzzjs (MIT), pdf-lib (MIT), bidi-js (MIT), React (MIT).

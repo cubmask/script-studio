@@ -1,0 +1,42 @@
+# Part 2 — Product requirements
+
+Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Status: ✅ done and tested in R1, ◐ partial, ⏳ planned.
+
+| ID | Feature | Description | Priority | Acceptance criteria | Status |
+|---|---|---|---|---|---|
+| FR-01 | Language selection | Arabic, Hebrew, Persian, Thai, Vietnamese, Amharic, Korean, Japanese | M | All eight selectable; each loads its own fonts, direction and guides | ✅ |
+| FR-02 | Custom native text | Type, paste or open a .txt file | M | Any Unicode text in the script is accepted, NFC-normalised, and printed unchanged | ✅ |
+| FR-03 | Character mode | Extract letters/graphemes, optional de-duplication preserving order | M | Marks stay with their base; duplicates removed only when enabled | ✅ |
+| FR-04 | Word mode | One item per line/comma, or automatic word segmentation (ICU for Thai, Japanese) | M | Arabic/Persian words stay joined; Vietnamese multi-syllable lines stay whole | ✅ |
+| FR-05 | Text mode | Paragraphs wrapped to the page, model + trace + blank rows | M | No line exceeds the content width; RTL lines right-aligned | ✅ |
+| FR-06 | Writing guides | 13 guides: 6 cell (square, cross, diagonal, nine, genkō, syllable-block) and 7 line (baseline, ruled, four-line, three-line, connected, Thai zones, blank) | M | Recommended guide per language/mode; cell grids not forced on connected scripts (warning if chosen) | ✅ |
+| FR-07 | Graduated practice | Model, dark-trace, light-trace and blank counts; opacity 0–100%; faded / outline / dotted tracing | M | Positions appear in that order; RTL from the right | ✅ |
+| FR-08 | Repetitions / rows | Rows per item 1–8 | M | Sequence continues across rows | ✅ |
+| FR-09 | Paper | A4 and US Letter, portrait and landscape, margins 5–30 mm | M | PDF page size equals paper size | ✅ |
+| FR-10 | Pagination | Automatic, keeps each item's practice block together | M | No glyph outside margins; no block split when it fits on a page | ✅ |
+| FR-11 | Header/footer | Title, Name/Date/Class, page numbers | M | Configurable on/off | ✅ |
+| FR-12 | Live preview | Debounced auto-update, page navigation, zoom, fit, full screen | M | Preview uses the same layout model as the PDF | ✅ |
+| FR-13 | PDF download | Vector, shaped outlines, no screenshots | M | Valid PDF, page count and size match preview | ✅ |
+| FR-14 | Print | Browser print of vector SVG pages at exact paper size | M | Print dialog opens with correct page size | ◐ (not tested on a physical printer) |
+| FR-15 | Diacritic visibility | Show/hide harakat (Arabic, Persian) and niqqud (Hebrew) | M | Maddah/hamza kept; letters unchanged | ✅ |
+| FR-16 | User readings | `text | reading | meaning` printed above the row | M | Stored and printed verbatim, never overwritten | ✅ |
+| FR-17 | Presets & persistence | Settings, text per language, named presets in localStorage | S | Survive reload; nothing sent to a server | ✅ |
+| FR-18 | Themes & responsive UI | Light/dark; desktop 3-pane, tablet 2-pane, phone tabs | M | No horizontal overflow at 390–1440 px | ✅ |
+| FR-19 | Honest capability notices | Per-language notes on stroke order, transliteration, audio | M | Unsupported features stated, never faked | ✅ |
+| FR-20 | Character families & inventories | Arabic positional tables, Amharic 7-order tables, Thai classes, jamo sets, kana tables | S | Verified against cited references | ⏳ R2 |
+| FR-21 | Transliteration & pronunciation | Revised Romanisation, Hepburn, Persian romanisation, IPA where reliable | S | Algorithmic only where deterministic; ambiguous readings asked of the user | ⏳ R2 |
+| FR-22 | Partial niqqud / progressive vowelling | Pointed → unpointed sequences | S | Same vocabulary in both forms on one sheet | ⏳ R2 |
+| FR-23 | Furigana layout, vertical Japanese | | S | | ⏳ R2/R4 |
+| FR-24 | CSV import with column mapping | UTF-8, native text, mapping of alternate headers | S | Round-trips all fields | ⏳ R3 |
+| FR-25 | Anki CSV export | Schema from the brief | S | Imports into Anki | ⏳ R3 |
+| FR-26 | Stroke-order demos | KanjiVG (CC BY-SA) for kana/kanji; others only with verified data | C | No invented sequences | ⏳ R4 |
+| FR-27 | Audio | Web Speech API with per-language voice detection | C | Disabled with a message when no voice | ⏳ R4 |
+| FR-28 | Handwriting canvas | Pointer/stylus canvas, undo, clear, compare | C | Separate from recognition | ⏳ R4 |
+| FR-29 | Recognition / recall / dictation / contrast modes | | C | | ⏳ R4 |
+| NFR-01 | Local-first privacy | All shaping, layout and PDF in the browser; no network calls except same-origin fonts | M | Verified: no third-party requests | ✅ |
+| NFR-02 | Licensing | Only OFL fonts, MIT/Apache code | M | Licences shipped in `public/fonts/licenses` | ✅ |
+| NFR-03 | Extensibility | New language = one adapter + fonts | M | No language rules in UI or engine | ✅ |
+| NFR-04 | Accessibility | Labels, focus rings, keyboard use, contrast, 40 px targets | M | Manual review | ◐ (no automated audit tool run) |
+
+## Release 1 acceptance criteria (from §17 of the brief)
+1 eight languages ✅ · 2 custom text ✅ · 3 character/word/sentence sheets ✅ · 4 RTL ✅ · 5 contextual shaping ✅ · 6 combining marks ✅ · 7 language guides ✅ · 8 configurable positions ✅ · 9 preview updates ✅ · 10 downloadable PDF ✅ · 11 legible PDF ✅ on screen raster; physical print not verified · 12 imported vocabulary preserved ✅ for typed/.txt input, CSV is R3 · 13 honest notices ✅ · 14 layouts ✅ · 15 source and docs ✅ · 16 end-to-end validation ✅ · 17 extensible architecture ✅.

@@ -1,0 +1,31 @@
+import type { LanguageAdapter } from './types';
+import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, NO_TRANSLIT, letterGraphemes, nfc } from './common';
+import { graphemes, wordSegments } from '../engine/text';
+
+export const thai: LanguageAdapter = {
+  id: 'thai', name: 'Thai', nativeName: 'ภาษาไทย', direction: 'ltr', script: 'Thai', locale: 'th', joining: false,
+  fonts: [
+    { id: 'looped', label: 'Noto Sans Thai Looped (school style)', file: 'NotoSansThaiLooped.ttf', style: 'textbook', license: FONT_LICENSE, source: 'https://github.com/notofonts/thai' },
+    { id: 'sarabun', label: 'Sarabun (official document style)', file: 'Sarabun-Regular.ttf', style: 'print', license: FONT_LICENSE, source: 'https://github.com/cadsondemak/Sarabun' },
+  ],
+  recommendedGuide: { character: 'thai-zones', word: 'thai-zones', text: 'thai-zones' },
+  guides: ['thai-zones', 'baseline', 'ruled', 'square', 'cross', 'blank'],
+  // Tallest stack: consonant with ascender + above vowel + tone mark; lowest: ฎ ฏ and below vowels.
+  metrics: { extentSample: 'ปั้ฟิ์ฝื่ญฐฎฏุู', bodyTop: 'อนม', ascTop: 'ป', descBottom: 'ฎ' },
+  normalize: nfc,
+  characters: (t) => letterGraphemes(t, 'th'),
+  words: (t) => wordSegments(t, 'th'),
+  cells: (u) => graphemes(u, 'th'),
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: NO_TRANSLIT, audio: NO_AUDIO },
+  notes: [
+    'Above and below vowels and tone marks stay attached to their consonant; rows are sized from the tallest stacks so marks are never clipped.',
+    'Words in running text are found with the ICU Thai dictionary. List one word per line to control the split yourself.',
+    'Tone marks are spelling, not spoken tone. Consonant classes and tone rules arrive in Release 2.',
+  ],
+  defaults: { rowHeightMm: 20 },
+  samples: {
+    character: 'ก ข ฃ ค ฅ ฆ ง จ ฉ ช ซ ฌ ญ ฎ ฏ ฐ ฑ ฒ ณ ด ต ถ ท ธ น บ ป ผ ฝ พ ฟ ภ ม ย ร ล ว ศ ษ ส ห ฬ อ ฮ',
+    word: 'สวัสดี | sawatdi | hello\nขอบคุณ | khop khun | thank you\nน้ำ | nam | water\nภาษาไทย | phasa thai | Thai language\nไม่เป็นไร | mai pen rai | never mind',
+    text: 'สวัสดีครับ ผมเรียนภาษาไทย\nไม่เป็นไร ขอบคุณมาก',
+  },
+};

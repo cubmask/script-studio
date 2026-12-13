@@ -1,0 +1,25 @@
+[["amharic-character", 738, 1044, 4.99, 1.594, 0.79], ["amharic-text", 738, 1044, 3.29, 0.397, 1.33], ["amharic-word", 738, 1044, 3.26, 0.214, 0.98], ["arabic-character", 738, 1044, 3.65, 0.269, 1.02], ["arabic-text", 738, 1044, 3.18, 0.083, 0.75], ["arabic-word", 738, 1044, 2.96, 0.096, 1.04], ["hebrew-character", 738, 1044, 4.38, 0.907, 1.06], ["hebrew-text", 738, 1044, 3.5, 0.344, 0.65], ["hebrew-word", 738, 1044, 3.29, 0.119, 0.77], ["japanese-character", 738, 1044, 4.13, 0.395, 0.31], ["japanese-text", 738, 1044, 3.35, 0.493, 1.91], ["japanese-word", 738, 1044, 3.48, 0.208, 0.61], ["korean-character", 738, 1044, 5.0, 1.334, 0.36], ["korean-text", 738, 1044, 4.25, 0.652, 0.8], ["korean-word", 738, 1044, 3.5, 0.208, 0.92], ["persian-character", 738, 1044, 4.03, 0.757, 1.17], ["persian-text", 738, 1044, 3.28, 0.218, 1.15], ["persian-word", 738, 1044, 2.95, 0.108, 1.48], ["thai-character", 738, 1044, 3.94, 0.811, 1.23], ["thai-text", 738, 1044, 3.34, 0.463, 1.18], ["thai-word", 738, 1044, 3.23, 0.215, 1.17], ["vietnamese-character", 738, 1044, 4.66, 1.04, 1.38], ["vietnamese-text", 738, 1044, 3.52, 0.347, 1.27], ["vietnamese-word", 738, 1044, 3.86, 0.389, 1.71]]
+amharic-character      738x1044 meanDiff= 4.99 pixels>25%diff= 1.594% darkInk=0.79%
+amharic-text           738x1044 meanDiff= 3.29 pixels>25%diff= 0.397% darkInk=1.33%
+amharic-word           738x1044 meanDiff= 3.26 pixels>25%diff= 0.214% darkInk=0.98%
+arabic-character       738x1044 meanDiff= 3.65 pixels>25%diff= 0.269% darkInk=1.02%
+arabic-text            738x1044 meanDiff= 3.18 pixels>25%diff= 0.083% darkInk=0.75%
+arabic-word            738x1044 meanDiff= 2.96 pixels>25%diff= 0.096% darkInk=1.04%
+hebrew-character       738x1044 meanDiff= 4.38 pixels>25%diff= 0.907% darkInk=1.06%
+hebrew-text            738x1044 meanDiff=  3.5 pixels>25%diff= 0.344% darkInk=0.65%
+hebrew-word            738x1044 meanDiff= 3.29 pixels>25%diff= 0.119% darkInk=0.77%
+japanese-character     738x1044 meanDiff= 4.13 pixels>25%diff= 0.395% darkInk=0.31%
+japanese-text          738x1044 meanDiff= 3.35 pixels>25%diff= 0.493% darkInk=1.91%
+japanese-word          738x1044 meanDiff= 3.48 pixels>25%diff= 0.208% darkInk=0.61%
+korean-character       738x1044 meanDiff=  5.0 pixels>25%diff= 1.334% darkInk=0.36%
+korean-text            738x1044 meanDiff= 4.25 pixels>25%diff= 0.652% darkInk=0.8%
+korean-word            738x1044 meanDiff=  3.5 pixels>25%diff= 0.208% darkInk=0.92%
+persian-character      738x1044 meanDiff= 4.03 pixels>25%diff= 0.757% darkInk=1.17%
+persian-text           738x1044 meanDiff= 3.28 pixels>25%diff= 0.218% darkInk=1.15%
+persian-word           738x1044 meanDiff= 2.95 pixels>25%diff= 0.108% darkInk=1.48%
+thai-character         738x1044 meanDiff= 3.94 pixels>25%diff= 0.811% darkInk=1.23%
+thai-text              738x1044 meanDiff= 3.34 pixels>25%diff= 0.463% darkInk=1.18%
+thai-word              738x1044 meanDiff= 3.23 pixels>25%diff= 0.215% darkInk=1.17%
+vietnamese-character   738x1044 meanDiff= 4.66 pixels>25%diff=  1.04% darkInk=1.38%
+vietnamese-text        738x1044 meanDiff= 3.52 pixels>25%diff= 0.347% darkInk=1.27%
+vietnamese-word        738x1044 meanDiff= 3.86 pixels>25%diff= 0.389% darkInk=1.71%

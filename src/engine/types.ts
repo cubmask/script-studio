@@ -1,0 +1,138 @@
+// Shared types for the Script Studio worksheet engine.
+// Nothing in this file is language-specific.
+
+export type LanguageId =
+  | 'arabic' | 'hebrew' | 'persian' | 'thai'
+  | 'vietnamese' | 'amharic' | 'korean' | 'japanese';
+
+export type Direction = 'ltr' | 'rtl';
+
+export type PracticeMode = 'character' | 'word' | 'text';
+
+/** Square-cell guides: each grapheme sits in its own cell. */
+export type CellGuideId = 'square' | 'cross' | 'diagonal' | 'nine' | 'genko' | 'syllable-block';
+/** Line guides: units sit on a horizontal writing line, scripts can join. */
+export type LineGuideId =
+  | 'baseline' | 'ruled' | 'four-line' | 'three-line' | 'connected' | 'thai-zones' | 'blank';
+export type GuideId = CellGuideId | LineGuideId;
+
+export const CELL_GUIDES: CellGuideId[] = ['square', 'cross', 'diagonal', 'nine', 'genko', 'syllable-block'];
+export const LINE_GUIDES: LineGuideId[] = ['baseline', 'ruled', 'four-line', 'three-line', 'connected', 'thai-zones', 'blank'];
+export const isCellGuide = (g: GuideId): g is CellGuideId => (CELL_GUIDES as string[]).includes(g);
+
+export type PaperSize = 'a4' | 'letter';
+export type Orientation = 'portrait' | 'landscape';
+export type TraceStyle = 'fill' | 'outline' | 'dotted';
+export type MarksMode = 'show' | 'hide';
+export type HeaderMode = 'fields' | 'title' | 'both' | 'none';
+
+export interface WorksheetConfig {
+  language: LanguageId;
+  mode: PracticeMode;
+  /** 'auto' picks the adapter's recommended guide for the mode. */
+  guide: GuideId | 'auto';
+  fontId: string; // '' = adapter default
+  paper: PaperSize;
+  orientation: Orientation;
+  marginMm: number;
+  /** Cell edge for cell guides, in mm. */
+  cellMm: number;
+  /** Writing-line height for line guides, in mm. */
+  rowHeightMm: number;
+  /** Glyph size as a share of the cell / line height (0.4 – 0.95). */
+  glyphScale: number;
+  /** Extra space between slots on line guides, as a share of the line height. */
+  slotGap: number;
+  /** Rows given to each character / word (character & word modes). */
+  rowsPerUnit: number;
+  modelCount: number;
+  darkTraceCount: number;
+  lightTraceCount: number;
+  /** Blank positions after tracing; 0 = fill the rest of the row. In text mode: blank rows per line. */
+  blankCount: number;
+  darkOpacity: number;  // 0 – 1
+  lightOpacity: number; // 0 – 1
+  traceStyle: TraceStyle;
+  marks: MarksMode;
+  dedupe: boolean;
+  header: HeaderMode;
+  title: string;
+  pageNumbers: boolean;
+  showAnnotations: boolean;
+}
+
+export const DEFAULT_CONFIG: WorksheetConfig = {
+  language: 'japanese',
+  mode: 'character',
+  guide: 'auto',
+  fontId: '',
+  paper: 'a4',
+  orientation: 'portrait',
+  marginMm: 12,
+  cellMm: 16,
+  rowHeightMm: 16,
+  glyphScale: 0.78,
+  slotGap: 0.5,
+  rowsPerUnit: 1,
+  modelCount: 1,
+  darkTraceCount: 2,
+  lightTraceCount: 2,
+  blankCount: 0,
+  darkOpacity: 0.35,
+  lightOpacity: 0.15,
+  traceStyle: 'fill',
+  marks: 'show',
+  dedupe: true,
+  header: 'both',
+  title: '',
+  pageNumbers: true,
+  showAnnotations: true,
+};
+
+/** One practice item after parsing user input. User-supplied data is preserved verbatim. */
+export interface ContentUnit {
+  text: string;
+  reading?: string;
+  meaning?: string;
+}
+
+// ---------- Layout model (shared by SVG preview and PDF export) ----------
+
+export type SlotKind = 'model' | 'dark' | 'light' | 'blank';
+
+export interface PlacedGlyph { gid: number; x: number; y: number }
+
+export interface LinePrim {
+  type: 'line'; x1: number; y1: number; x2: number; y2: number;
+  color: string; width: number; dash?: number[];
+}
+export interface RectPrim {
+  type: 'rect'; x: number; y: number; w: number; h: number;
+  stroke?: string; fill?: string; width?: number; dash?: number[];
+}
+/**
+ * Shaped text: glyph ids positioned in page space (pt, y down, baseline origin).
+ * `scale` converts font units to pt. Glyph outlines are in font units, y up.
+ */
+export interface GlyphsPrim {
+  type: 'glyphs';
+  fontKey: string;
+  scale: number;
+  glyphs: PlacedGlyph[];
+  color: string;
+  opacity: number;
+  style: 'fill' | 'outline' | 'dotted';
+  /** Original text, kept for accessibility, search and tests. */
+  text: string;
+}
+export type Primitive = LinePrim | RectPrim | GlyphsPrim;
+
+export interface PageModel { width: number; height: number; items: Primitive[] }
+
+export interface DocumentModel {
+  pages: PageModel[];
+  title: string;
+  warnings: string[];
+  /** For tests/diagnostics: the guide actually used. */
+  guide: GuideId;
+}

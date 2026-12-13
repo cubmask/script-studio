@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_CONFIG, type DocumentModel, type LanguageId, type WorksheetConfig } from '../engine/types';
+import { LANGUAGES } from '../languages';
+import { ensureFonts, generate } from '../engine/generate';
+import { registry, loadJSON, saveJSON } from './service';
+import { ContentPanel } from './ContentPanel';
+import { SettingsPanel } from './SettingsPanel';
+import { PreviewPanel } from './PreviewPanel';
+
+type Tab = 'content' | 'settings' | 'preview';
+type Theme = 'light' | 'dark';
+export type Presets = Record<string, WorksheetConfig>;
+
+const initialTexts = () => Object.fromEntries(Object.values(LANGUAGES).map((a) => [a.id, a.samples.word])) as Record<LanguageId, string>;
+
+export function withLanguage(cfg: WorksheetConfig, language: LanguageId): WorksheetConfig {
+  const a = LANGUAGES[language];
+  return { ...cfg, language, guide: 'auto', fontId: a.fonts[0].id, marks: 'show', ...DEFAULT_SIZE, ...a.defaults };
+}
+const DEFAULT_SIZE = { cellMm: DEFAULT_CONFIG.cellMm, rowHeightMm: DEFAULT_CONFIG.rowHeightMm, glyphScale: DEFAULT_CONFIG.glyphScale };
+
+export function App() {
+  const [cfg, setCfg] = useState<WorksheetConfig>(() => loadJSON('ss.config', withLanguage(DEFAULT_CONFIG, 'japanese')));
+  const [texts, setTexts] = useState<Record<LanguageId, string>>(() => loadJSON('ss.texts', initialTexts()));
+  const [presets, setPresets] = useState<Presets>(() => loadJSON('ss.presets', {}));
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('ss.theme') as Theme) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  const [tab, setTab] = useState<Tab>('content');
+  const [doc, setDoc] = useState<(DocumentModel & { unitCount: number }) | null>(null);
+  const [status, setStatus] = useState<{ busy: boolean; error?: string }>({ busy: true });
+  const genId = useRef(0);
+
+  useEffect(() => saveJSON('ss.config', cfg), [cfg]);
+  useEffect(() => saveJSON('ss.texts', texts), [texts]);
+  useEffect(() => saveJSON('ss.presets', presets), [presets]);
+  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('ss.theme', theme); }, [theme]);
+
+  const text = texts[cfg.language] ?? '';
+  const adapter = LANGUAGES[cfg.language];
+
+  // Regenerate the layout model (debounced). Preview and PDF both draw this same model.
+  useEffect(() => {
+    const id = ++genId.current;
+    setStatus((s) => ({ ...s, busy: true }));
+    const t = setTimeout(async () => {
+      try {
+        await ensureFonts(registry, cfg);
+        if (id !== genId.current) return;
+        const d = generate(registry, text, cfg);
+        if (id !== genId.current) return;
+        setDoc(d);
+        setStatus({ busy: false });
+      } catch (e) {
+        if (id === genId.current) setStatus({ busy: false, error: (e as Error).message });
+      }
+    }, 160);
+    return () => clearTimeout(t);
+  }, [cfg, text]);
+
+  const update = useCallback((patch: Partial<WorksheetConfig>) => setCfg((c) => ({ ...c, ...patch })), []);
+  const setLanguage = useCallback((l: LanguageId) => setCfg((c) => withLanguage(c, l)), []);
+  const setText = useCallback((t: string) => setTexts((all) => ({ ...all, [cfg.language]: t })), [cfg.language]);
+  const reset = useCallback(() => setCfg(withLanguage({ ...DEFAULT_CONFIG, mode: cfg.mode }, cfg.language)), [cfg.language, cfg.mode]);
+  const savePreset = useCallback((name: string) => setPresets((p) => ({ ...p, [name]: cfg })), [cfg]);
+  const loadPreset = useCallback((name: string) => { const p = presets[name]; if (p) setCfg({ ...DEFAULT_CONFIG, ...p }); }, [presets]);
+  const deletePreset = useCallback((name: string) => setPresets((p) => { const n = { ...p }; delete n[name]; return n; }), []);
+
+  const tabs: { id: Tab; label: string }[] = useMemo(() => [
+    { id: 'content', label: 'Content' }, { id: 'settings', label: 'Settings' }, { id: 'preview', label: 'Preview' },
+  ], []);
+
+  return (
+    <div className="app" data-tab={tab}>
+      <header className="topbar">
+        <div className="brand">
+          <span className="logo" aria-hidden="true" />
+          <h1>Script Studio</h1>
+          <span className="tagline">worksheet generator</span>
+        </div>
+        <nav className="tabs" aria-label="Workspace sections">
+          {tabs.map((t) => (
+            <button key={t.id} className={tab === t.id ? 'active' : ''} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>
+          ))}
+        </nav>
+        <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title="Toggle theme">
+          {theme === 'dark' ? '☀' : '☾'}
+        </button>
+      </header>
+      <main className="workspace">
+        <section className="panel content-panel" aria-label="Content">
+          <ContentPanel cfg={cfg} adapter={adapter} text={text} setText={setText} setLanguage={setLanguage} update={update} unitCount={doc?.unitCount ?? 0} />
+        </section>
+        <section className="panel settings-panel" aria-label="Worksheet settings">
+          <SettingsPanel cfg={cfg} adapter={adapter} update={update} presets={presets} savePreset={savePreset} loadPreset={loadPreset} deletePreset={deletePreset} />
+        </section>
+        <section className="panel preview-panel" aria-label="Live preview">
+          <PreviewPanel doc={doc} cfg={cfg} status={status} onReset={reset} />
+        </section>
+      </main>
+    </div>
+  );
+}

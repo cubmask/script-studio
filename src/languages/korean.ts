@@ -1,0 +1,29 @@
+import type { LanguageAdapter } from './types';
+import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, NO_TRANSLIT, letterGraphemes, nfc, spaceWords } from './common';
+import { graphemes } from '../engine/text';
+
+export const korean: LanguageAdapter = {
+  id: 'korean', name: 'Korean', nativeName: '한국어', direction: 'ltr', script: 'Hang', locale: 'ko', joining: false, emBox: true,
+  fonts: [
+    { id: 'gothic', label: 'Nanum Gothic (sans)', file: 'NanumGothic-Regular.ttf', style: 'print', license: FONT_LICENSE, source: 'https://hangeul.naver.com/font' },
+    { id: 'myeongjo', label: 'Nanum Myeongjo (serif)', file: 'NanumMyeongjo-Regular.ttf', style: 'serif', license: FONT_LICENSE, source: 'https://hangeul.naver.com/font' },
+  ],
+  recommendedGuide: { character: 'syllable-block', word: 'syllable-block', text: 'syllable-block' },
+  guides: ['syllable-block', 'square', 'cross', 'genko', 'baseline', 'ruled', 'blank'],
+  metrics: { extentSample: '똠뺐궯ㅙ읽', bodyTop: '가' },
+  normalize: nfc, // composes conjoining jamo (U+1100…) into syllable blocks; standalone ㄱ (U+3131…) stays a learning jamo
+  characters: (t) => letterGraphemes(t, 'ko'),
+  words: spaceWords,
+  cells: (u) => graphemes(u, 'ko'),
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: NO_TRANSLIT, audio: NO_AUDIO },
+  notes: [
+    'One syllable block per square, as in 원고지 manuscript paper. Standalone jamo (ㄱ, ㅏ) print as learning letters.',
+    'Revised Romanisation, batchim drills and block decomposition arrive in Release 2.',
+  ],
+  defaults: { cellMm: 16 },
+  samples: {
+    character: 'ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ',
+    word: '안녕하세요 | annyeonghaseyo | hello\n감사합니다 | gamsahamnida | thank you\n한국어 | hangugeo | Korean language\n학교 | hakgyo | school\n읽다 | ikda | to read',
+    text: '안녕하세요. 저는 한국어를 공부해요.',
+  },
+};

@@ -1,0 +1,37 @@
+# Script Studio
+
+Printable handwriting and script-practice worksheets for **Arabic, Hebrew, Persian, Thai, Vietnamese, Amharic, Korean and Japanese**, from your own text. Runs entirely in the browser: nothing you type is uploaded.
+
+**Release 1** (this version): custom native-script input · Characters / Words / Text modes · 13 writing guides with a recommended guide per script · configurable model, dark-trace, light-trace and blank positions with 0–100 % opacity and faded/outline/dotted tracing · rows per item · A4 and US Letter, portrait and landscape · title and Name/Date/Class header · page numbers · live preview with zoom and page navigation · vector PDF download · browser print · `word | reading | meaning` annotations printed verbatim · show/hide harakat and niqqud · presets, light/dark theme, desktop/tablet/phone layouts.
+
+## Quick start
+```bash
+npm ci
+npm run dev          # http://localhost:5173
+```
+Build and checks:
+```bash
+npm test             # 69 unit/layout/PDF tests
+npm run build        # type-check + production build in dist/
+npm run test:e2e     # Chrome end-to-end (set CHROME_PATH if Chrome isn't at /usr/bin/google-chrome)
+npm run samples      # writes sample PDFs for every language and mode to out/samples
+```
+
+## How it works
+Text is shaped with **HarfBuzz** (WebAssembly) so Arabic joining, Thai and Hebrew mark stacking and Vietnamese double diacritics are exactly right; mixed-direction lines go through the Unicode bidi algorithm. A single layout model of vector primitives is drawn as SVG for the preview and as a vector PDF (glyph outlines as reusable Form XObjects) for download, so the two always match.
+
+```
+src/engine/      framework-free engine: fonts/shaping, content parsing, layout, SVG, PDF
+src/languages/   one adapter per language (rules, fonts, guides, samples, capability notes)
+src/ui/          React workspace
+tests/           Vitest suites        scripts/  e2e + sample rendering
+public/fonts/    OFL fonts + licences docs/  analysis, requirements, architecture, UX, test report, deployment
+```
+
+**Adding a language:** create `src/languages/<id>.ts` implementing `LanguageAdapter`, put its fonts in `public/fonts/`, add it to `src/languages/index.ts` and the `LanguageId` type.
+
+## Documents
+1. [Reference analysis](docs/01-reference-analysis.md) · 2. [Requirements](docs/02-requirements.md) · 3. [Architecture](docs/03-architecture.md) · 4. [UX design](docs/04-ux-design.md) · 6. [Test report](docs/06-test-report.md) · 7. [Deployment](docs/07-deployment.md) · [Fonts and licences](FONTS.md)
+
+## Not in Release 1
+Character-family tables, transliteration/IPA, furigana layout, CSV import, Anki export, stroke order, audio, handwriting canvas and recall/dictation modes are planned for Releases 2–4. The app labels these as not yet available rather than imitating them. PDF text is drawn as outlines, so it isn't selectable.

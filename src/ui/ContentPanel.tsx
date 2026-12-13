@@ -1,0 +1,78 @@
+import { useRef } from 'react';
+import type { LanguageId, PracticeMode, WorksheetConfig } from '../engine/types';
+import { LANGUAGES, LANGUAGE_ORDER, type LanguageAdapter } from '../languages';
+import { fontFileFor } from '../engine/generate';
+import { fontFamilyFor } from './service';
+import { Segmented, Toggle } from './controls';
+
+interface Props {
+  cfg: WorksheetConfig; adapter: LanguageAdapter; text: string; unitCount: number;
+  setText: (t: string) => void; setLanguage: (l: LanguageId) => void; update: (p: Partial<WorksheetConfig>) => void;
+}
+
+const MODES: { value: PracticeMode; label: string }[] = [
+  { value: 'character', label: 'Characters' }, { value: 'word', label: 'Words' }, { value: 'text', label: 'Text' },
+];
+const UNIT_NAME: Record<PracticeMode, string> = { character: 'character', word: 'word', text: 'line' };
+
+export function ContentPanel({ cfg, adapter, text, unitCount, setText, setLanguage, update }: Props) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const openFile = async (f: File | undefined) => {
+    if (!f) return;
+    const t = await f.text(); // read locally; nothing is uploaded
+    setText(t.replace(/^﻿/, ''));
+  };
+  return (
+    <div className="panel-body">
+      <h2 className="panel-title">Language</h2>
+      <div className="lang-grid" role="radiogroup" aria-label="Language">
+        {LANGUAGE_ORDER.map((id) => {
+          const a = LANGUAGES[id];
+          return (
+            <button key={id} role="radio" aria-checked={cfg.language === id} className={cfg.language === id ? 'lang on' : 'lang'} onClick={() => setLanguage(id)}>
+              <span className="native" lang={a.locale} dir={a.direction}>{a.nativeName}</span>
+              <span className="english">{a.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <h2 className="panel-title">Practice</h2>
+      <Segmented label="Practice mode" value={cfg.mode} options={MODES} onChange={(mode) => update({ mode, guide: 'auto' })} />
+
+      <div className="editor-head">
+        <label htmlFor="content-text" className="panel-title">Your text</label>
+        <span className="count" aria-live="polite">{unitCount} {UNIT_NAME[cfg.mode]}{unitCount === 1 ? '' : 's'}</span>
+      </div>
+      <textarea
+        id="content-text" className="editor" value={text} onChange={(e) => setText(e.target.value)}
+        dir={adapter.direction} lang={adapter.locale} spellCheck={false}
+        style={{ fontFamily: `${fontFamilyFor(fontFileFor(cfg))}, system-ui, sans-serif` }}
+        placeholder={`Type or paste ${adapter.name} here…`} rows={9}
+      />
+      <p className="hint">
+        One item per line. Add a reading and meaning with bars: <code dir="ltr">word | reading | meaning</code>. Readings are printed exactly as you type them.
+      </p>
+      <div className="row-buttons">
+        <button onClick={() => setText(adapter.samples[cfg.mode])}>Load {cfg.mode} sample</button>
+        <button onClick={() => fileRef.current?.click()}>Open .txt</button>
+        <button onClick={() => setText('')}>Clear</button>
+        <input ref={fileRef} type="file" accept=".txt,text/plain" hidden onChange={(e) => { void openFile(e.target.files?.[0]); e.target.value = ''; }} />
+      </div>
+      {cfg.mode !== 'text' && <Toggle checked={cfg.dedupe} onChange={(dedupe) => update({ dedupe })} label="Remove duplicates (keeps first-seen order)" />}
+      {adapter.marksLabel && (
+        <Toggle checked={cfg.marks === 'show'} onChange={(v) => update({ marks: v ? 'show' : 'hide' })} label={`Show ${adapter.marksLabel.toLowerCase()}`} />
+      )}
+
+      <details className="about">
+        <summary>About {adapter.name} in this release</summary>
+        <ul>{adapter.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+        <ul className="caps">
+          <li><strong>Stroke order:</strong> {adapter.capabilities.strokeOrder.note}</li>
+          <li><strong>Transliteration:</strong> {adapter.capabilities.transliteration.note}</li>
+          <li><strong>Audio:</strong> {adapter.capabilities.audio.note}</li>
+        </ul>
+      </details>
+    </div>
+  );
+}

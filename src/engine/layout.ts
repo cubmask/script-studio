@@ -1,0 +1,431 @@
+// The worksheet layout engine. Produces a DocumentModel of vector primitives that both
+// the SVG preview and the PDF exporter draw, so pagination and positions are identical.
+import type {
+  CellGuideId, ContentUnit, DocumentModel, GlyphsPrim, GuideId, LineGuideId, PageModel,
+  Primitive, SlotKind, WorksheetConfig,
+} from './types';
+import { isCellGuide } from './types';
+import type { FontRegistry, ShapedRun } from './fonts';
+import type { LanguageAdapter } from '../languages/types';
+import { graphemes, wordSegments } from './text';
+
+export const MM = 72 / 25.4;
+export const PAPER: Record<string, [number, number]> = { a4: [595.28, 841.89], letter: [612, 792] };
+
+const COLORS = {
+  ink: '#111111', trace: '#000000', outline: '#333333',
+  guide: '#7fa6c4', guideInner: '#b7cfe2', guideStrong: '#5d87a8', label: '#555555', faint: '#999999',
+};
+
+export interface LayoutFonts {
+  registry: FontRegistry;
+  scriptFont: string; // loaded font key for the language
+  uiFont: string;     // loaded font key for Latin labels
+}
+
+interface Metrics { top: number; bottom: number; bodyTop: number; ascTop: number; descBottom: number }
+interface Block { height: number; render(y: number): Primitive[] }
+interface Group { blocks: Block[]; gapAfter: number }
+
+export function resolveGuide(cfg: WorksheetConfig, a: LanguageAdapter): GuideId {
+  if (cfg.guide !== 'auto' && a.guides.includes(cfg.guide)) return cfg.guide;
+  return a.recommendedGuide[cfg.mode];
+}
+
+export function pageSize(cfg: WorksheetConfig): [number, number] {
+  const [w, h] = PAPER[cfg.paper];
+  return cfg.orientation === 'portrait' ? [w, h] : [h, w];
+}
+
+function kindAt(pos: number, cfg: WorksheetConfig, limitBlanks: boolean): SlotKind | null {
+  const m = cfg.modelCount, d = cfg.darkTraceCount, l = cfg.lightTraceCount;
+  if (pos < m) return 'model';
+  if (pos < m + d) return 'dark';
+  if (pos < m + d + l) return 'light';
+  if (limitBlanks && cfg.blankCount > 0 && pos >= m + d + l + cfg.blankCount) return null;
+  return 'blank';
+}
+
+export function layoutWorksheet(
+  units: ContentUnit[], cfg: WorksheetConfig, a: LanguageAdapter, fonts: LayoutFonts,
+): DocumentModel {
+  const { registry: reg, scriptFont, uiFont } = fonts;
+  const warnings: string[] = [];
+  const guide = resolveGuide(cfg, a);
+  const cellMode = isCellGuide(guide);
+  const [W, H] = pageSize(cfg);
+  const margin = Math.max(5, Math.min(40, cfg.marginMm)) * MM;
+  const x0 = margin, x1 = W - margin, contentW = x1 - x0;
+  const footerH = cfg.pageNumbers ? 16 : 0;
+  const bodyBottom = H - margin - footerH;
+  const shapeOpts = { direction: a.direction, language: a.locale };
+  const shape = (t: string) => reg.shapeLine(scriptFont, t, shapeOpts);
+  const upem = reg.upem(scriptFont);
+
+  // ---------- missing-glyph check ----------
+  const missingChars = new Set<string>();
+  for (const u of units) for (const ch of u.text) {
+    if (/\s/u.test(ch)) continue;
+    if (!reg.covers(scriptFont, ch)) missingChars.add(ch);
+  }
+  if (missingChars.size) warnings.push(`The selected font has no glyph for: ${[...missingChars].slice(0, 20).join(' ')}. These print as empty boxes; try the other font or check the language.`);
+  if (a.joining && cellMode && cfg.mode !== 'character') warnings.push('Square cells split joined words into isolated letters. Use the connected-script guide to keep joining.');
+
+  // ---------- script metrics (font units, y up), widened to fit every unit so nothing clips ----------
+  // With content: the guide letters plus every unit's real ink, so the script is as large as
+  // possible without any mark being clipped. Without content: the adapter's worst-case sample.
+  const inkTop = (s: string | undefined, d: number) => (s ? shape(s).ink?.yMax ?? d : d);
+  const inkBottom = (s: string | undefined, d: number) => (s ? shape(s).ink?.yMin ?? d : d);
+  const sampleInk = shape(a.metrics.extentSample).ink;
+  let top: number, bottom: number;
+  if (units.length) {
+    const refs = [a.metrics.bodyTop, a.metrics.ascTop, a.metrics.descBottom].filter(Boolean).join('');
+    const refInk = shape(refs).ink;
+    top = refInk?.yMax ?? upem * 0.7; bottom = Math.min(0, refInk?.yMin ?? 0);
+    for (const u of units) {
+      const ink = shape(u.text).ink;
+      if (ink) { top = Math.max(top, ink.yMax); bottom = Math.min(bottom, ink.yMin); }
+    }
+  } else {
+    top = sampleInk?.yMax ?? upem * 0.8; bottom = sampleInk?.yMin ?? -upem * 0.2;
+  }
+  const met: Metrics = {
+    top, bottom,
+    bodyTop: inkTop(a.metrics.bodyTop, top * 0.6),
+    ascTop: inkTop(a.metrics.ascTop, top),
+    descBottom: inkBottom(a.metrics.descBottom, bottom),
+  };
+  const extent = Math.max(1, met.top - met.bottom);
+
+  // ---------- primitive helpers ----------
+  const glyphPrim = (run: ShapedRun, ox: number, baseline: number, s: number, kind: SlotKind, text: string): GlyphsPrim | null => {
+    if (kind === 'blank' || !run.glyphs.length) return null;
+    const style = kind === 'model' ? 'fill' : cfg.traceStyle;
+    const baseOpacity = kind === 'model' ? 1 : kind === 'dark' ? cfg.darkOpacity : cfg.lightOpacity;
+    const opacity = style === 'fill' ? baseOpacity : Math.min(1, baseOpacity * 2.2);
+    if (opacity <= 0) return null;
+    return {
+      type: 'glyphs', fontKey: run.fontKey, scale: s, text,
+      glyphs: run.glyphs.map((g) => ({ gid: g.gid, x: ox + g.x * s, y: baseline - g.y * s })),
+      color: kind === 'model' ? COLORS.ink : style === 'fill' ? COLORS.trace : COLORS.outline,
+      opacity, style,
+    };
+  };
+  const line = (xa: number, ya: number, xb: number, yb: number, color: string, width: number, dash?: number[]): Primitive =>
+    ({ type: 'line', x1: xa, y1: ya, x2: xb, y2: yb, color, width, dash });
+
+  /** Shapes a label, falling back from the UI font to the script font per run (for titles, readings). */
+  const label = (text: string, sizePt: number, x: number, baseline: number, align: 'left' | 'right' | 'center', color = COLORS.label): Primitive[] => {
+    if (!text) return [];
+    type Run = { font: string; text: string };
+    const runs: Run[] = [];
+    for (const ch of text) {
+      const neutral = /[\s\p{P}\p{N}]/u.test(ch);
+      const font = neutral && runs.length ? runs[runs.length - 1].font
+        : reg.covers(uiFont, ch) ? uiFont : scriptFont;
+      if (runs.length && runs[runs.length - 1].font === font) runs[runs.length - 1].text += ch;
+      else runs.push({ font, text: ch });
+    }
+    const shaped = runs.map((r) => {
+      const isScript = r.font === scriptFont;
+      const run = isScript ? reg.shapeLine(r.font, r.text, shapeOpts) : reg.shape(r.font, r.text, { direction: 'ltr' });
+      return { run, s: sizePt / reg.upem(r.font) };
+    });
+    const total = shaped.reduce((acc, r) => acc + r.run.advance * r.s, 0);
+    let cx = align === 'left' ? x : align === 'right' ? x - total : x - total / 2;
+    const out: Primitive[] = [];
+    for (const { run, s } of shaped) {
+      out.push({
+        type: 'glyphs', fontKey: run.fontKey, scale: s, text: '', style: 'fill', color, opacity: 1,
+        glyphs: run.glyphs.map((g) => ({ gid: g.gid, x: cx + g.x * s, y: baseline - g.y * s })),
+      });
+      cx += run.advance * s;
+    }
+    if (shaped.length) (out[0] as GlyphsPrim).text = text;
+    return out;
+  };
+
+  // ---------- cell guides ----------
+  const drawCell = (g: CellGuideId, x: number, y: number, c: number): Primitive[] => {
+    const out: Primitive[] = [{ type: 'rect', x, y, w: c, h: c, stroke: g === 'genko' ? COLORS.guideStrong : COLORS.guide, width: 0.6 }];
+    const dash = [2, 2], w = 0.4, col = COLORS.guideInner;
+    if (g === 'cross' || g === 'diagonal' || g === 'syllable-block') {
+      const d = g === 'syllable-block' ? [0.8, 1.6] : dash;
+      out.push(line(x + c / 2, y, x + c / 2, y + c, col, w, d), line(x, y + c / 2, x + c, y + c / 2, col, w, d));
+    }
+    if (g === 'diagonal') out.push(line(x, y, x + c, y + c, col, w, dash), line(x + c, y, x, y + c, col, w, dash));
+    if (g === 'nine') for (const f of [1 / 3, 2 / 3]) out.push(line(x + c * f, y, x + c * f, y + c, col, w, dash), line(x, y + c * f, x + c, y + c * f, col, w, dash));
+    return out;
+  };
+
+  // ---------- line guides ----------
+  const drawLineGuide = (g: LineGuideId, rowTop: number, rowH: number, base: number, s: number, xa = x0, xb = x1): Primitive[] => {
+    const yTopInk = base - met.top * s, yBotInk = base - met.bottom * s;
+    const yBody = base - met.bodyTop * s, yAsc = base - met.ascTop * s, yDesc = base - met.descBottom * s;
+    const L = (y: number, color: string, width: number, dash?: number[]) => line(xa, y, xb, y, color, width, dash);
+    switch (g) {
+      case 'blank': return [];
+      case 'ruled': return [L(base, COLORS.guide, 0.6)];
+      case 'baseline': return [L(base, COLORS.guideStrong, 0.7), L(yBody, COLORS.guideInner, 0.4, [1, 2])];
+      case 'four-line': return [L(yAsc, COLORS.guideInner, 0.4), L(yBody, COLORS.guide, 0.4, [2, 2]), L(base, COLORS.guideStrong, 0.7), L(yDesc, COLORS.guideInner, 0.4)];
+      case 'three-line': return [L(yBody, COLORS.guide, 0.5), L((yBody + base) / 2, COLORS.guideInner, 0.4, [2, 2]), L(base, COLORS.guideStrong, 0.7)];
+      case 'connected': return [L(yAsc, COLORS.guideInner, 0.4), L(yBody, COLORS.guideInner, 0.4, [1, 2]), L(base, COLORS.guideStrong, 0.8), L(yDesc, COLORS.guideInner, 0.4)];
+      case 'thai-zones': return [L(yTopInk, COLORS.guideInner, 0.4, [1, 2]), L(yBody, COLORS.guide, 0.4, [2, 2]), L(base, COLORS.guideStrong, 0.7), L(yBotInk, COLORS.guideInner, 0.4, [1, 2])];
+    }
+    void rowTop; void rowH;
+    return [];
+  };
+
+  // ---------- body groups ----------
+  const groups: Group[] = [];
+  const annotationH = 11;
+  const annotationBlock = (u: ContentUnit): Block | null => {
+    if (!cfg.showAnnotations || !(u.reading || u.meaning)) return null;
+    const txt = [u.reading, u.meaning].filter(Boolean).join('  ·  ');
+    return {
+      height: annotationH,
+      render: (y) => label(txt, 7.5, a.direction === 'rtl' ? x1 : x0, y + 8, a.direction === 'rtl' ? 'right' : 'left'),
+    };
+  };
+
+  if (cellMode) {
+    const g = guide as CellGuideId;
+    const maxCell = Math.min(contentW, (bodyBottom - margin) * 0.5);
+    const c = Math.max(6 * MM, Math.min(cfg.cellMm * MM, maxCell));
+    const rowGap = g === 'genko' ? c * 0.3 : 0;
+    const cols = Math.max(1, Math.floor(contentW / c));
+    const gridX = x0 + (contentW - cols * c) / 2;
+    const sBase = (c * cfg.glyphScale) / (a.emBox ? upem : extent);
+    const colX = (col: number) => (a.direction === 'rtl' ? gridX + (cols - 1 - col) * c : gridX + col * c);
+
+    const drawGlyphInCell = (gText: string, kind: SlotKind, cx: number, cy: number): Primitive[] => {
+      if (kind === 'blank' || !gText.trim()) return [];
+      const run = shape(gText);
+      let s = sBase;
+      const ink = run.ink;
+      const w = a.emBox ? run.advance : ink ? ink.xMax - ink.xMin : run.advance;
+      if (w * s > c * 0.92) s = (c * 0.92) / w;
+      const base = cy + c / 2 + ((met.top + met.bottom) / 2) * s;
+      const centre = a.emBox || !ink ? run.advance / 2 : (ink.xMin + ink.xMax) / 2;
+      const p = glyphPrim(run, cx + c / 2 - centre * s, base, s, kind, gText);
+      return p ? [p] : [];
+    };
+
+    /** One row of cells; `slots[col]` holds the grapheme and kind for that column. */
+    const cellRow = (slots: ({ text: string; kind: SlotKind } | null)[]): Block => ({
+      height: c + rowGap,
+      render: (y) => {
+        const out: Primitive[] = [];
+        for (let col = 0; col < cols; col++) {
+          const cx = colX(col);
+          out.push(...drawCell(g, cx, y, c));
+          const sl = slots[col];
+          if (sl) out.push(...drawGlyphInCell(sl.text, sl.kind, cx, y));
+        }
+        return out;
+      },
+    });
+
+    if (cfg.mode === 'text') {
+      for (const u of units) {
+        // Wrap to the grid width, preferring to break after a space so words stay whole.
+        const gs = a.cells(u.text);
+        const chunks: string[][] = [];
+        for (let i = 0; i < gs.length; ) {
+          let end = Math.min(gs.length, i + cols);
+          if (end < gs.length && gs[end] !== ' ') {
+            const sp = gs.slice(i, end).lastIndexOf(' ');
+            if (sp > 0) end = i + sp + 1;
+          }
+          chunks.push(gs.slice(i, end));
+          i = end;
+          while (gs[i] === ' ') i++;
+        }
+        for (const chunk of chunks) {
+          const blocks: Block[] = [];
+          const rowsOf = (kind: SlotKind, n: number) => { for (let r = 0; r < n; r++) blocks.push(cellRow(chunk.map((t) => ({ text: t, kind })))); };
+          rowsOf('model', Math.min(1, cfg.modelCount));
+          rowsOf('dark', cfg.darkTraceCount);
+          rowsOf('light', cfg.lightTraceCount);
+          rowsOf('blank', Math.max(1, cfg.blankCount));
+          groups.push({ blocks, gapAfter: c * 0.25 });
+        }
+      }
+    } else {
+      for (const u of units) {
+        const gs = a.cells(u.text);
+        // Very long words are split into column-sized chunks so nothing is cut off.
+        const chunks: string[][] = [];
+        for (let i = 0; i < gs.length; i += cols) chunks.push(gs.slice(i, i + cols));
+        const ann = annotationBlock(u);
+        for (const chunk of chunks) {
+          const reps = Math.max(1, Math.floor(cols / chunk.length));
+          const blocks: Block[] = ann && chunk === chunks[0] ? [ann] : [];
+          for (let r = 0; r < cfg.rowsPerUnit; r++) {
+            const slots: ({ text: string; kind: SlotKind } | null)[] = new Array(cols).fill(null);
+            for (let k = 0; k < reps; k++) {
+              const kind = kindAt(r * reps + k, cfg, false) ?? 'blank';
+              chunk.forEach((t, j) => { slots[k * chunk.length + j] = { text: t, kind }; });
+            }
+            blocks.push(cellRow(slots));
+          }
+          groups.push({ blocks, gapAfter: c * 0.2 });
+        }
+      }
+      if (!units.length) {
+        const rows = Math.floor((bodyBottom - margin - 60) / (c + rowGap));
+        for (let r = 0; r < rows; r++) groups.push({ blocks: [cellRow([])], gapAfter: 0 });
+      }
+    }
+  } else {
+    const g = guide as LineGuideId;
+    const rowH = Math.max(6 * MM, Math.min(cfg.rowHeightMm * MM, (bodyBottom - margin) * 0.5));
+    const s0 = (rowH * cfg.glyphScale) / extent;
+    const baselineIn = (rowTop: number, s: number) => rowTop + (rowH - extent * s) / 2 + met.top * s;
+    const gap = cfg.slotGap * rowH;
+    const rowSep = rowH * 0.15;
+
+    const lineRow = (render: (rowTop: number, base: number) => Primitive[]): Block => ({
+      height: rowH + rowSep,
+      render: (y) => {
+        const base = baselineIn(y, s0);
+        return [...drawLineGuide(g, y, rowH, base, s0), ...render(y, base)];
+      },
+    });
+
+    if (cfg.mode === 'text') {
+      const fit = (t: string) => shape(t).advance * s0 <= contentW;
+      for (const u of units) {
+        // Greedy wrap on word boundaries (ICU, so Thai and Japanese break correctly), then on graphemes.
+        const segs = Array.from(new Intl.Segmenter(a.locale, { granularity: 'word' }).segment(u.text), (x) => x.segment);
+        const lines: string[] = [];
+        let cur = '';
+        for (const seg of segs) {
+          if (fit(cur + seg)) { cur += seg; continue; }
+          if (cur.trim()) lines.push(cur.trim());
+          cur = seg;
+          if (!fit(cur)) {
+            let part = '';
+            for (const gr of graphemes(cur, a.locale)) {
+              if (fit(part + gr)) part += gr; else { if (part) lines.push(part); part = gr; }
+            }
+            cur = part;
+          }
+        }
+        if (cur.trim()) lines.push(cur.trim());
+        for (const ln of lines) {
+          const run = shape(ln);
+          const w = run.advance * s0;
+          const ox = a.direction === 'rtl' ? x1 - w : x0;
+          const blocks: Block[] = [];
+          const rowsOf = (kind: SlotKind, n: number) => {
+            for (let r = 0; r < n; r++) blocks.push(lineRow((_t, base) => { const p = glyphPrim(run, ox, base, s0, kind, ln); return p ? [p] : []; }));
+          };
+          rowsOf('model', Math.min(1, cfg.modelCount));
+          rowsOf('dark', cfg.darkTraceCount);
+          rowsOf('light', cfg.lightTraceCount);
+          rowsOf('blank', Math.max(1, cfg.blankCount));
+          groups.push({ blocks, gapAfter: rowH * 0.3 });
+        }
+      }
+    } else {
+      for (const u of units) {
+        const run = shape(u.text);
+        let s = s0;
+        const inkL = Math.min(0, run.ink?.xMin ?? 0), inkR = Math.max(run.advance, run.ink?.xMax ?? 0);
+        let w = (inkR - inkL) * s;
+        if (w > contentW) { s = (s * contentW) / w; w = contentW; }
+        const per = Math.max(1, Math.floor((contentW + gap) / (w + gap)));
+        const blocks: Block[] = [];
+        const ann = annotationBlock(u);
+        if (ann) blocks.push(ann);
+        for (let r = 0; r < cfg.rowsPerUnit; r++) {
+          blocks.push(lineRow((_t, base) => {
+            const out: Primitive[] = [];
+            for (let k = 0; k < per; k++) {
+              const kind = kindAt(r * per + k, cfg, true);
+              if (!kind) break;
+              const slotLeft = a.direction === 'rtl' ? x1 - (k + 1) * w - k * gap : x0 + k * (w + gap);
+              const p = glyphPrim(run, slotLeft - inkL * s, base, s, kind, u.text);
+              if (p) out.push(p);
+            }
+            return out;
+          }));
+        }
+        groups.push({ blocks, gapAfter: rowH * 0.2 });
+      }
+      if (!units.length) {
+        const rows = Math.floor((bodyBottom - margin - 60) / (rowH + rowSep));
+        for (let r = 0; r < rows; r++) groups.push({ blocks: [lineRow(() => [])], gapAfter: 0 });
+      }
+    }
+  }
+
+  // ---------- header ----------
+  const modeName = { character: 'Characters', word: 'Words', text: 'Text' }[cfg.mode];
+  const title = cfg.title.trim() || `${a.name} · ${modeName}`;
+  const headerBlocks: Block[] = [];
+  if (cfg.header === 'title' || cfg.header === 'both') {
+    headerBlocks.push({ height: 24, render: (y) => label(title, 15, x0, y + 16, 'left', COLORS.ink) });
+  }
+  if (cfg.header === 'fields' || cfg.header === 'both') {
+    headerBlocks.push({
+      height: 24,
+      render: (y) => {
+        const out: Primitive[] = [];
+        const base = y + 15;
+        const fields: [string, number][] = [['Name', 0.46], ['Date', 0.27], ['Class', 0.27]];
+        let fx = x0;
+        for (const [name, share] of fields) {
+          const fw = contentW * share;
+          const lab = label(name, 9, fx, base, 'left');
+          out.push(...lab);
+          const labW = (reg.shape(uiFont, name, { direction: 'ltr' }).advance * 9) / reg.upem(uiFont);
+          out.push(line(fx + labW + 2, base + 2, fx + fw - 10, base + 2, COLORS.faint, 0.5));
+          fx += fw;
+        }
+        return out;
+      },
+    });
+  }
+
+  // ---------- pagination ----------
+  const pages: PageModel[] = [];
+  let page: PageModel | null = null;
+  let y = 0;
+  const newPage = () => {
+    page = { width: W, height: H, items: [] };
+    pages.push(page);
+    y = margin;
+    if (pages.length === 1) {
+      for (const b of headerBlocks) { page.items.push(...b.render(y)); y += b.height; }
+      if (headerBlocks.length) y += 6;
+    }
+  };
+  newPage();
+  const room = () => bodyBottom - y;
+  for (const grp of groups) {
+    const total = grp.blocks.reduce((acc, b) => acc + b.height, 0);
+    const fullPage = bodyBottom - margin;
+    if (total > room() && total <= fullPage && y > margin + 1) newPage();
+    for (const b of grp.blocks) {
+      if (b.height > room() && y > margin + 1) newPage();
+      page!.items.push(...b.render(y));
+      y += b.height;
+    }
+    y += grp.gapAfter;
+  }
+
+  if (cfg.pageNumbers) {
+    pages.forEach((p, i) => {
+      const base = H - margin + 4;
+      p.items.push(...label('Script Studio', 7, x0, base, 'left', COLORS.faint));
+      p.items.push(...label(`${i + 1} / ${pages.length}`, 8, x1, base, 'right', COLORS.label));
+    });
+  }
+
+  return { pages, title, warnings, guide };
+}
+
+/** Grapheme count helper exposed for tests. */
+export const _internals = { kindAt, wordSegments };

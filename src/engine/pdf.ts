@@ -2,6 +2,7 @@
 // Form XObject, so complex-script shaping is exactly what the preview shows, nothing is
 // rasterised, and repeated characters cost almost nothing in file size.
 import { PDFDocument, PDFName, PDFRef, PDFDict } from 'pdf-lib';
+import { onWhite } from './color';
 import type { DocumentModel } from './types';
 import type { FontRegistry } from './fonts';
 
@@ -93,13 +94,11 @@ export async function documentToPdf(model: DocumentModel, reg: FontRegistry): Pr
         ops.push(`${rgbOp(it.fill, 'rg')} ${n(cx + r)} ${n(cy)} m ${n(cx + r)} ${n(cy + k)} ${n(cx + k)} ${n(cy + r)} ${n(cx)} ${n(cy + r)} c ${n(cx - k)} ${n(cy + r)} ${n(cx - r)} ${n(cy + k)} ${n(cx - r)} ${n(cy)} c ${n(cx - r)} ${n(cy - k)} ${n(cx - k)} ${n(cy - r)} ${n(cx)} ${n(cy - r)} c ${n(cx + k)} ${n(cy - r)} ${n(cx + r)} ${n(cy - k)} ${n(cx + r)} ${n(cy)} c f`);
       } else {
         const paint = it.style === 'fill' ? 'f' : 'S';
-        const gs = it.opacity < 1 ? gstate(it.opacity) : null;
-        if (gs) usedGs.set(gs.name, gs.ref);
         const lw = 0.5 / it.scale;
         const dash = it.style === 'dotted' ? `[${n(0.6 / it.scale)} ${n(1.2 / it.scale)}] 0 d` : '[] 0 d';
         ops.push('q');
-        if (gs) ops.push(`/${gs.name} gs`);
-        ops.push(paint === 'f' ? rgbOp(it.color, 'rg') : rgbOp(it.color, 'RG'));
+        const color = onWhite(it.color, it.opacity);
+        ops.push(paint === 'f' ? rgbOp(color, 'rg') : rgbOp(color, 'RG'));
         for (const g of it.glyphs) {
           const xo = glyphXObject(it.fontKey, g.gid, paint);
           if (!xo) continue;

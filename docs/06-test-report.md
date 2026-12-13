@@ -183,3 +183,33 @@ Run on 13 Dec 2026 in the same environment. Evidence is in `docs/evidence/r4/`.
 - **Stroke order** exists only for Japanese. KanjiVG follows Japanese school conventions, and a few characters have accepted variant orders.
 - Contrast (look-alike) practice uses the similar-character library sets in trace or recall mode; there is no dedicated side-by-side contrast layout.
 - Saved handwriting attempts last for the session (with PNG download); they are not stored in collections.
+
+# Hindi, Urdu and Punjabi
+
+Run on 13 Dec 2026 in the same environment. Evidence is in `docs/evidence/indic/`.
+
+## Summary
+| Suite | Command | Result |
+|---|---|---|
+| All unit tests | `npm test` | **232 / 232 passed** (19 new in `tests/indic.test.ts`; existing per-language tests now run all 12 languages) |
+| Type check and production build | `npm run build` | Pass |
+| End-to-end | `npm run test:e2e` | All earlier checks pass; the 4 new languages × 3 modes render and download a PDF; all 48 new library sets render with no warnings; 0 console errors |
+| Visual check of PDFs (pdftoppm) | manual | Conjuncts, reph, reordered i-signs, pairin letters and Nastaliq joining look right; guides line up with the letters |
+
+## What the automated tests check
+- Shaping in all six new fonts: क्ष forms one glyph; कि and ਕਿ draw the vowel sign first; ਪ੍ਰ attaches below; Nastaliq joins and uses Urdu digit forms for ۴ ۶ ۷.
+- Grid cells: क्षत्रिय → क्ष · त्रि · य; ਸ੍ਰੀ stays one cell (ICU splits it, so the adapter joins it); ਪੜ੍ਹ → ਪ · ੜ੍ਹ.
+- Transliteration cases for both scripts, including nukta letters typed either way, addak, tippi and bindi, carriers and digits.
+- Head-line guide: its strongest line is the head line, above the baseline. Nastaliq guide: five lines per row.
+- Every font × every allowed guide × every mode renders without warnings; every page stays inside the margins.
+- Voices: Gurmukhi and Shahmukhi voices are never swapped, and Urdu is never used for Hindi or the reverse.
+
+## Fixed during this work
+- Text mode measured lines by advance width only. Nastaliq ink overhangs its advance, so an Urdu line ran 1.4 pt past the right margin. Lines are now measured and placed by ink as well.
+- Tracing copies used transparency, so the head lines of Devanagari and Gurmukhi (and Arabic joins) showed darker patches where glyphs overlap. Copies are now drawn in a solid lighter grey, in both the preview and the PDF.
+
+## Not tested / limitations
+- No native speaker reviewed the learning sets. Readings are learner romanisations, not a standard.
+- Transliteration keeps every inherent "a" (कमल → kamala) and does not mark Punjabi tone, by design; it is a spelling key.
+- Nastaliq rows are sized to the tallest word in the content, so with steep words the letters are smaller in the row.
+- Audio for these languages was not heard (no voices in the test browser).

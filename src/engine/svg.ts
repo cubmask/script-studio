@@ -1,5 +1,6 @@
 // Renders a PageModel to SVG for the live preview and for printing from the browser.
 import type { PageModel } from './types';
+import { onWhite } from './color';
 import type { FontRegistry } from './fonts';
 
 const fontIds = new Map<string, string>();
@@ -22,8 +23,8 @@ export function pageToSvg(page: PageModel, reg: FontRegistry, opts: { className?
       body.push(`<circle cx="${n(it.cx)}" cy="${n(it.cy)}" r="${n(it.r)}" fill="${it.fill}"/>`);
     } else {
       const paint = it.style === 'fill'
-        ? `fill="${it.color}" fill-opacity="${it.opacity}"`
-        : `fill="none" stroke="${it.color}" stroke-opacity="${it.opacity}" stroke-width="0.5" vector-effect="non-scaling-stroke"${it.style === 'dotted' ? ' stroke-dasharray="0.6 1.2" stroke-linecap="round"' : ''}`;
+        ? `fill="${onWhite(it.color, it.opacity)}"`
+        : `fill="none" stroke="${onWhite(it.color, it.opacity)}" stroke-width="0.5" vector-effect="non-scaling-stroke"${it.style === 'dotted' ? ' stroke-dasharray="0.6 1.2" stroke-linecap="round"' : ''}`;
       const uses: string[] = [];
       for (const g of it.glyphs) {
         const id = `${fid(it.fontKey)}g${g.gid}`;

@@ -2,8 +2,9 @@
 // Nothing in this file is language-specific.
 
 export type LanguageId =
-  | 'arabic' | 'hebrew' | 'persian' | 'thai'
-  | 'vietnamese' | 'amharic' | 'korean' | 'japanese';
+  | 'arabic' | 'hebrew' | 'persian' | 'urdu' | 'thai'
+  | 'vietnamese' | 'amharic' | 'korean' | 'japanese'
+  | 'hindi' | 'punjabi' | 'shahmukhi';
 
 export type Direction = 'ltr' | 'rtl';
 
@@ -13,11 +14,11 @@ export type PracticeMode = 'character' | 'word' | 'text';
 export type CellGuideId = 'square' | 'cross' | 'diagonal' | 'nine' | 'genko' | 'syllable-block';
 /** Line guides: units sit on a horizontal writing line, scripts can join. */
 export type LineGuideId =
-  | 'baseline' | 'ruled' | 'four-line' | 'three-line' | 'connected' | 'thai-zones' | 'blank';
+  | 'baseline' | 'ruled' | 'four-line' | 'three-line' | 'connected' | 'thai-zones' | 'headline' | 'nastaliq' | 'blank';
 export type GuideId = CellGuideId | LineGuideId;
 
 export const CELL_GUIDES: CellGuideId[] = ['square', 'cross', 'diagonal', 'nine', 'genko', 'syllable-block'];
-export const LINE_GUIDES: LineGuideId[] = ['baseline', 'ruled', 'four-line', 'three-line', 'connected', 'thai-zones', 'blank'];
+export const LINE_GUIDES: LineGuideId[] = ['baseline', 'ruled', 'four-line', 'three-line', 'connected', 'thai-zones', 'headline', 'nastaliq', 'blank'];
 export const isCellGuide = (g: GuideId): g is CellGuideId => (CELL_GUIDES as string[]).includes(g);
 
 export type PaperSize = 'a4' | 'letter';

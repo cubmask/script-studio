@@ -4,7 +4,7 @@ All bundled fonts are licensed under the SIL Open Font License 1.1, which allows
 
 | File | Font | Used for | Upstream |
 |---|---|---|---|
-| NotoNaskhArabic.ttf | Noto Naskh Arabic | Arabic, Persian | github.com/notofonts/arabic |
+| NotoNaskhArabic.ttf | Noto Naskh Arabic | Arabic, Persian, Urdu and Shahmukhi (Naskh option) | github.com/notofonts/arabic |
 | Vazirmatn.ttf | Vazirmatn | Persian, Arabic | github.com/rastikerdar/vazirmatn |
 | NotoSansHebrew.ttf | Noto Sans Hebrew | Hebrew | github.com/notofonts/hebrew |
 | NotoSerifHebrew.ttf | Noto Serif Hebrew | Hebrew | github.com/notofonts/hebrew |
@@ -18,6 +18,12 @@ All bundled fonts are licensed under the SIL Open Font License 1.1, which allows
 | NanumMyeongjo-Regular.ttf | Nanum Myeongjo | Korean | hangeul.naver.com |
 | KleeOne-Regular.ttf | Klee One | Japanese | github.com/fontworks-fonts/Klee |
 | NotoSansJP.ttf | Noto Sans JP | Japanese | github.com/notofonts/noto-cjk |
+| NotoSansDevanagari.ttf | Noto Sans Devanagari | Hindi | github.com/notofonts/devanagari |
+| TiroDevanagariHindi-Regular.ttf | Tiro Devanagari Hindi | Hindi | github.com/TiroTypeworks/Indigo |
+| NotoSansGurmukhi.ttf | Noto Sans Gurmukhi | Punjabi (Gurmukhi) | github.com/notofonts/gurmukhi |
+| MuktaMahee-Regular.ttf | Mukta Mahee | Punjabi (Gurmukhi) | github.com/EkType/Mukta |
+| NotoNastaliqUrdu.ttf | Noto Nastaliq Urdu | Urdu, Punjabi (Shahmukhi) | github.com/notofonts/nastaliq |
+| Gulzar-Regular.ttf | Gulzar | Urdu, Punjabi (Shahmukhi) | github.com/googlefonts/gulzar |
 
 Code dependencies: HarfBuzz/harfbuzzjs (MIT), pdf-lib (MIT), bidi-js (MIT), React (MIT).
 

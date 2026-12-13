@@ -1,6 +1,6 @@
 # Script Studio
 
-Printable handwriting and script-practice worksheets for **Arabic, Hebrew, Persian, Thai, Vietnamese, Amharic, Korean and Japanese**, from your own text. Runs entirely in the browser: nothing you type is uploaded.
+Printable handwriting and script-practice worksheets for **Arabic, Hebrew, Persian, Urdu, Hindi, Punjabi (Gurmukhi and Shahmukhi), Thai, Vietnamese, Amharic, Korean and Japanese**, from your own text. Runs entirely in the browser: nothing you type is uploaded.
 
 **Release 1** (this version): custom native-script input · Characters / Words / Text modes · 13 writing guides with a recommended guide per script · configurable model, dark-trace, light-trace and blank positions with 0–100 % opacity and faded/outline/dotted tracing · rows per item · A4 and US Letter, portrait and landscape · title and Name/Date/Class header · page numbers · live preview with zoom and page navigation · vector PDF download · browser print · `word | reading | meaning` annotations printed verbatim · show/hide harakat and niqqud · presets, light/dark theme, desktop/tablet/phone layouts.
 
@@ -9,6 +9,8 @@ Printable handwriting and script-practice worksheets for **Arabic, Hebrew, Persi
 **Release 3**: import CSV, TSV or TXT with automatic column matching (Native_Text, Transliteration, Pronunciation, English, Character_Family, Topic, Level, Source, Tags and common alternatives) · collections kept in the browser with search, tags, topics, levels and inline editing · duplicates never overwrite your readings · use any collection or filtered part in a worksheet, or save it as a learning set · Anki CSV export with eight card types · CSV export · preset files.
 
 **Release 4**: verified stroke order for 6,984 Japanese kana and kanji from KanjiVG (worksheet strips and an animated demo) · activities: write from memory, recognition, dictation and trace-copy-recall, with answer keys · on-screen practice: a writing pad for mouse, touch and stylus with a stroke order and direction check, multiple-choice recognition and recall, and a dictation player using the device's own voices.
+
+**Hindi, Urdu and Punjabi**: Hindi in Devanagari and Punjabi in Gurmukhi with a head-line (shirorekha) guide, conjuncts and subjoined letters kept in one grid cell, and optional letter-by-letter IAST transliteration · Urdu and Punjabi in Shahmukhi in Nastaliq (Noto Nastaliq Urdu, Gulzar) with a Nastaliq guide that has no Naskh tooth line, plus Noto Naskh for beginners · learning sets for each (alphabet, vowel signs, conjuncts or aspirates, numbers, days, words, expressions).
 
 ## Quick start
 ```bash
@@ -30,7 +32,7 @@ Text is shaped with **HarfBuzz** (WebAssembly) so Arabic joining, Thai and Hebre
 src/engine/      framework-free engine: fonts/shaping, content parsing, layout, SVG, PDF
 src/languages/   one adapter per language (rules, fonts, guides, samples, capability notes)
 src/library/     built-in learning sets per language, each with its source
-src/translit/    romanisation: Korean RR, Japanese Hepburn (kana), Amharic
+src/translit/    romanisation: Korean RR, Japanese Hepburn (kana), Amharic, Devanagari and Gurmukhi (IAST)
 src/corpus/      CSV/TXT import, collections, Anki export, preset files (no UI code)
 src/practice/    stroke check, voice selection, quiz building (no UI code)
 public/strokes/  KanjiVG stroke data (CC BY-SA 3.0), rebuilt by scripts/build-strokes.py
@@ -45,7 +47,7 @@ public/fonts/    OFL fonts + licences docs/  analysis, requirements, architectur
 1. [Reference analysis](docs/01-reference-analysis.md) · 2. [Requirements](docs/02-requirements.md) · 3. [Architecture](docs/03-architecture.md) · 4. [UX design](docs/04-ux-design.md) · 6. [Test report](docs/06-test-report.md) · 7. [Deployment](docs/07-deployment.md) · [Fonts and licences](FONTS.md)
 
 ## Not built yet
-IPA, romanisation for Arabic, Persian, Hebrew and Thai, true furigana, vertical Japanese, stroke order for scripts other than Japanese, and handwriting recognition are not built. The app says so rather than imitating them. PDF text is drawn as outlines, so it isn't selectable.
+IPA, romanisation for Arabic, Persian, Urdu, Shahmukhi, Hebrew and Thai, schwa-deleting or tone-marking readings for Hindi and Punjabi, true furigana, vertical Japanese, stroke order for scripts other than Japanese, and handwriting recognition are not built. The app says so rather than imitating them. PDF text is drawn as outlines, so it isn't selectable.
 
 ## Anki
 In a collection, open **Manage…**, choose card types under **Anki cards** and download. Columns: Card_ID, Language, Script, Exercise_Type, Front, Back, Native_Text, Pronunciation, Transliteration, English, Character_Family, Difficulty, Tags. With Anki headers on (Anki 2.1.54+), Anki reads the separator, columns, tag column and deck from the file. Create a note type with those fields (Tags excepted), front template `{{Front}}`, back `{{FrontSide}}<hr id=answer>{{Back}}`, then File → Import. Card_IDs are stable, so re-importing updates notes rather than duplicating them. The app shows the same steps.

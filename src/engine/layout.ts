@@ -178,6 +178,10 @@ export function layoutWorksheet(
       case 'four-line': return [L(yAsc, COLORS.guideInner, 0.4), L(yBody, COLORS.guide, 0.4, [2, 2]), L(base, COLORS.guideStrong, 0.7), L(yDesc, COLORS.guideInner, 0.4)];
       case 'three-line': return [L(yBody, COLORS.guide, 0.5), L((yBody + base) / 2, COLORS.guideInner, 0.4, [2, 2]), L(base, COLORS.guideStrong, 0.7)];
       case 'connected': return [L(yAsc, COLORS.guideInner, 0.4), L(yBody, COLORS.guideInner, 0.4, [1, 2]), L(base, COLORS.guideStrong, 0.8), L(yDesc, COLORS.guideInner, 0.4)];
+      // Devanagari / Gurmukhi: the head line (shirorekha) is the strong reference; letters hang from it.
+      case 'headline': return [L(yAsc, COLORS.guideInner, 0.4, [1, 2]), L(yBody, COLORS.guideStrong, 0.8), L(base, COLORS.guide, 0.5), L(yDesc, COLORS.guideInner, 0.4, [1, 2])];
+      // Nastaliq: words slope down to the baseline, so no Naskh tooth line; the baseline-to-ascender band is split in thirds.
+      case 'nastaliq': return [L(yAsc, COLORS.guideInner, 0.4), L(base - (base - yAsc) * (2 / 3), COLORS.guideInner, 0.4, [1, 2]), L(base - (base - yAsc) / 3, COLORS.guideInner, 0.4, [1, 2]), L(base, COLORS.guideStrong, 0.8), L(yDesc, COLORS.guideInner, 0.4)];
       case 'thai-zones': return [L(yTopInk, COLORS.guideInner, 0.4, [1, 2]), L(yBody, COLORS.guide, 0.4, [2, 2]), L(base, COLORS.guideStrong, 0.7), L(yBotInk, COLORS.guideInner, 0.4, [1, 2])];
     }
     void rowTop; void rowH;
@@ -388,7 +392,9 @@ export function layoutWorksheet(
     });
 
     if (cfg.mode === 'text') {
-      const fit = (t: string) => shape(t).advance * s0 <= bW;
+      // Measure by ink as well as advance: Nastaliq (and some italic-like forms) overhang their advance box.
+      const span = (r: ShapedRun) => ({ l: Math.min(0, r.ink?.xMin ?? 0), r: Math.max(r.advance, r.ink?.xMax ?? 0) });
+      const fit = (t: string) => { const e = span(shape(t)); return (e.r - e.l) * s0 <= bW; };
       for (const u of units) {
         // Greedy wrap on word boundaries (ICU, so Thai and Japanese break correctly), then on graphemes.
         const segs = Array.from(new Intl.Segmenter(a.locale, { granularity: 'word' }).segment(u.text), (x) => x.segment);
@@ -409,8 +415,8 @@ export function layoutWorksheet(
         if (cur.trim()) lines.push(cur.trim());
         for (const [li, ln] of lines.entries()) {
           const run = shape(ln);
-          const w = run.advance * s0;
-          const ox = a.direction === 'rtl' ? bx1 - w : bx0;
+          const e = span(run);
+          const ox = a.direction === 'rtl' ? bx1 - e.r * s0 : bx0 - e.l * s0;
           const blocks: Block[] = [];
           const rowsOf = (kind: SlotKind, n: number) => {
             for (let r = 0; r < n; r++) blocks.push(lineRow((_t, base) => { const p = glyphPrim(run, ox, base, s0, kind, ln); return p ? [p] : []; }));

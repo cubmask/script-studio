@@ -11,7 +11,7 @@ export const GUIDE_LABELS: Record<GuideId, string> = {
   square: 'Plain squares', cross: 'Cross-centred squares', diagonal: 'Squares with diagonals', nine: 'Nine-part squares',
   genko: 'Genkō yōshi (manuscript)', 'syllable-block': 'Syllable-block grid',
   baseline: 'Baseline + midline', ruled: 'Ruled line', 'four-line': 'Four-line (ascender / x-height / baseline / descender)',
-  'three-line': 'Three-line (body, dotted middle, baseline)', connected: 'Connected-script lines', 'thai-zones': 'Thai mark zones', blank: 'Blank writing space',
+  'three-line': 'Three-line (body, dotted middle, baseline)', connected: 'Connected-script lines', 'thai-zones': 'Thai mark zones', headline: 'Head line (shirorekha, with upper and lower mark zones)', nastaliq: 'Nastaliq lines (baseline, ascender thirds, descender)', blank: 'Blank writing space',
 };
 
 interface Props {

@@ -23,7 +23,9 @@ export const isCellGuide = (g: GuideId): g is CellGuideId => (CELL_GUIDES as str
 export type PaperSize = 'a4' | 'letter';
 export type Orientation = 'portrait' | 'landscape';
 export type TraceStyle = 'fill' | 'outline' | 'dotted';
-export type MarksMode = 'show' | 'hide';
+/** show = as typed; partial = adapter-defined reduced layer; hide = remove; progressive = each item with marks, then without. */
+export type MarksMode = 'show' | 'partial' | 'hide' | 'progressive';
+export type AnnotationMode = 'above' | 'below' | 'beside' | 'key' | 'none';
 export type HeaderMode = 'fields' | 'title' | 'both' | 'none';
 
 export interface WorksheetConfig {
@@ -58,7 +60,12 @@ export interface WorksheetConfig {
   header: HeaderMode;
   title: string;
   pageNumbers: boolean;
-  showAnnotations: boolean;
+  /** Where readings, romanisation and meanings appear. */
+  annotation: AnnotationMode;
+  /** Add automatic romanisation where the adapter has a deterministic scheme. */
+  transliterate: boolean;
+  /** Write 0–9 with the script's own digits (Arabic-Indic, Persian, Thai). */
+  nativeDigits: boolean;
 }
 
 export const DEFAULT_CONFIG: WorksheetConfig = {
@@ -86,7 +93,9 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
   header: 'both',
   title: '',
   pageNumbers: true,
-  showAnnotations: true,
+  annotation: 'above',
+  transliterate: false,
+  nativeDigits: false,
 };
 
 /** One practice item after parsing user input. User-supplied data is preserved verbatim. */
@@ -94,6 +103,8 @@ export interface ContentUnit {
   text: string;
   reading?: string;
   meaning?: string;
+  /** Automatic romanisation (never replaces a user-supplied reading). */
+  auto?: string;
 }
 
 // ---------- Layout model (shared by SVG preview and PDF export) ----------

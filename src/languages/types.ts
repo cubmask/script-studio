@@ -1,4 +1,5 @@
-import type { Direction, GuideId, LanguageId, PracticeMode, WorksheetConfig } from '../engine/types';
+import type { ContentUnit, Direction, GuideId, LanguageId, PracticeMode, WorksheetConfig } from '../engine/types';
+import type { LibrarySet } from '../library/types';
 
 export interface FontOption {
   id: string;
@@ -45,12 +46,16 @@ export interface LanguageAdapter {
   /** Guides that make sense for this script; others are hidden in the UI. */
   guides: GuideId[];
   metrics: GuideMetricRefs;
-  /** Name of the optional diacritic layer, e.g. "Niqqud". Undefined = no toggle. */
-  marksLabel?: string;
+  /** The optional diacritic layer, e.g. Niqqud. Undefined = no control. */
+  marks?: { label: string; partialLabel?: string; note?: string };
   /** Unicode normalisation and cleanup applied to all input. */
   normalize(text: string): string;
-  /** Removes the optional diacritic layer (only called when marksLabel is defined). */
-  stripMarks?(text: string): string;
+  /** Removes all ('all') or part ('partial') of the optional diacritic layer. */
+  stripMarks?(text: string, level: 'all' | 'partial'): string;
+  /** Deterministic romanisation, used only when the user turns it on. Returns null when not applicable. */
+  transliteration?: { name: string; note: string; romanize(unit: ContentUnit): string | null };
+  /** The script's own digits for 0–9, when it has positional digits. */
+  digits?: string;
   /** Splits text into the units practised in Character mode. */
   characters(text: string): string[];
   /** Splits a run of text into words when the user did not list one word per line. */
@@ -65,6 +70,8 @@ export interface LanguageAdapter {
   /** Script facts and honest limitations shown in the UI. */
   notes: string[];
   samples: Record<PracticeMode, string>;
+  /** Built-in learning sets (inventories, families, vocabulary). */
+  library: LibrarySet[];
   /** Size defaults that suit this script (applied when the language is selected). */
   defaults?: Partial<Pick<WorksheetConfig, 'rowHeightMm' | 'cellMm' | 'glyphScale'>>;
 }

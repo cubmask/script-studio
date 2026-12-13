@@ -1,6 +1,8 @@
 import type { LanguageAdapter } from './types';
-import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, NO_TRANSLIT, letterGraphemes, nfc, spaceWords } from './common';
+import { koreanLibrary } from '../library/korean';
+import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
 import { graphemes } from '../engine/text';
+import { JAMO_NAMES, romanizeKorean } from '../translit/korean';
 
 export const korean: LanguageAdapter = {
   id: 'korean', name: 'Korean', nativeName: '한국어', direction: 'ltr', script: 'Hang', locale: 'ko', joining: false, emBox: true,
@@ -11,16 +13,22 @@ export const korean: LanguageAdapter = {
   recommendedGuide: { character: 'syllable-block', word: 'syllable-block', text: 'syllable-block' },
   guides: ['syllable-block', 'square', 'cross', 'genko', 'baseline', 'ruled', 'blank'],
   metrics: { extentSample: '똠뺐궯ㅙ읽', bodyTop: '가' },
-  normalize: nfc, // composes conjoining jamo (U+1100…) into syllable blocks; standalone ㄱ (U+3131…) stays a learning jamo
+  normalize: nfc,
+  transliteration: {
+    name: 'Revised Romanization',
+    note: 'Applies liaison, nasalisation, ㄹ assimilation and ㅎ rules; tensification (not marked in RR), n-insertion and word-specific exceptions are not handled. Standalone jamo show their letter value (ㄱ g/k).',
+    romanize: (u) => (u.text.length === 1 && JAMO_NAMES[u.text] ? JAMO_NAMES[u.text] : /[가-힣]/u.test(u.text) ? romanizeKorean(u.text) : null),
+  }, // composes conjoining jamo (U+1100…) into syllable blocks; standalone ㄱ (U+3131…) stays a learning jamo
   characters: (t) => letterGraphemes(t, 'ko'),
   words: spaceWords,
   cells: (u) => graphemes(u, 'ko'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: NO_TRANSLIT, audio: NO_AUDIO },
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: true, note: 'Automatic Revised Romanization (turn on in Settings), with the main sound-change rules.' }, audio: NO_AUDIO },
   notes: [
     'One syllable block per square, as in 원고지 manuscript paper. Standalone jamo (ㄱ, ㅏ) print as learning letters.',
-    'Revised Romanisation, batchim drills and block decomposition arrive in Release 2.',
+    'Hangul is read directly; Revised Romanization is optional and off by default. The library has jamo sets, 가–하 combination rows and batchim drills.',
   ],
   defaults: { cellMm: 16 },
+  library: koreanLibrary,
   samples: {
     character: 'ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ',
     word: '안녕하세요 | annyeonghaseyo | hello\n감사합니다 | gamsahamnida | thank you\n한국어 | hangugeo | Korean language\n학교 | hakgyo | school\n읽다 | ikda | to read',

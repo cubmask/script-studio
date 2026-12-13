@@ -1,6 +1,8 @@
 import type { LanguageAdapter } from './types';
-import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, NO_TRANSLIT, letterGraphemes, nfc, spaceWords } from './common';
+import { amharicLibrary } from '../library/amharic';
+import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
 import { graphemes } from '../engine/text';
+import { romanizeAmharic } from '../translit/ethiopic';
 
 export const amharic: LanguageAdapter = {
   id: 'amharic', name: 'Amharic', nativeName: 'አማርኛ', direction: 'ltr', script: 'Ethi', locale: 'am', joining: false,
@@ -12,15 +14,21 @@ export const amharic: LanguageAdapter = {
   guides: ['square', 'cross', 'three-line', 'baseline', 'ruled', 'blank'],
   metrics: { extentSample: 'ሀሁፖፏቍጯጮ', bodyTop: 'ሀለመ' },
   normalize: nfc,
+  transliteration: {
+    name: 'Practical romanisation',
+    note: 'Fidel by fidel: vowel orders ä u i a e ə o; ሀ ሐ ኀ all read h. Gemination is not written in the script, and the 6th-order ə is often silent, so check readings against a speaker.',
+    romanize: (u) => romanizeAmharic(u.text),
+  },
   characters: (t) => letterGraphemes(t, 'am'),
   words: spaceWords, // splits on spaces and Ethiopic word space ፡ and full stop ።
   cells: (u) => graphemes(u, 'am'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: NO_TRANSLIT, audio: NO_AUDIO },
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: true, note: 'Automatic practical romanisation (turn on in Settings). It cannot show gemination, which Ethiopic script does not write.' }, audio: NO_AUDIO },
   notes: [
     'Each fidel is one syllable sign (consonant + vowel order) and gets its own cell.',
-    'Seven-order family tables, the core Amharic inventory and confusion pairs arrive in Release 2.',
+    'The library has all 34 core families in seven orders, order-by-order sets, labialised forms, homophone and look-alike sets.',
   ],
   defaults: { cellMm: 16, rowHeightMm: 16 },
+  library: amharicLibrary,
   samples: {
     character: 'ሀ ሁ ሂ ሃ ሄ ህ ሆ\nለ ሉ ሊ ላ ሌ ል ሎ\nመ ሙ ሚ ማ ሜ ም ሞ',
     word: 'ሰላም | selam | hello, peace\nአማርኛ | amarəñña | Amharic\nቤት | bet | house\nውሃ | wəha | water\nአመሰግናለሁ | ämäsäggənallähu | thank you',

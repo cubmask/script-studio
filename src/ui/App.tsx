@@ -15,12 +15,12 @@ const initialTexts = () => Object.fromEntries(Object.values(LANGUAGES).map((a) =
 
 export function withLanguage(cfg: WorksheetConfig, language: LanguageId): WorksheetConfig {
   const a = LANGUAGES[language];
-  return { ...cfg, language, guide: 'auto', fontId: a.fonts[0].id, marks: 'show', ...DEFAULT_SIZE, ...a.defaults };
+  return { ...cfg, language, guide: 'auto', fontId: a.fonts[0].id, marks: 'show', nativeDigits: false, ...DEFAULT_SIZE, ...a.defaults };
 }
 const DEFAULT_SIZE = { cellMm: DEFAULT_CONFIG.cellMm, rowHeightMm: DEFAULT_CONFIG.rowHeightMm, glyphScale: DEFAULT_CONFIG.glyphScale };
 
 export function App() {
-  const [cfg, setCfg] = useState<WorksheetConfig>(() => loadJSON('ss.config', withLanguage(DEFAULT_CONFIG, 'japanese')));
+  const [cfg, setCfg] = useState<WorksheetConfig>(() => ({ ...DEFAULT_CONFIG, ...loadJSON('ss.config', withLanguage(DEFAULT_CONFIG, 'japanese')) }));
   const [texts, setTexts] = useState<Record<LanguageId, string>>(() => loadJSON('ss.texts', initialTexts()));
   const [presets, setPresets] = useState<Presets>(() => loadJSON('ss.presets', {}));
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('ss.theme') as Theme) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));

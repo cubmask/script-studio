@@ -18,7 +18,9 @@ Grouped: Writing guide (guide with ★ recommended, font, cell size or line heig
 Pages are vector SVG at true proportions on a grey desk, scrolling vertically; the page counter follows scrolling. Updates are debounced at 160 ms.
 
 ## Vocabulary library, import/export
-Release 1 offers samples per language and mode, .txt import, and readings via the bar syntax. The library (character families, beginner sets), CSV import with column mapping and Anki export are designed for Releases 2–3: a "Library" drawer beside the editor, and an import dialog that previews the first rows with a column-mapping table before anything is replaced.
+Release 2 adds a **Learning library** block at the top of the Content panel: a dropdown grouped by category (Script inventory, Character families, Vowels and diacritics, Combinations, Similar characters, Beginner vocabulary, Numbers, Days and time, Everyday expressions, Beginner sentences), **Use this set** (replaces the text and switches to the set's mode and guide) and **Add to my text** (appends), with the line count, mode and source shown underneath. Below the text box, the diacritic control is a select (as typed, partial, hide all, each item with then without) with a note on what partial keeps, and a native-digits toggle for Arabic, Persian and Thai.
+
+Settings gains a **Pronunciation and meaning** group: where readings go (above, below, beside, answer key, hidden) and, where supported, an automatic romanisation toggle with a note on its limits. For languages without it, the reason is shown instead of a disabled control. CSV import with column mapping and Anki export are designed for Release 3.
 
 ## Tablet (761–1180 px)
 Two panes: Content or Settings (switched by tabs in the top bar) on the left, preview always visible on the right. Controls are at least 36–40 px tall for touch and stylus.

@@ -38,15 +38,16 @@ flowchart TB
 
 ## Worksheet-generation flow
 1. **Input** (text, `word | reading | meaning` lines) → `adapter.normalize` (NFC; composes Vietnamese diacritics and Hangul jamo).
-2. Optional `adapter.stripMarks` (harakat / niqqud).
+2. Optional native digits (`toNativeDigits`) and `adapter.stripMarks(text, 'all' | 'partial')` (harakat, niqqud, Vietnamese tone marks). Progressive mode emits each item twice, pointed then bare.
 3. **Units** by mode: `adapter.characters` (letter graphemes), list items or `adapter.words` (ICU segmentation for Thai/Japanese), or paragraphs.
 4. **Metrics**: the chosen font's ink extents for the adapter's reference letters (body, ascender, descender) and every unit, so guides fit the real letters and no mark clips.
 5. **Layout**: the guide decides cell rows (one grapheme per cell) or line rows (one shaped run per slot). Slots get kinds model → dark → light → blank; RTL fills from the right.
-6. **Pagination** keeps each item's block together.
-7. The **DocumentModel** (lines, rects, positioned glyph ids) is drawn by `svg.ts` for the preview and `pdf.ts` for export, so they cannot disagree.
+6. **Annotations** (user reading, automatic romanisation, meaning) go above, below or beside the row, or are collected into answer-key pages after the body.
+7. **Pagination** keeps each item's block together.
+8. The **DocumentModel** (lines, rects, positioned glyph ids) is drawn by `svg.ts` for the preview and `pdf.ts` for export, so they cannot disagree.
 
 ## Language-adapter architecture
-`src/languages/types.ts` defines `LanguageAdapter`: direction, ISO script, BCP-47 locale, joining flag, em-box flag, fonts (with licence and source), recommended guide per mode, allowed guides, guide metric reference letters, optional marks layer (`marksLabel`, `stripMarks`), `normalize`, `characters`, `words`, `cells`, capability flags (stroke order, transliteration, audio, each with an honest note), notes, samples and size defaults. The engine and UI never branch on a language id. To add a language: write one adapter, drop its fonts in `public/fonts`, register it in `src/languages/index.ts`.
+`src/languages/types.ts` defines `LanguageAdapter`: direction, ISO script, BCP-47 locale, joining flag, em-box flag, fonts (with licence and source), recommended guide per mode, allowed guides, guide metric reference letters, optional marks layer (`marks` labels and notes, `stripMarks(text, level)`), optional `transliteration` scheme (`name`, `note`, `romanize(unit)` returning null when it cannot be sure), optional native `digits`, a `library` of learning sets, `normalize`, `characters`, `words`, `cells`, capability flags (stroke order, transliteration, audio, each with an honest note), notes, samples and size defaults. The engine and UI never branch on a language id. To add a language: write one adapter, drop its fonts in `public/fonts`, register it in `src/languages/index.ts`.
 
 ## PDF-generation architecture
 - **Shaping:** HarfBuzz (WebAssembly, `harfbuzzjs`) applies OpenType GSUB/GPOS for every script — joining, ligatures, mark positioning, stacking.
@@ -58,8 +59,10 @@ flowchart TB
 ```ts
 WorksheetConfig { language, mode, guide|'auto', fontId, paper, orientation, marginMm, cellMm, rowHeightMm,
   glyphScale, slotGap, rowsPerUnit, modelCount, darkTraceCount, lightTraceCount, blankCount,
-  darkOpacity, lightOpacity, traceStyle, marks, dedupe, header, title, pageNumbers, showAnnotations }
-ContentUnit { text; reading?; meaning? }          // user data kept verbatim
+  darkOpacity, lightOpacity, traceStyle, marks: show|partial|hide|progressive, dedupe, header, title, pageNumbers,
+  annotation: above|below|beside|key|none, transliterate, nativeDigits }
+ContentUnit { text; reading?; meaning?; auto? }   // reading/meaning kept verbatim; auto = generated romanisation, never overwrites reading
+LibrarySet { id; title; category; mode; lines; source }
 DocumentModel { pages: PageModel[]; title; warnings; guide }
 PageModel { width; height; items: (LinePrim | RectPrim | GlyphsPrim)[] }   // pt, y down
 GlyphsPrim { fontKey; scale; glyphs: {gid,x,y}[]; color; opacity; style: fill|outline|dotted; text }
@@ -76,6 +79,8 @@ Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`
 | `engine/pdf.ts` | DocumentModel → vector PDF |
 | `engine/generate.ts` | Public API: `ensureFonts`, `generate` |
 | `languages/*` | Script rules, fonts, guides, samples, capability notes |
+| `library/*` | Built-in learning sets per language, each labelled with its source |
+| `translit/*` | Deterministic romanisers: Korean RR (with sound-change rules), Japanese Hepburn for kana, Amharic fidel |
 | `ui/*` | Panels, controls, persistence, print, download |
 
 ## Technology selection
@@ -95,4 +100,5 @@ Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`
 - **ADR-3 Glyph outlines instead of embedded text in the PDF.** Guarantees the shaped result is exactly what prints, in every viewer, without relying on the viewer's shaping. Cost: no selectable text. Planned: an invisible text layer (ToUnicode) in a later release.
 - **ADR-4 Guides measured from the font.** Guide lines are placed from the ink of reference letters in the chosen font (e.g. Hebrew ב/ל/ק, Thai อ/ป/ฎ, Arabic س/ا/ن), and row size from the actual content, so swapping fonts never misaligns guides or clips marks.
 - **ADR-5 Never invent linguistic data.** No automatic readings, tones or stroke order in R1; user-supplied readings are printed verbatim; unsupported features are labelled.
+- **ADR-7 Romanise only where the script makes it deterministic (R2).** Korean Hangul, Japanese kana and Ethiopic fidel spell their sound; Arabic, Persian and Hebrew without vowels, and Thai (hidden vowels and tones), do not, so they get no automatic romanisation and the UI says why. Generated text is stored separately (`auto`) and the footer marks it as automatic.
 - **ADR-6 Cell vs line guides.** Square cells for em-box scripts (CJK, Hangul) and optionally Ethiopic; writing lines for connected and mark-stacking scripts; choosing cells for a connected script shows a warning.

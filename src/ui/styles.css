@@ -127,3 +127,8 @@ button.link.danger { color: var(--muted); font-size: 16px; }
   .toolbar { justify-content: center; }
   .lang .native { font-size: 17px; }
 }
+
+.library { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.library .panel-title { margin: 0; }
+.library .row-buttons { align-items: center; }
+.row-buttons button.primary-soft { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }

@@ -115,7 +115,7 @@ export function layoutWorksheet(
     ({ type: 'line', x1: xa, y1: ya, x2: xb, y2: yb, color, width, dash });
 
   /** Shapes a label, falling back from the UI font to the script font per run (for titles, readings). */
-  const label = (text: string, sizePt: number, x: number, baseline: number, align: 'left' | 'right' | 'center', color = COLORS.label): Primitive[] => {
+  const label = (text: string, sizePt: number, x: number, baseline: number, align: 'left' | 'right' | 'center' | 'measure', color = COLORS.label): Primitive[] => {
     if (!text) return [];
     type Run = { font: string; text: string };
     const runs: Run[] = [];
@@ -132,6 +132,7 @@ export function layoutWorksheet(
       return { run, s: sizePt / reg.upem(r.font) };
     });
     const total = shaped.reduce((acc, r) => acc + r.run.advance * r.s, 0);
+    if (align === 'measure') return [{ type: 'rect', x: 0, y: 0, w: total, h: 0 }];
     let cx = align === 'left' ? x : align === 'right' ? x - total : x - total / 2;
     const out: Primitive[] = [];
     for (const { run, s } of shaped) {
@@ -144,6 +145,7 @@ export function layoutWorksheet(
     if (shaped.length) (out[0] as GlyphsPrim).text = text;
     return out;
   };
+  const labelWidth = (text: string, sizePt: number) => (label(text, sizePt, 0, 0, 'measure')[0] as { w: number } | undefined)?.w ?? 0;
 
   // ---------- cell guides ----------
   const drawCell = (g: CellGuideId, x: number, y: number, c: number): Primitive[] => {
@@ -159,7 +161,7 @@ export function layoutWorksheet(
   };
 
   // ---------- line guides ----------
-  const drawLineGuide = (g: LineGuideId, rowTop: number, rowH: number, base: number, s: number, xa = x0, xb = x1): Primitive[] => {
+  const drawLineGuide = (g: LineGuideId, rowTop: number, rowH: number, base: number, s: number, xa = bx0, xb = bx1): Primitive[] => {
     const yTopInk = base - met.top * s, yBotInk = base - met.bottom * s;
     const yBody = base - met.bodyTop * s, yAsc = base - met.ascTop * s, yDesc = base - met.descBottom * s;
     const L = (y: number, color: string, width: number, dash?: number[]) => line(xa, y, xb, y, color, width, dash);
@@ -179,22 +181,40 @@ export function layoutWorksheet(
   // ---------- body groups ----------
   const groups: Group[] = [];
   const annotationH = 11;
-  const annotationBlock = (u: ContentUnit): Block | null => {
-    if (!cfg.showAnnotations || !(u.reading || u.meaning)) return null;
-    const txt = [u.reading, u.meaning].filter(Boolean).join('  ·  ');
-    return {
-      height: annotationH,
-      render: (y) => label(txt, 7.5, a.direction === 'rtl' ? x1 : x0, y + 8, a.direction === 'rtl' ? 'right' : 'left'),
-    };
+  const ANN_SIZE = 7.5;
+  const annText = (u: ContentUnit) => [u.reading, u.auto, u.meaning].filter(Boolean).join('  ·  ');
+  const annMode = cfg.annotation;
+  const keyItems: ContentUnit[] = [];
+  // "Beside" reserves a column at the end of each row for the annotation.
+  let reserve = 0;
+  if (annMode === 'beside') {
+    const widest = Math.max(0, ...units.map((u) => (annText(u) ? labelWidth(annText(u), ANN_SIZE) : 0)));
+    if (widest > 0) reserve = Math.min(contentW * 0.35, widest + 10);
+  }
+  const rtl = a.direction === 'rtl';
+  const bx0 = rtl ? x0 + reserve : x0, bx1 = rtl ? x1 : x1 - reserve, bW = bx1 - bx0;
+  /** Attaches a unit's reading / romanisation / meaning to its practice blocks according to cfg.annotation. */
+  const withAnnotation = (u: ContentUnit, blocks: Block[]): Block[] => {
+    const txt = annText(u);
+    if (!txt || annMode === 'none' || !blocks.length) return blocks;
+    if (annMode === 'key') { keyItems.push(u); return blocks; }
+    const textBlock: Block = { height: annotationH, render: (y) => label(txt, ANN_SIZE, rtl ? bx1 : bx0, y + 8, rtl ? 'right' : 'left') };
+    if (annMode === 'above') return [textBlock, ...blocks];
+    if (annMode === 'below') return [...blocks, textBlock];
+    const [first, ...rest] = blocks;
+    return [{
+      height: first.height,
+      render: (y) => [...first.render(y), ...label(txt, ANN_SIZE, rtl ? bx0 - 8 : bx1 + 8, y + first.height / 2 + 3, rtl ? 'right' : 'left')],
+    }, ...rest];
   };
 
   if (cellMode) {
     const g = guide as CellGuideId;
-    const maxCell = Math.min(contentW, (bodyBottom - margin) * 0.5);
+    const maxCell = Math.min(bW, (bodyBottom - margin) * 0.5);
     const c = Math.max(6 * MM, Math.min(cfg.cellMm * MM, maxCell));
     const rowGap = g === 'genko' ? c * 0.3 : 0;
-    const cols = Math.max(1, Math.floor(contentW / c));
-    const gridX = x0 + (contentW - cols * c) / 2;
+    const cols = Math.max(1, Math.floor(bW / c));
+    const gridX = bx0 + (bW - cols * c) / 2;
     const sBase = (c * cfg.glyphScale) / (a.emBox ? upem : extent);
     const colX = (col: number) => (a.direction === 'rtl' ? gridX + (cols - 1 - col) * c : gridX + col * c);
 
@@ -241,14 +261,14 @@ export function layoutWorksheet(
           i = end;
           while (gs[i] === ' ') i++;
         }
-        for (const chunk of chunks) {
+        for (const [ci, chunk] of chunks.entries()) {
           const blocks: Block[] = [];
           const rowsOf = (kind: SlotKind, n: number) => { for (let r = 0; r < n; r++) blocks.push(cellRow(chunk.map((t) => ({ text: t, kind })))); };
           rowsOf('model', Math.min(1, cfg.modelCount));
           rowsOf('dark', cfg.darkTraceCount);
           rowsOf('light', cfg.lightTraceCount);
           rowsOf('blank', Math.max(1, cfg.blankCount));
-          groups.push({ blocks, gapAfter: c * 0.25 });
+          groups.push({ blocks: ci === 0 ? withAnnotation(u, blocks) : blocks, gapAfter: c * 0.25 });
         }
       }
     } else {
@@ -257,10 +277,9 @@ export function layoutWorksheet(
         // Very long words are split into column-sized chunks so nothing is cut off.
         const chunks: string[][] = [];
         for (let i = 0; i < gs.length; i += cols) chunks.push(gs.slice(i, i + cols));
-        const ann = annotationBlock(u);
         for (const chunk of chunks) {
           const reps = Math.max(1, Math.floor(cols / chunk.length));
-          const blocks: Block[] = ann && chunk === chunks[0] ? [ann] : [];
+          let blocks: Block[] = [];
           for (let r = 0; r < cfg.rowsPerUnit; r++) {
             const slots: ({ text: string; kind: SlotKind } | null)[] = new Array(cols).fill(null);
             for (let k = 0; k < reps; k++) {
@@ -269,6 +288,7 @@ export function layoutWorksheet(
             }
             blocks.push(cellRow(slots));
           }
+          if (chunk === chunks[0]) blocks = withAnnotation(u, blocks);
           groups.push({ blocks, gapAfter: c * 0.2 });
         }
       }
@@ -294,7 +314,7 @@ export function layoutWorksheet(
     });
 
     if (cfg.mode === 'text') {
-      const fit = (t: string) => shape(t).advance * s0 <= contentW;
+      const fit = (t: string) => shape(t).advance * s0 <= bW;
       for (const u of units) {
         // Greedy wrap on word boundaries (ICU, so Thai and Japanese break correctly), then on graphemes.
         const segs = Array.from(new Intl.Segmenter(a.locale, { granularity: 'word' }).segment(u.text), (x) => x.segment);
@@ -313,10 +333,10 @@ export function layoutWorksheet(
           }
         }
         if (cur.trim()) lines.push(cur.trim());
-        for (const ln of lines) {
+        for (const [li, ln] of lines.entries()) {
           const run = shape(ln);
           const w = run.advance * s0;
-          const ox = a.direction === 'rtl' ? x1 - w : x0;
+          const ox = a.direction === 'rtl' ? bx1 - w : bx0;
           const blocks: Block[] = [];
           const rowsOf = (kind: SlotKind, n: number) => {
             for (let r = 0; r < n; r++) blocks.push(lineRow((_t, base) => { const p = glyphPrim(run, ox, base, s0, kind, ln); return p ? [p] : []; }));
@@ -325,7 +345,7 @@ export function layoutWorksheet(
           rowsOf('dark', cfg.darkTraceCount);
           rowsOf('light', cfg.lightTraceCount);
           rowsOf('blank', Math.max(1, cfg.blankCount));
-          groups.push({ blocks, gapAfter: rowH * 0.3 });
+          groups.push({ blocks: li === 0 ? withAnnotation(u, blocks) : blocks, gapAfter: rowH * 0.3 });
         }
       }
     } else {
@@ -334,25 +354,23 @@ export function layoutWorksheet(
         let s = s0;
         const inkL = Math.min(0, run.ink?.xMin ?? 0), inkR = Math.max(run.advance, run.ink?.xMax ?? 0);
         let w = (inkR - inkL) * s;
-        if (w > contentW) { s = (s * contentW) / w; w = contentW; }
-        const per = Math.max(1, Math.floor((contentW + gap) / (w + gap)));
+        if (w > bW) { s = (s * bW) / w; w = bW; }
+        const per = Math.max(1, Math.floor((bW + gap) / (w + gap)));
         const blocks: Block[] = [];
-        const ann = annotationBlock(u);
-        if (ann) blocks.push(ann);
         for (let r = 0; r < cfg.rowsPerUnit; r++) {
           blocks.push(lineRow((_t, base) => {
             const out: Primitive[] = [];
             for (let k = 0; k < per; k++) {
               const kind = kindAt(r * per + k, cfg, true);
               if (!kind) break;
-              const slotLeft = a.direction === 'rtl' ? x1 - (k + 1) * w - k * gap : x0 + k * (w + gap);
+              const slotLeft = a.direction === 'rtl' ? bx1 - (k + 1) * w - k * gap : bx0 + k * (w + gap);
               const p = glyphPrim(run, slotLeft - inkL * s, base, s, kind, u.text);
               if (p) out.push(p);
             }
             return out;
           }));
         }
-        groups.push({ blocks, gapAfter: rowH * 0.2 });
+        groups.push({ blocks: withAnnotation(u, blocks), gapAfter: rowH * 0.2 });
       }
       if (!units.length) {
         const rows = Math.floor((bodyBottom - margin - 60) / (rowH + rowSep));
@@ -415,6 +433,33 @@ export function layoutWorksheet(
     }
     y += grp.gapAfter;
   }
+
+  // ---------- answer key ----------
+  if (keyItems.length) {
+    newPage();
+    page!.items.push(...label('Answer key', 15, x0, y + 16, 'left', COLORS.ink));
+    y += 30;
+    const rowH = 24;
+    keyItems.forEach((u, i) => {
+      if (rowH > room()) newPage();
+      const base = y + 16;
+      page!.items.push(...label(`${i + 1}.`, 8, x0, base, 'left', COLORS.faint));
+      const info = [u.reading, u.auto, u.meaning].filter(Boolean).join('  ·  ');
+      if (rtl) {
+        page!.items.push(...label(u.text, 13, x1, base, 'right', COLORS.ink));
+        page!.items.push(...label(info, 9, x0 + 20, base, 'left'));
+      } else {
+        page!.items.push(...label(u.text, 13, x0 + 20, base, 'left', COLORS.ink));
+        page!.items.push(...label(info, 9, x0 + contentW * 0.4, base, 'left'));
+      }
+      page!.items.push(line(x0, y + rowH - 2, x1, y + rowH - 2, COLORS.guideInner, 0.4));
+      y += rowH;
+    });
+  }
+
+  const translitNote = a.transliteration && units.some((u) => u.auto) && annMode !== 'none'
+    ? `Romanisation: ${a.transliteration.name} (automatic)` : '';
+  if (translitNote) pages.forEach((p) => p.items.push(...label(translitNote, 7, W / 2, H - margin + 4, 'center', COLORS.faint)));
 
   if (cfg.pageNumbers) {
     pages.forEach((p, i) => {

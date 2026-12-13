@@ -1,0 +1,1252 @@
+{
+  "results": [
+    {
+      "lang": "Arabic",
+      "mode": "character",
+      "previewPages": 4,
+      "glyphUses": 324,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 30721,
+      "pdfFile": "script-studio-arabic-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Arabic",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 315,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 28506,
+      "pdfFile": "script-studio-arabic-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Arabic",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 427,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 27707,
+      "pdfFile": "script-studio-arabic-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Hebrew",
+      "mode": "character",
+      "previewPages": 3,
+      "glyphUses": 221,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 24793,
+      "pdfFile": "script-studio-hebrew-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Hebrew",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 273,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 21935,
+      "pdfFile": "script-studio-hebrew-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Hebrew",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 222,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 19877,
+      "pdfFile": "script-studio-hebrew-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "mode": "character",
+      "previewPages": 4,
+      "glyphUses": 273,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 38443,
+      "pdfFile": "script-studio-persian-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 206,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 27065,
+      "pdfFile": "script-studio-persian-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "mode": "text",
+      "previewPages": 1,
+      "glyphUses": 158,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 20266,
+      "pdfFile": "script-studio-persian-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Thai",
+      "mode": "character",
+      "previewPages": 5,
+      "glyphUses": 340,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 52264,
+      "pdfFile": "script-studio-thai-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Thai",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 276,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 31420,
+      "pdfFile": "script-studio-thai-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Thai",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 280,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 29277,
+      "pdfFile": "script-studio-thai-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Vietnamese",
+      "mode": "character",
+      "previewPages": 3,
+      "glyphUses": 235,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 30994,
+      "pdfFile": "script-studio-vietnamese-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Vietnamese",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 175,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 23741,
+      "pdfFile": "script-studio-vietnamese-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Vietnamese",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 231,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 22145,
+      "pdfFile": "script-studio-vietnamese-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Amharic",
+      "mode": "character",
+      "previewPages": 2,
+      "glyphUses": 174,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 23896,
+      "pdfFile": "script-studio-amharic-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Amharic",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 188,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 24552,
+      "pdfFile": "script-studio-amharic-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Amharic",
+      "mode": "text",
+      "previewPages": 1,
+      "glyphUses": 140,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 18487,
+      "pdfFile": "script-studio-amharic-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Korean",
+      "mode": "character",
+      "previewPages": 2,
+      "glyphUses": 188,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 27516,
+      "pdfFile": "script-studio-korean-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Korean",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 205,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 28786,
+      "pdfFile": "script-studio-korean-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Korean",
+      "mode": "text",
+      "previewPages": 1,
+      "glyphUses": 129,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 25912,
+      "pdfFile": "script-studio-korean-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Japanese",
+      "mode": "character",
+      "previewPages": 1,
+      "glyphUses": 102,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 25773,
+      "pdfFile": "script-studio-japanese-character.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Japanese",
+      "mode": "word",
+      "previewPages": 1,
+      "glyphUses": 164,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 45341,
+      "pdfFile": "script-studio-japanese-word.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Japanese",
+      "mode": "text",
+      "previewPages": 2,
+      "glyphUses": 144,
+      "pdfHeader": "%PDF-",
+      "pdfBytes": 32680,
+      "pdfFile": "script-studio-japanese-text.pdf",
+      "warnings": []
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-alphabet",
+      "previewPages": 4,
+      "glyphUses": 417,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-positional",
+      "previewPages": 4,
+      "glyphUses": 2394,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-dot-families",
+      "previewPages": 2,
+      "glyphUses": 281,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-nonjoining",
+      "previewPages": 1,
+      "glyphUses": 90,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-harakat",
+      "previewPages": 2,
+      "glyphUses": 321,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-long-vowels",
+      "previewPages": 1,
+      "glyphUses": 168,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-special",
+      "previewPages": 2,
+      "glyphUses": 243,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-cv",
+      "previewPages": 1,
+      "glyphUses": 330,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-lam-alif",
+      "previewPages": 1,
+      "glyphUses": 111,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-similar",
+      "previewPages": 1,
+      "glyphUses": 272,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-words",
+      "previewPages": 2,
+      "glyphUses": 519,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-numbers",
+      "previewPages": 2,
+      "glyphUses": 744,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-days",
+      "previewPages": 1,
+      "glyphUses": 537,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-expressions",
+      "previewPages": 2,
+      "glyphUses": 546,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Arabic",
+      "librarySet": "ar-sentences",
+      "previewPages": 4,
+      "glyphUses": 643,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-alefbet",
+      "previewPages": 3,
+      "glyphUses": 278,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-finals",
+      "previewPages": 1,
+      "glyphUses": 192,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-dagesh",
+      "previewPages": 1,
+      "glyphUses": 152,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-niqqud",
+      "previewPages": 2,
+      "glyphUses": 359,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-syllables",
+      "previewPages": 1,
+      "glyphUses": 310,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-similar",
+      "previewPages": 1,
+      "glyphUses": 170,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-words",
+      "previewPages": 2,
+      "glyphUses": 508,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-numbers",
+      "previewPages": 2,
+      "glyphUses": 517,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-days",
+      "previewPages": 1,
+      "glyphUses": 467,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-expressions",
+      "previewPages": 1,
+      "glyphUses": 457,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Hebrew",
+      "librarySet": "he-sentences",
+      "previewPages": 2,
+      "glyphUses": 302,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-alphabet",
+      "previewPages": 5,
+      "glyphUses": 386,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-persian-letters",
+      "previewPages": 1,
+      "glyphUses": 141,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-positional",
+      "previewPages": 5,
+      "glyphUses": 2393,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-dots",
+      "previewPages": 2,
+      "glyphUses": 222,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-nonjoining",
+      "previewPages": 1,
+      "glyphUses": 94,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-zwnj",
+      "previewPages": 1,
+      "glyphUses": 194,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-same-sound",
+      "previewPages": 1,
+      "glyphUses": 164,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-words",
+      "previewPages": 2,
+      "glyphUses": 362,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-numbers",
+      "previewPages": 2,
+      "glyphUses": 348,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-days",
+      "previewPages": 1,
+      "glyphUses": 305,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-expressions",
+      "previewPages": 2,
+      "glyphUses": 345,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Persian (Farsi)",
+      "librarySet": "fa-sentences",
+      "previewPages": 3,
+      "glyphUses": 334,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-consonants",
+      "previewPages": 6,
+      "glyphUses": 717,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-middle",
+      "previewPages": 2,
+      "glyphUses": 326,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-high",
+      "previewPages": 2,
+      "glyphUses": 383,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-low",
+      "previewPages": 3,
+      "glyphUses": 740,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-vowels",
+      "previewPages": 2,
+      "glyphUses": 508,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-preposed",
+      "previewPages": 1,
+      "glyphUses": 106,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-tone-marks",
+      "previewPages": 1,
+      "glyphUses": 152,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-cv",
+      "previewPages": 1,
+      "glyphUses": 181,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-stacks",
+      "previewPages": 1,
+      "glyphUses": 183,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-similar",
+      "previewPages": 2,
+      "glyphUses": 268,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-words",
+      "previewPages": 2,
+      "glyphUses": 371,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-numbers",
+      "previewPages": 2,
+      "glyphUses": 388,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-digits",
+      "previewPages": 2,
+      "glyphUses": 126,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-days",
+      "previewPages": 1,
+      "glyphUses": 391,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-expressions",
+      "previewPages": 1,
+      "glyphUses": 417,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Thai",
+      "librarySet": "th-sentences",
+      "previewPages": 3,
+      "glyphUses": 318,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-alphabet",
+      "previewPages": 3,
+      "glyphUses": 235,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-capitals",
+      "previewPages": 3,
+      "glyphUses": 235,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-vowel-quality",
+      "previewPages": 1,
+      "glyphUses": 225,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-tones-ma",
+      "previewPages": 1,
+      "glyphUses": 193,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-tone-grid",
+      "previewPages": 2,
+      "glyphUses": 933,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-vowel-combos",
+      "previewPages": 1,
+      "glyphUses": 137,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-initials",
+      "previewPages": 2,
+      "glyphUses": 182,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-tone-pairs",
+      "previewPages": 1,
+      "glyphUses": 194,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-vowel-pairs",
+      "previewPages": 1,
+      "glyphUses": 135,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-words",
+      "previewPages": 2,
+      "glyphUses": 282,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-numbers",
+      "previewPages": 2,
+      "glyphUses": 256,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-days",
+      "previewPages": 1,
+      "glyphUses": 243,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-expressions",
+      "previewPages": 1,
+      "glyphUses": 297,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Vietnamese",
+      "librarySet": "vi-sentences",
+      "previewPages": 2,
+      "glyphUses": 351,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-families",
+      "previewPages": 3,
+      "glyphUses": 320,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-first-order",
+      "previewPages": 3,
+      "glyphUses": 257,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-family-table",
+      "previewPages": 1,
+      "glyphUses": 130,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-order-2",
+      "previewPages": 3,
+      "glyphUses": 257,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-order-4",
+      "previewPages": 3,
+      "glyphUses": 257,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-order-6",
+      "previewPages": 3,
+      "glyphUses": 257,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-labialised",
+      "previewPages": 2,
+      "glyphUses": 179,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-homophones",
+      "previewPages": 1,
+      "glyphUses": 77,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-confusion",
+      "previewPages": 1,
+      "glyphUses": 112,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-words",
+      "previewPages": 1,
+      "glyphUses": 188,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-numbers",
+      "previewPages": 1,
+      "glyphUses": 171,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-numerals",
+      "previewPages": 1,
+      "glyphUses": 112,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-days",
+      "previewPages": 1,
+      "glyphUses": 159,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-expressions",
+      "previewPages": 1,
+      "glyphUses": 208,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Amharic",
+      "librarySet": "am-sentences",
+      "previewPages": 2,
+      "glyphUses": 208,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-consonants",
+      "previewPages": 2,
+      "glyphUses": 138,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-vowels",
+      "previewPages": 1,
+      "glyphUses": 100,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-double",
+      "previewPages": 1,
+      "glyphUses": 75,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-plain-aspirated-tense",
+      "previewPages": 1,
+      "glyphUses": 75,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-compound",
+      "previewPages": 1,
+      "glyphUses": 105,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-ga-row",
+      "previewPages": 2,
+      "glyphUses": 203,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-batchim",
+      "previewPages": 1,
+      "glyphUses": 210,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-double-batchim",
+      "previewPages": 1,
+      "glyphUses": 149,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-similar",
+      "previewPages": 1,
+      "glyphUses": 99,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-words",
+      "previewPages": 1,
+      "glyphUses": 177,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-native-numbers",
+      "previewPages": 1,
+      "glyphUses": 163,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-sino-numbers",
+      "previewPages": 1,
+      "glyphUses": 133,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-days",
+      "previewPages": 1,
+      "glyphUses": 158,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-expressions",
+      "previewPages": 1,
+      "glyphUses": 214,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Korean",
+      "librarySet": "ko-sentences",
+      "previewPages": 2,
+      "glyphUses": 187,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-hiragana",
+      "previewPages": 4,
+      "glyphUses": 336,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-katakana",
+      "previewPages": 4,
+      "glyphUses": 336,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-kanji-basic",
+      "previewPages": 2,
+      "glyphUses": 457,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-hiragana-rows",
+      "previewPages": 1,
+      "glyphUses": 145,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-katakana-rows",
+      "previewPages": 1,
+      "glyphUses": 145,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-radicals",
+      "previewPages": 2,
+      "glyphUses": 237,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-dakuten",
+      "previewPages": 1,
+      "glyphUses": 97,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-dakuten-kata",
+      "previewPages": 1,
+      "glyphUses": 97,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-yoon",
+      "previewPages": 3,
+      "glyphUses": 413,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-yoon-kata",
+      "previewPages": 3,
+      "glyphUses": 413,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-sokuon",
+      "previewPages": 1,
+      "glyphUses": 173,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-compounds",
+      "previewPages": 1,
+      "glyphUses": 258,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-kana-confusion",
+      "previewPages": 2,
+      "glyphUses": 147,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-words",
+      "previewPages": 1,
+      "glyphUses": 239,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-numbers",
+      "previewPages": 1,
+      "glyphUses": 233,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-days",
+      "previewPages": 1,
+      "glyphUses": 228,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-expressions",
+      "previewPages": 1,
+      "glyphUses": 195,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "lang": "Japanese",
+      "librarySet": "ja-sentences",
+      "previewPages": 3,
+      "glyphUses": 247,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "feature": "korean-rr-above",
+      "pages": 1,
+      "glyphUses": 317,
+      "warnings": [],
+      "text": "Korean · Words Name Date Class hakgyo  ·  school 학 교 학 교 학 교 학 교 학 교 mul  ·  water 물 물 물 물 물 bap  ·  cooked rice, meal 밥 밥 밥 밥 밥 jip  ·  house 집 집 집 집 집 chaek  ·  book 책 책 책 책 책 chingu  ·  friend 친 구 친 구 친 구 친 구 친 구 goyangi  ·  cat 고 양 이 고 양 이 고 양 이 gae  ·  dog 개 개 개 개 개 sagwa  ·  apple 사 과 사 과 사 과 사 과 사 과 uyu  ·  milk 우 유 우 유 우 유 우 유 우 유 Romanisation: Revised Romanization (automatic) Script Studio 1 / 1"
+    },
+    {
+      "feature": "korean-beside",
+      "pages": 1,
+      "glyphUses": 309,
+      "warnings": [],
+      "text": "Korean · Words Name Date Class 학 교 학 교 학 교 학 교 hakgyo  ·  school 물 물 물 물 물 mul  ·  water 밥 밥 밥 밥 밥 bap  ·  cooked rice, meal 집 집 집 집 집 jip  ·  house 책 책 책 책 책 chaek  ·  book 친 구 친 구 친 구 친 구 chingu  ·  friend 고 양 이 고 양 이 고 양 이 goyangi  ·  cat 개 개 개 개 개 gae  ·  dog 사 과 사 과 사 과 사 과 sagwa  ·  apple 우 유 우 유 우 유 우 유 uyu  ·  milk Romanisation: Revised Romanization (automatic) Script Studio 1 / 1"
+    },
+    {
+      "feature": "korean-answer-key",
+      "pages": 2,
+      "glyphUses": 428,
+      "warnings": [],
+      "text": "Korean · Words Name Date Class 학 교 학 교 학 교 학 교 학 교 물 물 물 물 물 밥 밥 밥 밥 밥 집 집 집 집 집 책 책 책 책 책 친 구 친 구 친 구 친 구 친 구 고 양 이 고 양 이 고 양 이 개 개 개 개 개 사 과 사 과 사 과 사 과 사 과 우 유 우 유 우 유 우 유 우 유 Romanisation: Revised Romanization (automatic) Script Studio 1 / 2 Answer key 1. 학교 hakgyo  ·  school 2. 물 mul  ·  water 3. 밥 bap  ·  cooked rice, meal 4. 집 jip  ·  house 5. 책 chaek  ·  book 6. 친구 chingu  ·  friend 7. 고양이 goyangi  ·  cat 8. 개 gae  ·  dog 9. 사과 sagwa  ·  apple 10. 우유 uyu  ·  milk Romanisation: Revised Romanization (automatic) Script Studio 2 / 2"
+    },
+    {
+      "feature": "japanese-hiragana-romaji",
+      "pages": 5,
+      "glyphUses": 667,
+      "warnings": [],
+      "text": "Japanese · Characters Name Date Class a あ あ あ あ あ i い い い い い u う う う う う e え え え え え o お お お お お ka か か か か か ki き き き き き ku く く く く く ke け け け け け ko こ こ こ こ こ Romanisation: Hepburn (from kana) (automatic) Script Studio 1 / 5 sa さ さ さ さ さ shi し し し し し su す す す す す se せ せ せ せ せ so そ そ そ そ そ ta た た た た た chi ち ち ち ち ち tsu つ つ つ つ つ te て て て て て to と と と と と na な な な な な Romanisation: Hepburn (from kana) (automatic) Script Studio 2 / 5 ni に に に に に nu ぬ ぬ ぬ ぬ ぬ ne ね ね ね ね ね no の の の の の ha は は は は は hi ひ ひ ひ ひ ひ fu ふ ふ ふ ふ ふ he へ へ へ へ へ ho ほ ほ ほ ほ ほ ma ま ま ま ま ま mi み み み み み Romanisation: Hepburn (from kana) (automatic) Script Studio 3 / 5 mu む む む む む me め め め め め mo も も も も も ya や や や や や yu ゆ ゆ ゆ ゆ ゆ yo よ よ よ よ よ ra ら ら ら ら ら ri り り り り り ru る る る る る re れ れ れ れ れ ro ろ ろ ろ ろ ろ Romanisation: Hepburn (from kana) (automatic) Script Studio 4 / 5 wa わ わ わ わ わ o を を を を を n ん ん ん ん ん Romanisation: Hepburn (from kana) (automatic) Script Studio 5 / 5"
+    },
+    {
+      "feature": "amharic-families",
+      "pages": 1,
+      "glyphUses": 130,
+      "warnings": [],
+      "text": "Amharic · Words Name Date Class ሀ ሁ ሂ ሃ ሄ ህ ሆ ለ ሉ ሊ ላ ሌ ል ሎ ሐ ሑ ሒ ሓ ሔ ሕ ሖ መ ሙ ሚ ማ ሜ ም ሞ ሠ ሡ ሢ ሣ ሤ ሥ ሦ ረ ሩ ሪ ራ ሬ ር ሮ ሰ ሱ ሲ ሳ ሴ ስ ሶ ሸ ሹ ሺ ሻ ሼ ሽ ሾ ቀ ቁ ቂ ቃ ቄ ቅ ቆ በ ቡ ቢ ባ ቤ ብ ቦ ቨ ቩ ቪ ቫ ቬ ቭ ቮ ተ ቱ ቲ ታ ቴ ት ቶ Script Studio 1 / 1"
+    },
+    {
+      "feature": "arabic-positional-forms",
+      "pages": 4,
+      "glyphUses": 2394,
+      "warnings": [],
+      "text": "Arabic · Words Name Date Class alif  ·  isolated · final (does not join to the left) ا  ‍ا ا  ‍ا ا  ‍ا ا  ‍ا ا  ‍ا bāʾ  ·  isolated · initial · medial · final ب  ب‍  ‍ب‍  ‍ب ب  ب‍  ‍ب‍  ‍ب ب  ب‍  ‍ب‍  ‍ب tāʾ  ·  isolated · initial · medial · final ت  ت‍  ‍ت‍  ‍ت ت  ت‍  ‍ت‍  ‍ت thāʾ  ·  isolated · initial · medial · final ث  ث‍  ‍ث‍  ‍ث ث  ث‍  ‍ث‍  ‍ث jīm  ·  isolated · initial · medial · final ج  ج‍  ‍ج‍  ‍ج ج  ج‍  ‍ج‍  ‍ج ḥāʾ  ·  isolated · initial · medial · final ح  ح‍  ‍ح‍  ‍ح ح  ح‍  ‍ح‍  ‍ح khāʾ  ·  isolated · initial · medial · final خ  خ‍  ‍خ‍  ‍خ خ  خ‍  ‍خ‍  ‍خ Script Studio 1 / 4 dāl  ·  isolated · final (does not join to the left) د  ‍د د  ‍د د  ‍د د  ‍د د  ‍د dhāl  ·  isolated · final (does not join to the left) ذ  ‍ذ ذ  ‍ذ ذ  ‍ذ ذ  ‍ذ ذ  ‍ذ rāʾ  ·  isolated · final (does not join to the left) ر  ‍ر ر  ‍ر ر  ‍ر ر  ‍ر ر  ‍ر zāy  ·  isolated · final (does not join to the left) ز  ‍ز ز  ‍ز ز  ‍ز ز  ‍ز ز  ‍ز sīn  ·  isolated · initial · medial · final س  س‍  ‍س‍  ‍س س  س‍  ‍س‍  ‍س shīn  ·  isolated · initial · medial · final ش  ش‍  ‍ش‍  ‍ش ش  ش‍  ‍ش‍  ‍ش ṣād  ·  isolated · initial · medial · final ص  ص‍  ‍ص‍  ‍ص ص  ص‍  ‍ص‍  ‍ص ḍād  ·  isolated · initial · medial · final ض  ض‍  ‍ض‍  ‍ض ض  ض‍  ‍ض‍  ‍ض Script Studio 2 / 4 ṭāʾ  ·  isolated · initial · medial · final ط  ط‍  ‍ط‍  ‍ط ط  ط‍  ‍ط‍  ‍ط ẓāʾ  ·  isolated · initial · medial · final ظ  ظ‍  ‍ظ‍  ‍ظ ظ  ظ‍  ‍ظ‍  ‍ظ ʿayn  ·  isolated · initial · medial · final ع  ع‍  ‍ع‍  ‍ع ع  ع‍  ‍ع‍  ‍ع ع  ع‍  ‍ع‍  ‍ع ghayn  ·  isolated · initial · medial · final غ  غ‍  ‍غ‍  ‍غ غ  غ‍  ‍غ‍  ‍غ غ  غ‍  ‍غ‍  ‍غ fāʾ  ·  isolated · initial · medial · final ف  ف‍  ‍ف‍  ‍ف ف  ف‍  ‍ف‍  ‍ف qāf  ·  isolated · initial · medial · final ق  ق‍  ‍ق‍  ‍ق ق  ق‍  ‍ق‍  ‍ق ق  ق‍  ‍ق‍  ‍ق kāf  ·  isolated · initial · medial · final ك  ك‍  ‍ك‍  ‍ك ك  ك‍  ‍ك‍  ‍ك ك  ك‍  ‍ك‍  ‍ك lām  ·  isolated · initial · medial · final ل  ل‍  ‍ل‍  ‍ل ل  ل‍  ‍ل‍  ‍ل ل  ل‍  ‍ل‍  ‍ل Script Studio 3 / 4 mīm  ·  isolated · initial · medial · final م  م‍  ‍م‍  ‍م م  م‍  ‍م‍  ‍م م  م‍  ‍م‍  ‍م nūn  ·  isolated · initial · medial · final ن  ن‍  ‍ن‍  ‍ن ن  ن‍  ‍ن‍  ‍ن ن  ن‍  ‍ن‍  ‍ن hāʾ  ·  isolated · initial · medial · final ه  ه‍  ‍ه‍  ‍ه ه  ه‍  ‍ه‍  ‍ه ه  ه‍  ‍ه‍  ‍ه wāw  ·  isolated · final (does not join to the left) و  ‍و و  ‍و و  ‍و و  ‍و و  ‍و yāʾ  ·  isolated · initial · medial · final ي  ي‍  ‍ي‍  ‍ي ي  ي‍  ‍ي‍  ‍ي ي  ي‍  ‍ي‍  ‍ي Script Studio 4 / 4"
+    },
+    {
+      "feature": "hebrew-progressive-niqqud",
+      "pages": 3,
+      "glyphUses": 843,
+      "warnings": [],
+      "text": "Hebrew · Words Name Date Class shalom  ·  hello, peace שָׁלוֹם שָׁלוֹם שָׁלוֹם שָׁלוֹם shalom  ·  hello, peace שלום שלום שלום שלום bayit  ·  house בַּיִת בַּיִת בַּיִת בַּיִת בַּיִת bayit  ·  house בית בית בית בית בית sefer  ·  book סֵפֶר סֵפֶר סֵפֶר סֵפֶר סֵפֶר sefer  ·  book ספר ספר ספר ספר ספר mayim  ·  water מַיִם מַיִם מַיִם מַיִם מַיִם mayim  ·  water מים מים מים מים מים Script Studio 1 / 3 lechem  ·  bread לֶחֶם לֶחֶם לֶחֶם לֶחֶם לֶחֶם lechem  ·  bread לחם לחם לחם לחם לחם yeled  ·  boy יֶלֶד יֶלֶד יֶלֶד יֶלֶד יֶלֶד yeled  ·  boy ילד ילד ילד ילד ילד yalda  ·  girl יַלְדָּה יַלְדָּה יַלְדָּה יַלְדָּה יַלְדָּה yalda  ·  girl ילדה ילדה ילדה ילדה ילדה shulchan  ·  table שֻׁלְחָן שֻׁלְחָן שֻׁלְחָן שֻׁלְחָן shulchan  ·  table שלחן שלחן שלחן שלחן kelev  ·  dog כֶּלֶב כֶּלֶב כֶּלֶב כֶּלֶב כֶּלֶב Script Studio 2 / 3 kelev  ·  dog כלב כלב כלב כלב כלב chatul  ·  cat חָתוּל חָתוּל חָתוּל חָתוּל חָתוּל chatul  ·  cat חתול חתול חתול חתול חתול Script Studio 3 / 3"
+    },
+    {
+      "feature": "vietnamese-tones-hidden",
+      "pages": 2,
+      "glyphUses": 282,
+      "warnings": [],
+      "text": "Vietnamese · Words Name Date Class house nha nha nha nha nha water nươc nươc nươc nươc cooked rice cơm cơm cơm cơm cơm book sach sach sach sach sach cat meo meo meo meo meo dog cho cho cho cho cho school trương trương trương friend ban ban ban ban ban Script Studio 1 / 2 mother me me me me me father (Northern) bô bô bô bô bô Script Studio 2 / 2"
+    },
+    {
+      "feature": "thai-native-digits",
+      "pages": 2,
+      "glyphUses": 388,
+      "warnings": [],
+      "text": "Thai · Words Name Date Class nueng  ·  one (๑) หนึ่ง หนึ่ง หนึ่ง หนึ่ง หนึ่ง song  ·  two (๒) สอง สอง สอง สอง สอง sam  ·  three (๓) สาม สาม สาม สาม สาม si  ·  four (๔) สี่ สี่ สี่ สี่ สี่ ha  ·  five (๕) ห้า ห้า ห้า ห้า ห้า hok  ·  six (๖) หก หก หก หก หก chet  ·  seven (๗) เจ็ด เจ็ด เจ็ด เจ็ด เจ็ด paet  ·  eight (๘) แปด แปด แปด แปด แปด Script Studio 1 / 2 kao  ·  nine (๙) เก้า เก้า เก้า เก้า เก้า sip  ·  ten (๑๐) สิบ สิบ สิบ สิบ สิบ Script Studio 2 / 2"
+    },
+    {
+      "layout": "desktop",
+      "horizontalOverflow": false
+    },
+    {
+      "layout": "tablet-landscape",
+      "horizontalOverflow": false
+    },
+    {
+      "layout": "tablet-portrait",
+      "horizontalOverflow": false
+    },
+    {
+      "layout": "phone",
+      "horizontalOverflow": false
+    }
+  ],
+  "errors": []
+}

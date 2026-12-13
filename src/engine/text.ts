@@ -21,9 +21,9 @@ export function wordSegments(text: string, locale: string): string[] {
   return out;
 }
 
-/** True if a grapheme contains at least one letter or mark (excludes spaces, digits, punctuation). */
+/** True if a grapheme contains a letter, mark or digit (excludes spaces and punctuation). */
 export function isLetterish(g: string): boolean {
-  return /[\p{L}\p{M}]/u.test(g);
+  return /[\p{L}\p{M}\p{N}]/u.test(g);
 }
 
 export function dedupe<T>(items: T[], key: (t: T) => string): T[] {

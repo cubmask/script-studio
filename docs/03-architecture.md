@@ -67,7 +67,11 @@ DocumentModel { pages: PageModel[]; title; warnings; guide }
 PageModel { width; height; items: (LinePrim | RectPrim | GlyphsPrim)[] }   // pt, y down
 GlyphsPrim { fontKey; scale; glyphs: {gid,x,y}[]; color; opacity; style: fill|outline|dotted; text }
 ```
-Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`, `ss.theme`.
+Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`, `ss.theme`. Collections (R3) live in IndexedDB (`script-studio` → `collections`), one record per collection:
+```ts
+Collection { id; language; name; entries: CorpusEntry[]; created; updated }
+CorpusEntry { id; native; transliteration?; pronunciation?; english?; family?; topic?; level?; source?; tags: string[] }
+```
 
 ## Component responsibilities
 | Component | Responsibility |
@@ -78,6 +82,12 @@ Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`
 | `engine/svg.ts` | DocumentModel page → SVG (`<use>` of shared glyph paths) |
 | `engine/pdf.ts` | DocumentModel → vector PDF |
 | `engine/generate.ts` | Public API: `ensureFonts`, `generate` |
+| `corpus/csv.ts` | RFC 4180 parse/write, delimiter detection, BOM |
+| `corpus/mapping.ts` | Header aliases → fields, header detection, positional fallback |
+| `corpus/collections.ts` | Row/TXT import, merge without overwriting, filters, facets, worksheet text, CSV export, script check |
+| `corpus/anki.ts` | Card types, entry kind (character / word / sentence), stable Card_IDs, Anki file headers |
+| `corpus/store.ts` | IndexedDB store with in-memory fallback |
+| `corpus/presets.ts` | Preset file export and validated import |
 | `languages/*` | Script rules, fonts, guides, samples, capability notes |
 | `library/*` | Built-in learning sets per language, each labelled with its source |
 | `translit/*` | Deterministic romanisers: Korean RR (with sound-change rules), Japanese Hepburn for kana, Amharic fidel |
@@ -100,5 +110,6 @@ Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`
 - **ADR-3 Glyph outlines instead of embedded text in the PDF.** Guarantees the shaped result is exactly what prints, in every viewer, without relying on the viewer's shaping. Cost: no selectable text. Planned: an invisible text layer (ToUnicode) in a later release.
 - **ADR-4 Guides measured from the font.** Guide lines are placed from the ink of reference letters in the chosen font (e.g. Hebrew ב/ל/ק, Thai อ/ป/ฎ, Arabic س/ا/ن), and row size from the actual content, so swapping fonts never misaligns guides or clips marks.
 - **ADR-5 Never invent linguistic data.** No automatic readings, tones or stroke order in R1; user-supplied readings are printed verbatim; unsupported features are labelled.
+- **ADR-8 Collections in IndexedDB, not a server (R3).** Keeps lesson material on the device as the brief requires, and holds far more than localStorage. If the browser refuses storage, an in-memory store is used and the manager says so. Collections feed worksheets through the existing `text | reading | meaning` syntax, so imported readings print verbatim through the same path as typed ones.
 - **ADR-7 Romanise only where the script makes it deterministic (R2).** Korean Hangul, Japanese kana and Ethiopic fidel spell their sound; Arabic, Persian and Hebrew without vowels, and Thai (hidden vowels and tones), do not, so they get no automatic romanisation and the UI says why. Generated text is stored separately (`auto`) and the footer marks it as automatic.
 - **ADR-6 Cell vs line guides.** Square cells for em-box scripts (CJK, Hangul) and optionally Ethiopic; writing lines for connected and mark-stacking scripts; choosing cells for a connected script shows a warning.

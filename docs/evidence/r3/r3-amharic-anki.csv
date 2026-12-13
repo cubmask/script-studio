@@ -1,0 +1,17 @@
+#separator:Comma
+#html:false
+#columns:Card_ID,Language,Script,Exercise_Type,Front,Back,Native_Text,Pronunciation,Transliteration,English,Character_Family,Difficulty,Tags
+#tags column:13
+#deck:Amharic::amharic
+ss-amharic-char-sound-1u8zvf1,Amharic,Ethi,Character → Sound,ሀ,hä,ሀ,,hä,,ሀ,,script-studio amharic char-sound
+ss-amharic-char-sound-1jpbtk4,Amharic,Ethi,Character → Sound,ሁ,hu,ሁ,,hu,,ሀ,,script-studio amharic char-sound
+ss-amharic-char-sound-08k46c5,Amharic,Ethi,Character → Sound,ለ,lä,ለ,,lä,,ለ,,script-studio amharic char-sound
+ss-amharic-char-sound-1x1k6gc,Amharic,Ethi,Character → Sound,ሉ,lu,ሉ,,lu,,ለ,,script-studio amharic char-sound
+ss-amharic-word-meaning-1otj5oz,Amharic,Ethi,Word → Meaning,ውሃ,water · wəha,ውሃ,,wəha,water,,,script-studio amharic word-meaning
+ss-amharic-word-meaning-0xigf3q,Amharic,Ethi,Word → Meaning,ቤት,house · bet,ቤት,,bet,house,,,script-studio amharic word-meaning
+ss-amharic-write-from-memory-1u8zvf1,Amharic,Ethi,Writing from memory,Write: (hä),ሀ,ሀ,,hä,,ሀ,,script-studio amharic write-from-memory
+ss-amharic-write-from-memory-1jpbtk4,Amharic,Ethi,Writing from memory,Write: (hu),ሁ,ሁ,,hu,,ሀ,,script-studio amharic write-from-memory
+ss-amharic-write-from-memory-08k46c5,Amharic,Ethi,Writing from memory,Write: (lä),ለ,ለ,,lä,,ለ,,script-studio amharic write-from-memory
+ss-amharic-write-from-memory-1x1k6gc,Amharic,Ethi,Writing from memory,Write: (lu),ሉ,ሉ,,lu,,ለ,,script-studio amharic write-from-memory
+ss-amharic-write-from-memory-1otj5oz,Amharic,Ethi,Writing from memory,Write: water (wəha),ውሃ,ውሃ,,wəha,water,,,script-studio amharic write-from-memory
+ss-amharic-write-from-memory-0xigf3q,Amharic,Ethi,Writing from memory,Write: house (bet),ቤት,ቤት,,bet,house,,,script-studio amharic write-from-memory

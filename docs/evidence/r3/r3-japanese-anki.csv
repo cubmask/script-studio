@@ -1,0 +1,13 @@
+#separator:Comma
+#html:false
+#columns:Card_ID,Language,Script,Exercise_Type,Front,Back,Native_Text,Pronunciation,Transliteration,English,Character_Family,Difficulty,Tags
+#tags column:13
+#deck:Japanese::japanese
+ss-japanese-char-sound-0tfcqu1,Japanese,Jpan,Character → Sound,水,みず · mizu · water,水,みず,mizu,water,,,noun script-studio japanese char-sound
+ss-japanese-word-meaning-1q7eflk,Japanese,Jpan,Word → Meaning,学校,school · がっこう · gakkō,学校,がっこう,gakkō,school,,,noun script-studio japanese word-meaning
+ss-japanese-word-meaning-0vytuvj,Japanese,Jpan,Word → Meaning,ありがとう,thank you · ありがとう · arigatō,ありがとう,ありがとう,arigatō,thank you,,,phrase script-studio japanese word-meaning
+ss-japanese-word-meaning-1506qiy,Japanese,Jpan,Word → Meaning,日本語,Japanese language · にほんご · nihongo,日本語,にほんご,nihongo,Japanese language,,,noun script-studio japanese word-meaning
+ss-japanese-write-from-memory-0tfcqu1,Japanese,Jpan,Writing from memory,Write: water (みず · mizu),水,水,みず,mizu,water,,,noun script-studio japanese write-from-memory
+ss-japanese-write-from-memory-1q7eflk,Japanese,Jpan,Writing from memory,Write: school (がっこう · gakkō),学校,学校,がっこう,gakkō,school,,,noun script-studio japanese write-from-memory
+ss-japanese-write-from-memory-0vytuvj,Japanese,Jpan,Writing from memory,Write: thank you (ありがとう · arigatō),ありがとう,ありがとう,ありがとう,arigatō,thank you,,,phrase script-studio japanese write-from-memory
+ss-japanese-write-from-memory-1506qiy,Japanese,Jpan,Writing from memory,Write: Japanese language (にほんご · nihongo),日本語,日本語,にほんご,nihongo,Japanese language,,,noun script-studio japanese write-from-memory

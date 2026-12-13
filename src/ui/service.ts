@@ -26,3 +26,14 @@ export function loadJSON<T>(key: string, fallback: T): T {
 export function saveJSON(key: string, value: unknown) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full or disabled */ }
 }
+
+/** Saves text as a file on the user's device. CSV gets a UTF-8 BOM so spreadsheet apps read native script; Anki files don't (its #headers must start the file). */
+export function downloadText(filename: string, text: string, mime = 'text/csv', withBom = mime === 'text/csv') {
+  const bom = withBom ? '\uFEFF' : '';
+  const url = URL.createObjectURL(new Blob([bom + text], { type: `${mime};charset=utf-8` }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+export const fileSlug = (s: string) => s.normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'collection';

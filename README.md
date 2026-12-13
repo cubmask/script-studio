@@ -6,6 +6,8 @@ Printable handwriting and script-practice worksheets for **Arabic, Hebrew, Persi
 
 **Release 2**: a learning library of 116 sets (script inventories, character families, positional forms, vowels and marks, look-alikes, beginner words, numbers, days, phrases) · partial, hidden and progressive harakat, niqqud and Vietnamese tone marks · automatic romanisation where it is deterministic (Korean Revised Romanization, Hepburn for kana, Amharic) · readings above, below, beside, or in an answer key · native digits for Arabic, Persian and Thai.
 
+**Release 3**: import CSV, TSV or TXT with automatic column matching (Native_Text, Transliteration, Pronunciation, English, Character_Family, Topic, Level, Source, Tags and common alternatives) · collections kept in the browser with search, tags, topics, levels and inline editing · duplicates never overwrite your readings · use any collection or filtered part in a worksheet, or save it as a learning set · Anki CSV export with eight card types · CSV export · preset files.
+
 ## Quick start
 ```bash
 npm ci
@@ -13,7 +15,7 @@ npm run dev          # http://localhost:5173
 ```
 Build and checks:
 ```bash
-npm test             # 132 unit/layout/PDF tests
+npm test             # 165 unit/layout/PDF/corpus tests
 npm run build        # type-check + production build in dist/
 npm run test:e2e     # Chrome end-to-end (set CHROME_PATH if Chrome isn't at /usr/bin/google-chrome)
 npm run samples      # writes sample PDFs for every language and mode to out/samples
@@ -27,6 +29,7 @@ src/engine/      framework-free engine: fonts/shaping, content parsing, layout, 
 src/languages/   one adapter per language (rules, fonts, guides, samples, capability notes)
 src/library/     built-in learning sets per language, each with its source
 src/translit/    romanisation: Korean RR, Japanese Hepburn (kana), Amharic
+src/corpus/      CSV/TXT import, collections, Anki export, preset files (no UI code)
 src/ui/          React workspace
 tests/           Vitest suites        scripts/  e2e + sample rendering
 public/fonts/    OFL fonts + licences docs/  analysis, requirements, architecture, UX, test report, deployment
@@ -38,4 +41,7 @@ public/fonts/    OFL fonts + licences docs/  analysis, requirements, architectur
 1. [Reference analysis](docs/01-reference-analysis.md) · 2. [Requirements](docs/02-requirements.md) · 3. [Architecture](docs/03-architecture.md) · 4. [UX design](docs/04-ux-design.md) · 6. [Test report](docs/06-test-report.md) · 7. [Deployment](docs/07-deployment.md) · [Fonts and licences](FONTS.md)
 
 ## Not built yet
-IPA, romanisation for Arabic, Persian, Hebrew and Thai, true furigana, vertical Japanese, CSV import, Anki export, stroke order, audio, handwriting canvas and recall/dictation modes are planned for Releases 3–4. The app labels these as not yet available rather than imitating them. PDF text is drawn as outlines, so it isn't selectable.
+IPA, romanisation for Arabic, Persian, Hebrew and Thai, true furigana and vertical Japanese are not built. Stroke order, audio, handwriting canvas and recall/dictation modes are planned for Release 4. The app labels these as not yet available rather than imitating them. PDF text is drawn as outlines, so it isn't selectable.
+
+## Anki
+In a collection, open **Manage…**, choose card types under **Anki cards** and download. Columns: Card_ID, Language, Script, Exercise_Type, Front, Back, Native_Text, Pronunciation, Transliteration, English, Character_Family, Difficulty, Tags. With Anki headers on (Anki 2.1.54+), Anki reads the separator, columns, tag column and deck from the file. Create a note type with those fields (Tags excepted), front template `{{Front}}`, back `{{FrontSide}}<hr id=answer>{{Back}}`, then File → Import. Card_IDs are stable, so re-importing updates notes rather than duplicating them. The app shows the same steps.

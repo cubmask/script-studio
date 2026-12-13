@@ -27,8 +27,8 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 | FR-21 | Transliteration & pronunciation | Revised Romanisation, Hepburn, Persian romanisation, IPA where reliable | S | Algorithmic only where deterministic; ambiguous readings asked of the user | ◐ R2: Korean RR, Japanese Hepburn (kana only), Amharic (SERA-style learner romanisation). Arabic, Persian, Hebrew, Thai and Vietnamese are not romanised automatically, with the reason shown; IPA not offered |
 | FR-22 | Partial niqqud / progressive vowelling | Pointed → unpointed sequences | S | Same vocabulary in both forms on one sheet | ✅ R2: show / partial / hide / progressive for Arabic, Persian, Hebrew; tone marks for Vietnamese |
 | FR-23 | Furigana layout, vertical Japanese | | S | | ◐ R2: readings above, below, beside or in an answer key; true per-character furigana and vertical text not built |
-| FR-24 | CSV import with column mapping | UTF-8, native text, mapping of alternate headers | S | Round-trips all fields | ⏳ R3 |
-| FR-25 | Anki CSV export | Schema from the brief | S | Imports into Anki | ⏳ R3 |
+| FR-24 | CSV import with column mapping | UTF-8, native text, mapping of alternate headers | S | Round-trips all fields | ✅ R3: CSV, TSV and TXT; separator detection; header detection; per-column mapping; script check; tested with native-script files in all 8 languages |
+| FR-25 | Anki CSV export | Schema from the brief | S | Imports into Anki | ◐ R3: schema, Anki 2.1.54+ file headers and stable Card_IDs built and tested; not yet imported into a real Anki install |
 | FR-26 | Stroke-order demos | KanjiVG (CC BY-SA) for kana/kanji; others only with verified data | C | No invented sequences | ⏳ R4 |
 | FR-27 | Audio | Web Speech API with per-language voice detection | C | Disabled with a message when no voice | ⏳ R4 |
 | FR-28 | Handwriting canvas | Pointer/stylus canvas, undo, clear, compare | C | Separate from recognition | ⏳ R4 |
@@ -48,3 +48,15 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 | FR-31 | Native digits on request (Arabic-Indic, Persian, Thai) | ✅ |
 | FR-32 | Library sets load into the editor or append to it, with source shown | ✅ |
 | FR-33 | No exam (JLPT, TOPIK) labels on any list, since no official list is bundled | ✅ |
+
+## Release 3 additions
+| ID | Requirement | Status |
+|---|---|---|
+| FR-34 | Collections per language, stored in the browser (IndexedDB), surviving reloads | ✅ |
+| FR-35 | Duplicate handling: an existing entry's readings and meanings are never overwritten; empty fields are filled; differences are listed | ✅ |
+| FR-36 | Search and filter by tag, topic, level and character family; inline editing; add and delete entries | ✅ |
+| FR-37 | Extract words or characters from the editor text into a collection | ✅ |
+| FR-38 | Use a collection (or a filtered part) in a worksheet; save a filtered part or the editor text as a new learning set | ✅ |
+| FR-39 | Collection CSV export with the brief's column names, UTF-8 with BOM | ✅ |
+| FR-40 | Anki card types: Character → Sound, Sound → Character, Character → Meaning, Word → Pronunciation, Word → Meaning, Writing from memory, Confusion pairs, Sentence reading | ✅ |
+| FR-41 | Preset export and import as a JSON file, with unknown or mistyped settings dropped | ✅ |

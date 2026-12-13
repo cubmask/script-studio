@@ -20,7 +20,13 @@ Pages are vector SVG at true proportions on a grey desk, scrolling vertically; t
 ## Vocabulary library, import/export
 Release 2 adds a **Learning library** block at the top of the Content panel: a dropdown grouped by category (Script inventory, Character families, Vowels and diacritics, Combinations, Similar characters, Beginner vocabulary, Numbers, Days and time, Everyday expressions, Beginner sentences), **Use this set** (replaces the text and switches to the set's mode and guide) and **Add to my text** (appends), with the line count, mode and source shown underneath. Below the text box, the diacritic control is a select (as typed, partial, hide all, each item with then without) with a note on what partial keeps, and a native-digits toggle for Arabic, Persian and Thai.
 
-Settings gains a **Pronunciation and meaning** group: where readings go (above, below, beside, answer key, hidden) and, where supported, an automatic romanisation toggle with a note on its limits. For languages without it, the reason is shown instead of a disabled control. CSV import with column mapping and Anki export are designed for Release 3.
+Settings gains a **Pronunciation and meaning** group: where readings go (above, below, beside, answer key, hidden) and, where supported, an automatic romanisation toggle with a note on its limits. For languages without it, the reason is shown instead of a disabled control. Release 3 adds **My collections** under the library: a collection picker with **Use this collection** and **Manage…**, plus **Import CSV / TXT…** and **Save my text as a set**.
+
+**Import dialog:** choose a file; for CSV/TSV the separator and header row are detected, the first six rows are shown in a table with a field select above each column (pre-filled from the column names), then the target (new collection or an existing one), what to do with entries that already exist, and optional tags for every entry. A checklist shows how many entries will be added, how many are already present, and warns when rows don't contain the selected language's script. After import it reports what was added, filled and left unchanged.
+
+**Collection manager:** collections on the left; on the right the name, search and filters (tag, topic, level, family), actions (use in worksheet, add to my text, save the filtered rows as a new set, export CSV), an editable table with an add row and multi-select delete, extraction from the editor text, the Anki export section, and a two-step delete. On phones it becomes one full-screen column.
+
+**Anki export:** checkboxes for the eight card types, each with how many cards it makes and how many entries were skipped and why, the deck name, an Anki-headers toggle, the download button, and step-by-step import instructions.
 
 ## Tablet (761–1180 px)
 Two panes: Content or Settings (switched by tabs in the top bar) on the left, preview always visible on the right. Controls are at least 36–40 px tall for touch and stylus.

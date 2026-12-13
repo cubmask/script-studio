@@ -6,6 +6,7 @@ import { registry, loadJSON, saveJSON } from './service';
 import { ContentPanel } from './ContentPanel';
 import { SettingsPanel } from './SettingsPanel';
 import { PreviewPanel } from './PreviewPanel';
+import { useCorpus } from './corpusState';
 
 type Tab = 'content' | 'settings' | 'preview';
 type Theme = 'light' | 'dark';
@@ -28,6 +29,7 @@ export function App() {
   const [doc, setDoc] = useState<(DocumentModel & { unitCount: number }) | null>(null);
   const [status, setStatus] = useState<{ busy: boolean; error?: string }>({ busy: true });
   const genId = useRef(0);
+  const corpus = useCorpus();
 
   useEffect(() => saveJSON('ss.config', cfg), [cfg]);
   useEffect(() => saveJSON('ss.texts', texts), [texts]);
@@ -63,6 +65,7 @@ export function App() {
   const savePreset = useCallback((name: string) => setPresets((p) => ({ ...p, [name]: cfg })), [cfg]);
   const loadPreset = useCallback((name: string) => { const p = presets[name]; if (p) setCfg({ ...DEFAULT_CONFIG, ...p }); }, [presets]);
   const deletePreset = useCallback((name: string) => setPresets((p) => { const n = { ...p }; delete n[name]; return n; }), []);
+  const importPresets = useCallback((incoming: Presets) => setPresets((p) => ({ ...p, ...incoming })), []);
 
   const tabs: { id: Tab; label: string }[] = useMemo(() => [
     { id: 'content', label: 'Content' }, { id: 'settings', label: 'Settings' }, { id: 'preview', label: 'Preview' },
@@ -87,10 +90,10 @@ export function App() {
       </header>
       <main className="workspace">
         <section className="panel content-panel" aria-label="Content">
-          <ContentPanel cfg={cfg} adapter={adapter} text={text} setText={setText} setLanguage={setLanguage} update={update} unitCount={doc?.unitCount ?? 0} />
+          <ContentPanel cfg={cfg} adapter={adapter} text={text} setText={setText} setLanguage={setLanguage} update={update} unitCount={doc?.unitCount ?? 0} corpus={corpus} />
         </section>
         <section className="panel settings-panel" aria-label="Worksheet settings">
-          <SettingsPanel cfg={cfg} adapter={adapter} update={update} presets={presets} savePreset={savePreset} loadPreset={loadPreset} deletePreset={deletePreset} />
+          <SettingsPanel cfg={cfg} adapter={adapter} update={update} presets={presets} savePreset={savePreset} loadPreset={loadPreset} deletePreset={deletePreset} importPresets={importPresets} />
         </section>
         <section className="panel preview-panel" aria-label="Live preview">
           <PreviewPanel doc={doc} cfg={cfg} status={status} onReset={reset} />

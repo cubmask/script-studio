@@ -16,6 +16,10 @@ export function pageToSvg(page: PageModel, reg: FontRegistry, opts: { className?
       body.push(`<line x1="${n(it.x1)}" y1="${n(it.y1)}" x2="${n(it.x2)}" y2="${n(it.y2)}" stroke="${it.color}" stroke-width="${n(it.width)}"${it.dash ? ` stroke-dasharray="${it.dash.join(' ')}"` : ''}/>`);
     } else if (it.type === 'rect') {
       body.push(`<rect x="${n(it.x)}" y="${n(it.y)}" width="${n(it.w)}" height="${n(it.h)}" fill="${it.fill ?? 'none'}"${it.stroke ? ` stroke="${it.stroke}" stroke-width="${n(it.width ?? 0.5)}"` : ''}${it.dash ? ` stroke-dasharray="${it.dash.join(' ')}"` : ''}/>`);
+    } else if (it.type === 'path') {
+      body.push(`<path d="${it.d}" transform="translate(${n(it.tx)} ${n(it.ty)}) scale(${it.scale.toPrecision(5)})" fill="none" stroke="${it.color}" stroke-width="${(it.width / it.scale).toPrecision(4)}" stroke-linecap="round" stroke-linejoin="round"${it.opacity !== undefined && it.opacity < 1 ? ` stroke-opacity="${it.opacity}"` : ''}${it.dash ? ` stroke-dasharray="${it.dash.map((v) => (v / it.scale).toPrecision(3)).join(' ')}"` : ''}/>`);
+    } else if (it.type === 'circle') {
+      body.push(`<circle cx="${n(it.cx)}" cy="${n(it.cy)}" r="${n(it.r)}" fill="${it.fill}"/>`);
     } else {
       const paint = it.style === 'fill'
         ? `fill="${it.color}" fill-opacity="${it.opacity}"`

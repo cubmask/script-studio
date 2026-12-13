@@ -133,3 +133,53 @@ Run on 13 Dec 2026 in the same environment. Evidence is in `docs/evidence/r3/`. 
 - Collections live in this browser only. There is no sync between devices; use CSV export/import or preset files to move them.
 - Large files: tested with small fixtures only. Files over 20 MB are refused. The manager shows the first 300 rows, while exports and worksheets use all rows.
 - Confusion-pair cards need a Character_Family value and a reading; the app does not guess which characters look alike.
+
+---
+
+# Release 4: advanced practice
+
+Run on 13 Dec 2026 in the same environment. Evidence is in `docs/evidence/r4/`.
+
+## Summary
+| Suite | Command | Result |
+|---|---|---|
+| All unit tests (R1–R4) | `npm test` | **187 / 187 passed** (22 new for R4) |
+| Type check and production build | `npm run build` | Pass |
+| End-to-end, earlier releases | `npm run test:e2e` | All R1–R3 checks still pass, 0 console errors |
+| Stroke-order strips in the preview (永 5, 書 10, き 4 strokes) | part of e2e | 80 / 80 cumulative stroke paths drawn; PDF downloaded |
+| Activities × languages (Arabic, Thai, Korean, Japanese × recall, recognition, dictation, progressive) | part of e2e | **16 / 16** render with an answer key and no unexpected warnings |
+| Writing pad, 十 drawn with the mouse in the right order and direction | part of e2e | Both strokes reported as matching |
+| Writing pad, vertical stroke drawn first and upwards | part of e2e | Reported as stroke 2, drawn the opposite way, with 1 stroke still to write |
+| Save attempt and compare with the model | part of e2e | Pass |
+| Quiz answer and feedback | part of e2e | Pass |
+| Voice check | part of e2e | The headless browser has no Japanese voice: the app says so and disables dictation playback |
+| Practice window on a 390 px phone | part of e2e | No overflow |
+
+## Per-language results (Release 4)
+| Language | Stroke order | Activities (recall / recognition / dictation / progressive) | Writing pad | Audio | Result |
+|---|---|---|---|---|---|
+| Japanese | KanjiVG, 6,984 kana and kanji; strip, demo and stroke check | Pass (e2e + unit) | Pass, including the stroke check | Voice check works; no voice here to play | **Pass** |
+| Korean | Not available (no verified open dataset); stated in the app | Pass (e2e + unit) | Pass (unit + layout) | As above | **Pass** |
+| Arabic | Not available; stated | Pass (e2e + unit), RTL recognition layout | Pass | As above | **Pass** |
+| Thai | Not available; stated | Pass (e2e + unit) | Pass | As above | **Pass** |
+| Hebrew, Persian, Vietnamese, Amharic | Not available; stated | Pass (unit: all four activities in every language, no warnings, nothing off the page) | Pass | As above | **Pass** |
+
+## What the automated tests check (R4)
+- SVG paths: relative, smooth and quadratic commands become absolute cubics; sampling runs from start to end.
+- KanjiVG data: standard stroke counts (永 5, 水 4, 書 10, あ 3, 学 8, 校 10, 日 4, 本 5, き 4); writing direction (日's first stroke goes down, 一 goes left to right); uncovered characters return nothing.
+- Strips: one box per stroke with cumulative strokes, start dots, SVG and PDF output. They are off by default and never drawn for languages without data, and a warning names any characters without data.
+- Activities: recall prompts and a key, with items that lack prompts counted in a warning; dictation hides the items and lists all of them in the key; recognition shows the item once with sound and meaning fields; progressive has three parts with strips only in the trace part; trace output is identical to before; all activities work in all 8 languages.
+- Stroke check: right order and direction accepted; reversed, swapped, missing and extra strokes reported.
+- Voices: a language match is required (including the legacy Hebrew code iw), and a voice in another language is never used.
+- Quiz: the right answer is always among unique options, items without the needed field are skipped, and a seed gives the same questions.
+
+## Fixed during this release
+- The end-to-end script could report success after an exception, because its `finally` block exited the process. It now records exceptions as failures. The R1–R3 runs above had printed every step to the end, so they were not affected.
+
+## Not tested / limitations (R4)
+- **Audio was not heard.** The test browser has no voices, so only the voice check and the disabled state were verified. Real playback depends on the voices installed on each device. Many Android and desktop systems lack Amharic, Persian or Hebrew voices, and some voices are online (the app asks before using them).
+- **Stylus and touch** were not tested on real devices. The pad uses Pointer Events with pressure and palm rejection, and was tested with a mouse in desktop Chrome.
+- **Stroke check** compares only where each stroke starts and ends (order, count, direction). It is not handwriting recognition and does not judge shape or proportions.
+- **Stroke order** exists only for Japanese. KanjiVG follows Japanese school conventions, and a few characters have accepted variant orders.
+- Contrast (look-alike) practice uses the similar-character library sets in trace or recall mode; there is no dedicated side-by-side contrast layout.
+- Saved handwriting attempts last for the session (with PNG download); they are not stored in collections.

@@ -214,6 +214,103 @@ try {
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  // Release 4: stroke order, activities, practice window
+  await page.locator('.lang', { hasText: 'Japanese' }).click();
+  await page.getByRole('radio', { name: 'Characters', exact: true }).click();
+  await page.locator('#content-text').fill('永 | えい | eternity\n書 | しょ | write\nき | ki');
+  await page.getByLabel(/Stroke-order strip/).check();
+  await waitRender();
+  const strokePaths = await page.locator('.page').first().locator('svg path[transform]').count();
+  await page.locator('.page').first().screenshot({ path: path.join(out, 'r4-stroke-order-preview.png') });
+  const [sdl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PDF' }).click()]);
+  await sdl.saveAs(path.join(out, 'r4-stroke-order.pdf'));
+  if (strokePaths !== 15 + 55 + 10) errors.push(`stroke strip paths: expected 80, got ${strokePaths}`);
+  console.log(`stroke strips: ${strokePaths} stroke paths in preview (永 5, 書 10, き 4 strokes → 80 cumulative)`);
+  results.push({ r4strokePaths: strokePaths });
+  await page.getByLabel(/Stroke-order strip/).uncheck();
+
+  for (const lang of ['Arabic', 'Thai', 'Korean', 'Japanese']) {
+    await page.locator('.lang', { hasText: lang }).click();
+    const id = await page.locator('#library option').evaluateAll((os) => os.find((o) => /Beginner words/.test(o.textContent))?.value);
+    await page.selectOption('#library', id);
+    await page.getByRole('button', { name: 'Use this set' }).click();
+    for (const act of ['recall', 'recognition', 'dictation', 'progressive']) {
+      await page.selectOption('#activity', act);
+      await waitRender();
+      const info = await snapshot();
+      const bad = info.warnings.filter((w) => !/no reading or meaning/.test(w));
+      const hasKey = /Answer key/.test(info.text);
+      if (bad.length || !hasKey || !info.pages) errors.push(`${lang} ${act}: key=${hasKey} ${bad.join(' | ')}`);
+      results.push({ r4activity: `${lang} ${act}`, pages: info.pages, answerKey: hasKey, warnings: info.warnings });
+      if (lang === 'Arabic' || lang === 'Japanese') {
+        await page.locator('.page').first().screenshot({ path: path.join(out, `r4-${lang.toLowerCase()}-${act}.png`) });
+        const [adl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PDF' }).click()]);
+        await adl.saveAs(path.join(out, `r4-${lang.toLowerCase()}-${act}.pdf`));
+      }
+      console.log(`activity ${lang.padEnd(9)} ${act.padEnd(12)} pages=${info.pages} key=${hasKey} ${info.warnings.join(' | ')}`);
+    }
+    await page.selectOption('#activity', 'trace');
+  }
+
+  // Practice window: write 十 with the mouse in the right order and direction, then the wrong way
+  await page.locator('.lang', { hasText: 'Japanese' }).click();
+  await page.locator('#content-text').fill('十 | じゅう | ten\n水 | みず | water\n学校 | がっこう | school\n日本 | にほん | Japan');
+  await page.getByRole('button', { name: /Practise on screen/ }).click();
+  const pad = page.locator('dialog .pad canvas');
+  await pad.waitFor();
+  await page.waitForSelector('dialog .stroke-demo svg');
+  const box = await pad.boundingBox();
+  const drag = async (fx1, fy1, fx2, fy2) => {
+    await page.mouse.move(box.x + box.width * fx1, box.y + box.height * fy1);
+    await page.mouse.down();
+    for (let k = 1; k <= 12; k++) await page.mouse.move(box.x + box.width * (fx1 + (fx2 - fx1) * k / 12), box.y + box.height * (fy1 + (fy2 - fy1) * k / 12));
+    await page.mouse.up();
+  };
+  await drag(0.12, 0.47, 0.88, 0.47); // horizontal, left to right
+  await drag(0.5, 0.1, 0.5, 0.92);    // vertical, top to bottom
+  const goodVerdicts = await page.locator('dialog .stroke-check li').allTextContents();
+  await page.locator('dialog').screenshot({ path: path.join(out, 'r4-practice-write.png') });
+  await page.locator('dialog').getByRole('button', { name: 'Clear' }).click();
+  await drag(0.5, 0.92, 0.5, 0.1);    // vertical first, bottom to top
+  const badVerdicts = await page.locator('dialog .stroke-check li').allTextContents();
+  console.log(`stroke check right way: ${goodVerdicts.join(' / ')}`);
+  console.log(`stroke check wrong way: ${badVerdicts.join(' / ')}`);
+  if (!goodVerdicts.every((t) => /match/.test(t)) || goodVerdicts.length !== 2) errors.push('stroke check rejected a correct 十');
+  if (!badVerdicts.some((t) => /different stroke|opposite/.test(t))) errors.push('stroke check accepted a wrong 十');
+  results.push({ r4strokeCheck: { right: goodVerdicts, wrong: badVerdicts } });
+  await page.locator('dialog').getByRole('button', { name: 'Undo' }).click();
+  await drag(0.12, 0.47, 0.88, 0.47);
+  await page.locator('dialog').getByRole('button', { name: 'Save attempt' }).click();
+  const attempts = await page.locator('dialog .compare img').count();
+  console.log(`saved attempts shown beside the model: ${attempts}`);
+  if (attempts !== 1) errors.push('save attempt failed');
+  // Quiz
+  await page.locator('dialog').getByRole('tab', { name: 'Recognise and recall' }).click();
+  await page.locator('dialog .quiz-options button').first().click();
+  const fb = await page.locator('dialog .quiz-card [role=status]').textContent();
+  await page.locator('dialog').screenshot({ path: path.join(out, 'r4-practice-quiz.png') });
+  console.log(`quiz feedback: ${fb}`);
+  if (!/Correct|Not quite/.test(fb)) errors.push('quiz gave no feedback');
+  // Audio check
+  await page.locator('dialog').getByRole('tab', { name: 'Listen and write' }).click();
+  await page.waitForTimeout(1800);
+  const audio = (await page.locator('dialog .audio-status, dialog .notice.warn').first().textContent()) ?? '';
+  const startDisabled = await page.locator('dialog').getByRole('button', { name: /Start dictation/ }).isDisabled();
+  await page.locator('dialog').screenshot({ path: path.join(out, 'r4-practice-listen.png') });
+  console.log(`audio status: ${audio.slice(0, 120)} | start disabled=${startDisabled}`);
+  results.push({ r4audioStatus: audio, startDisabled });
+  if (/No .* voice/.test(audio) !== startDisabled) errors.push('audio button state does not match the voice check');
+  // Phone layout of the practice window
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('dialog').getByRole('tab', { name: 'Write', exact: true }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(out, 'r4-practice-phone.png') });
+  const practiceOverflow = await page.evaluate(() => { const d = document.querySelector('dialog .modal-body'); return d ? d.scrollWidth > d.clientWidth + 1 : null; });
+  console.log(`practice on phone: overflow=${practiceOverflow}`);
+  if (practiceOverflow) errors.push('practice window overflows on phone');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // Responsive layouts
   for (const [name, w, h] of [['desktop', 1440, 900], ['tablet-landscape', 1180, 820], ['tablet-portrait', 800, 1280], ['phone', 390, 844]]) {
     await page.setViewportSize({ width: w, height: h });
@@ -235,6 +332,8 @@ try {
   await page.getByRole('button', { name: /Switch to dark theme/ }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(out, 'layout-desktop-dark.png') });
+} catch (e) {
+  errors.push(`exception: ${e.stack ?? e}`);
 } finally {
   fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ results, errors }, null, 2));
   console.log(`console/page errors: ${errors.length}`, errors.slice(0, 5));

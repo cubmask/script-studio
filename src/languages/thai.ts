@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { thaiLibrary } from '../library/thai';
-import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, letterGraphemes, nfc } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc } from './common';
 import { graphemes, wordSegments } from '../engine/text';
 
 export const thai: LanguageAdapter = {
@@ -18,7 +18,7 @@ export const thai: LanguageAdapter = {
   characters: (t) => letterGraphemes(t, 'th'),
   words: (t) => wordSegments(t, 'th'),
   cells: (u) => graphemes(u, 'th'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation: Thai spelling hides vowels and tones that need a dictionary. Library words carry RTGS-style readings; type your own after a "|".' }, audio: NO_AUDIO },
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation: Thai spelling hides vowels and tones that need a dictionary. Library words carry RTGS-style readings; type your own after a "|".' }, audio: DEVICE_SPEECH },
   notes: [
     'Above and below vowels and tone marks stay attached to their consonant; rows are sized from the tallest stacks so marks are never clipped.',
     'Words in running text are found with the ICU Thai dictionary. List one word per line to control the split yourself.',

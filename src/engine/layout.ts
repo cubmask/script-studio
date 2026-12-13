@@ -8,6 +8,8 @@ import { isCellGuide } from './types';
 import type { FontRegistry, ShapedRun } from './fonts';
 import type { LanguageAdapter } from '../languages/types';
 import { graphemes, wordSegments } from './text';
+import { STROKE_BOX, type StrokeRegistry } from './strokes';
+import { samplePath } from './svgpath';
 
 export const MM = 72 / 25.4;
 export const PAPER: Record<string, [number, number]> = { a4: [595.28, 841.89], letter: [612, 792] };
@@ -15,12 +17,16 @@ export const PAPER: Record<string, [number, number]> = { a4: [595.28, 841.89], l
 const COLORS = {
   ink: '#111111', trace: '#000000', outline: '#333333',
   guide: '#7fa6c4', guideInner: '#b7cfe2', guideStrong: '#5d87a8', label: '#555555', faint: '#999999',
+  strokeDone: '#9aa6b2', strokeNow: '#b4381c',
 };
+export const ACTIVITY_NAMES = { trace: 'Tracing', recall: 'Write from memory', recognition: 'Recognition', dictation: 'Dictation', progressive: 'Trace, copy, recall' } as const;
 
 export interface LayoutFonts {
   registry: FontRegistry;
   scriptFont: string; // loaded font key for the language
   uiFont: string;     // loaded font key for Latin labels
+  /** Verified stroke-order data; only used when cfg.strokeOrder is on. */
+  strokes?: StrokeRegistry;
 }
 
 interface Metrics { top: number; bottom: number; bodyTop: number; ascTop: number; descBottom: number }
@@ -193,8 +199,75 @@ export function layoutWorksheet(
   }
   const rtl = a.direction === 'rtl';
   const bx0 = rtl ? x0 + reserve : x0, bx1 = rtl ? x1 : x1 - reserve, bW = bx1 - bx0;
+  // ---------- activity state ----------
+  /** When set, each item gets this label instead of its annotation, and goes into the answer key. */
+  let promptOf: ((u: ContentUnit) => string | null) | null = null;
+  let showStrokes = false;
+  const missingStrokes = new Set<string>();
+
+  // ---------- stroke-order strips (verified data only) ----------
+  const strokeStrip = (text: string): Block[] => {
+    const reg2 = fonts.strokes;
+    if (!reg2 || cfg.mode === 'text') return [];
+    const box = Math.max(8 * MM, Math.min(13 * MM, (cellMode ? cfg.cellMm : cfg.rowHeightMm) * MM * 0.62));
+    const k = box / STROKE_BOX;
+    type Cell = { data: NonNullable<ReturnType<StrokeRegistry['get']>>; i: number };
+    const rows: Cell[][] = [[]];
+    let used = 0;
+    for (const ch of text) {
+      if (/\s/u.test(ch)) continue;
+      const data = reg2.get(ch);
+      if (!data) { if (/[\p{L}]/u.test(ch)) missingStrokes.add(ch); continue; }
+      const w = data.paths.length * box;
+      if (used > 0 && used + w > bW) { rows.push([]); used = 0; }
+      for (let i = 0; i < data.paths.length; i++) {
+        if (used + box > bW) { rows.push([]); used = 0; }
+        rows[rows.length - 1].push({ data, i });
+        used += box;
+      }
+      used += box * 0.35;
+    }
+    if (!rows[0].length) return [];
+    return rows.map((row) => ({
+      height: box + 4,
+      render: (y) => {
+        const out: Primitive[] = [];
+        let x = bx0;
+        let prev: Cell['data'] | null = null;
+        for (const { data, i } of row) {
+          if (prev && prev !== data) x += box * 0.35;
+          prev = data;
+          out.push({ type: 'rect', x, y, w: box, h: box, stroke: COLORS.guideInner, width: 0.4 });
+          out.push(line(x + box / 2, y, x + box / 2, y + box, COLORS.guideInner, 0.3, [1, 1.5]), line(x, y + box / 2, x + box, y + box / 2, COLORS.guideInner, 0.3, [1, 1.5]));
+          for (let j = 0; j < i; j++) out.push({ type: 'path', d: data.paths[j], tx: x, ty: y, scale: k, color: COLORS.strokeDone, width: 0.9 });
+          out.push({ type: 'path', d: data.paths[i], tx: x, ty: y, scale: k, color: COLORS.strokeNow, width: 1.3 });
+          const st = data.ends[i].start;
+          out.push({ type: 'circle', cx: x + st[0] * k, cy: y + st[1] * k, r: 1.3, fill: COLORS.strokeNow });
+          // Arrowhead at the end of the stroke shows the writing direction.
+          const pts = samplePath(data.segs[i], 8);
+          if (pts.length > 2) {
+            const [ex, ey] = pts[pts.length - 1], [px, py] = pts[Math.max(0, pts.length - 3)];
+            const ang = Math.atan2(ey - py, ex - px), L = 2.4;
+            const hx = x + ex * k, hy = y + ey * k;
+            for (const da of [2.6, -2.6]) out.push(line(hx, hy, hx + Math.cos(ang + da) * L, hy + Math.sin(ang + da) * L, COLORS.strokeNow, 0.6));
+          }
+          out.push(...label(String(i + 1), 5.5, x + 1.2, y + 5.5, 'left', COLORS.label));
+          x += box;
+        }
+        return out;
+      },
+    }));
+  };
+
   /** Attaches a unit's reading / romanisation / meaning to its practice blocks according to cfg.annotation. */
   const withAnnotation = (u: ContentUnit, blocks: Block[]): Block[] => {
+    if (showStrokes) blocks = [...strokeStrip(u.text), ...blocks];
+    if (promptOf) {
+      const p = promptOf(u);
+      if (!blocks.length || p === null) return blocks;
+      keyItems.push(u);
+      return [{ height: annotationH + 3, render: (y) => label(p, ANN_SIZE + 1.5, rtl ? bx1 : bx0, y + 10, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
+    }
     const txt = annText(u);
     if (!txt || annMode === 'none' || !blocks.length) return blocks;
     if (annMode === 'key') { keyItems.push(u); return blocks; }
@@ -208,6 +281,7 @@ export function layoutWorksheet(
     }, ...rest];
   };
 
+  const buildBody = (cfg: WorksheetConfig, units: ContentUnit[]) => {
   if (cellMode) {
     const g = guide as CellGuideId;
     const maxCell = Math.min(bW, (bodyBottom - margin) * 0.5);
@@ -378,10 +452,98 @@ export function layoutWorksheet(
       }
     }
   }
+  };
+
+  // ---------- activities ----------
+  /** Puts a part heading in front of the first group that `fn` adds, so it never sits alone at a page end. */
+  const part = (title: string | null, fn: () => void) => {
+    const from = groups.length;
+    fn();
+    if (title && groups.length > from) {
+      groups[from].blocks.unshift({ height: 22, render: (y) => label(title, 11, rtl ? x1 : x0, y + 14, rtl ? 'right' : 'left', COLORS.ink) });
+    }
+  };
+  const noModel = (c: WorksheetConfig): WorksheetConfig => ({ ...c, modelCount: 0, darkTraceCount: 0, lightTraceCount: 0 });
+  const number = new Map(units.map((u, i) => [u, i + 1]));
+  const recallPrompt = (u: ContentUnit) => { const t = annText(u); return t ? `${number.get(u)}.  ${t}` : null; };
+  const recallPart = (title: string | null) => {
+    const prompted = units.filter((u) => annText(u));
+    const skipped = units.length - prompted.length;
+    if (skipped) warnings.push(`${skipped} of ${units.length} items have no reading or meaning to prompt from, so they are left out of the write-from-memory part. Add them with “text | reading | meaning”.`);
+    promptOf = recallPrompt;
+    part(title, () => buildBody(noModel(cfg), prompted));
+    promptOf = null;
+  };
+
+  const recognition = () => {
+    const h = cellMode ? Math.max(6 * MM, Math.min(cfg.cellMm * MM, bW / 3)) : Math.max(6 * MM, cfg.rowHeightMm * MM);
+    const sBase = (h * cfg.glyphScale) / (a.emBox ? upem : extent);
+    for (const u of units) {
+      keyItems.push(u);
+      const run = shape(u.text);
+      const inkL = Math.min(0, run.ink?.xMin ?? 0), inkR = Math.max(run.advance, run.ink?.xMax ?? 0);
+      let s = sBase;
+      if ((inkR - inkL) * s > bW * 0.45) s = (bW * 0.45) / (inkR - inkL);
+      const w = (inkR - inkL) * s;
+      const rowH = Math.max(h, 34);
+      groups.push({
+        gapAfter: 6,
+        blocks: [{
+          height: rowH + 4,
+          render: (y) => {
+            const out: Primitive[] = [];
+            const base = a.emBox ? y + rowH / 2 + ((met.top + met.bottom) / 2) * s : y + (rowH - extent * s) / 2 + met.top * s;
+            const numX = rtl ? x1 : x0;
+            out.push(...label(`${number.get(u)}.`, 8, numX, y + 11, rtl ? 'right' : 'left', COLORS.faint));
+            const itemLeft = rtl ? x1 - 18 - w : x0 + 18;
+            const p = glyphPrim(run, itemLeft - inkL * s, base, s, 'model', u.text);
+            if (p) out.push(p);
+            const fa = rtl ? x0 : itemLeft + w + 14, fb = rtl ? itemLeft - 14 : x1;
+            const fieldY = [y + rowH * 0.45, y + rowH - 2];
+            (['Sound', 'Meaning'] as const).forEach((name, i) => {
+              out.push(...label(name, 7, fa, fieldY[i] - 2, 'left', COLORS.faint));
+              out.push(line(fa + 34, fieldY[i], fb, fieldY[i], COLORS.guide, 0.5));
+            });
+            out.push(line(x0, y + rowH + 3, x1, y + rowH + 3, COLORS.guideInner, 0.3));
+            return out;
+          },
+        }],
+      });
+    }
+  };
+
+  switch (cfg.activity ?? 'trace') {
+    case 'trace':
+      showStrokes = !!cfg.strokeOrder;
+      buildBody(cfg, units);
+      break;
+    case 'recall':
+      recallPart(null);
+      break;
+    case 'dictation':
+      promptOf = (u) => `${number.get(u)}.`;
+      buildBody(noModel(cfg), units);
+      promptOf = null;
+      break;
+    case 'recognition':
+      recognition();
+      break;
+    case 'progressive':
+      showStrokes = !!cfg.strokeOrder;
+      part('1 · Trace', () => buildBody(cfg, units));
+      showStrokes = false;
+      part('2 · Copy', () => buildBody({ ...cfg, modelCount: 1, darkTraceCount: 0, lightTraceCount: 0 }, units));
+      recallPart('3 · Write from memory');
+      break;
+  }
+  if (cfg.strokeOrder && missingStrokes.size) {
+    warnings.push(`No verified stroke-order data for: ${[...missingStrokes].slice(0, 20).join(' ')}. These are shown without a stroke-order strip.`);
+  }
 
   // ---------- header ----------
   const modeName = { character: 'Characters', word: 'Words', text: 'Text' }[cfg.mode];
-  const title = cfg.title.trim() || `${a.name} · ${modeName}`;
+  const act = cfg.activity && cfg.activity !== 'trace' ? ` · ${ACTIVITY_NAMES[cfg.activity]}` : '';
+  const title = cfg.title.trim() || `${a.name} · ${modeName}${act}`;
   const headerBlocks: Block[] = [];
   if (cfg.header === 'title' || cfg.header === 'both') {
     headerBlocks.push({ height: 24, render: (y) => label(title, 15, x0, y + 16, 'left', COLORS.ink) });
@@ -443,7 +605,8 @@ export function layoutWorksheet(
     keyItems.forEach((u, i) => {
       if (rowH > room()) newPage();
       const base = y + 16;
-      page!.items.push(...label(`${i + 1}.`, 8, x0, base, 'left', COLORS.faint));
+      const kn = cfg.activity && cfg.activity !== 'trace' ? number.get(u) ?? i + 1 : i + 1;
+      page!.items.push(...label(`${kn}.`, 8, x0, base, 'left', COLORS.faint));
       const info = [u.reading, u.auto, u.meaning].filter(Boolean).join('  ·  ');
       if (rtl) {
         page!.items.push(...label(u.text, 13, x1, base, 'right', COLORS.ink));

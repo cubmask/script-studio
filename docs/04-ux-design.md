@@ -28,6 +28,13 @@ Settings gains a **Pronunciation and meaning** group: where readings go (above, 
 
 **Anki export:** checkboxes for the eight card types, each with how many cards it makes and how many entries were skipped and why, the deck name, an Anki-headers toggle, the download button, and step-by-step import instructions.
 
+## Activities and on-screen practice (Release 4)
+Under the practice mode, an **Activity** select (Tracing, Write from memory, Recognition, Dictation, Trace-copy-recall) explains each choice in one line. For Japanese, a toggle adds a **stroke-order strip** above each item. **Practise on screen** opens a window with three tabs:
+- **Write**: item picker, a writing pad over the script's guides with a faded model (reveal/hide, opacity), pen with stylus pressure, eraser, undo, clear, save attempt (shown beside the model for comparison) and PNG download. For a single Japanese character, an animated KanjiVG stroke demo sits beside the pad, and an optional check lists each stroke as matching or as drawn the wrong way, out of order or missing.
+- **Recognise and recall**: four-option questions (word → meaning, word → sound, sound → word, meaning → word), each type showing how many questions the data supports.
+- **Listen and write**: dictation with speed, repeats and pause; answers hidden until revealed.
+The voice check sits above the tabs: it names the voice, or says plainly that there is none for this language.
+
 ## Tablet (761–1180 px)
 Two panes: Content or Settings (switched by tabs in the top bar) on the left, preview always visible on the right. Controls are at least 36–40 px tall for touch and stylus.
 

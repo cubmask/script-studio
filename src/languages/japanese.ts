@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { japaneseLibrary } from '../library/japanese';
-import { FONT_LICENSE, NO_AUDIO, letterGraphemes, nfc } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, letterGraphemes, nfc } from './common';
 import { graphemes, wordSegments } from '../engine/text';
 import { romanizeKana } from '../translit/japanese';
 
@@ -23,9 +23,9 @@ export const japanese: LanguageAdapter = {
   words: (t) => wordSegments(t, 'ja'),
   cells: (u) => graphemes(u, 'ja'),
   capabilities: {
-    strokeOrder: { supported: false, note: 'Verified kanji/kana stroke order (KanjiVG, CC BY-SA 3.0) is planned for Release 4. No stroke sequence is invented from font outlines.' },
+    strokeOrder: { supported: true, note: 'Stroke order for 6,984 kana and kanji comes from KanjiVG (CC BY-SA 3.0, kanjivg.tagaini.net), drawn from its own stroke paths. Characters it does not cover get no strip; nothing is inferred from font outlines.' },
     transliteration: { supported: true, note: 'Hepburn romaji from kana (turn on in Settings). Kanji need a kana reading after a "|".' },
-    audio: NO_AUDIO,
+    audio: DEVICE_SPEECH,
   },
   notes: [
     'Kanji readings are never guessed. Readings you type after a "|" are printed exactly as supplied.',

@@ -37,3 +37,10 @@ export function downloadText(filename: string, text: string, mime = 'text/csv', 
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export const fileSlug = (s: string) => s.normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'collection';
+
+// Verified stroke-order data (KanjiVG), fetched per block from this site only when stroke order is used.
+import { StrokeRegistry } from '../engine/strokes';
+export const strokes = new StrokeRegistry(async (block) => {
+  const res = await fetch(`${base}strokes/ja/${block}.json`);
+  return res.ok ? res.json() : null;
+});

@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { vietnameseLibrary } from '../library/vietnamese';
-import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, letterGraphemes, nfc } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc } from './common';
 import { graphemes } from '../engine/text';
 
 export const vietnamese: LanguageAdapter = {
@@ -20,7 +20,7 @@ export const vietnamese: LanguageAdapter = {
   // Spaces separate syllables in Vietnamese, not words: list multi-syllable words one per line.
   words: (t) => t.split(/[\s\p{P}]+/u).filter((w) => /\p{L}/u.test(w)),
   cells: (u) => graphemes(u, 'vi'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'Vietnamese is already written in Latin letters, so no romanisation is needed. IPA is not generated because it differs by region.' }, audio: NO_AUDIO },
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'Vietnamese is already written in Latin letters, so no romanisation is needed. IPA is not generated because it differs by region.' }, audio: DEVICE_SPEECH },
   notes: [
     'Input is normalised to NFC so stacked vowel and tone marks (ầ, ặ, ỡ) render as single, correctly placed letters.',
     'Spaces separate syllables, so put multi-syllable words (cảm ơn) one per line in Word mode.',

@@ -89,7 +89,23 @@ export function SettingsPanel({ cfg, adapter, update, presets, savePreset, loadP
         <Field label="Title" htmlFor="title"><input id="title" type="text" value={cfg.title} placeholder={`${adapter.name} practice`} onChange={(e) => update({ title: e.target.value })} /></Field>
       )}
       <Toggle checked={cfg.pageNumbers} onChange={(pageNumbers) => update({ pageNumbers })} label="Page numbers" />
-      <Toggle checked={cfg.showAnnotations} onChange={(showAnnotations) => update({ showAnnotations })} label="Print readings and meanings you supplied" />
+
+      <h2 className="panel-title">Pronunciation and meaning</h2>
+      <Field label="Readings, romanisation and meanings" htmlFor="ann">
+        <select id="ann" value={cfg.annotation} onChange={(e) => update({ annotation: e.target.value as WorksheetConfig['annotation'] })}>
+          <option value="above">Above each item</option><option value="below">Below each item</option>
+          <option value="beside">Beside each item</option><option value="key">In an answer key at the end</option>
+          <option value="none">Hidden</option>
+        </select>
+      </Field>
+      {adapter.transliteration ? (
+        <>
+          <Toggle checked={cfg.transliterate} onChange={(transliterate) => update({ transliterate })} label={`Add automatic ${adapter.transliteration.name}`} />
+          <small className="hint">{adapter.transliteration.note}</small>
+        </>
+      ) : (
+        <small className="hint">{adapter.capabilities.transliteration.note}</small>
+      )}
 
       <details className="advanced">
         <summary>Advanced</summary>

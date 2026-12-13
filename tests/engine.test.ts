@@ -125,7 +125,7 @@ describe('content parsing', () => {
     expect(buildUnits('שָׁלוֹם', 'word', LANGUAGES.hebrew, { marks: 'hide', dedupe: true })[0].text).toBe('שלום');
   });
   it('keeps Arabic maddah and hamza when hiding vowels', () => {
-    expect(LANGUAGES.arabic.stripMarks!('آمَنَ أَنْتَ')).toBe('آمن أنت');
+    expect(LANGUAGES.arabic.stripMarks!('آمَنَ أَنْتَ', 'all')).toBe('آمن أنت');
   });
   it('segments Thai and Japanese running text into words with ICU', () => {
     expect(LANGUAGES.thai.words('ภาษาไทยง่าย').length).toBeGreaterThan(1);

@@ -4,6 +4,7 @@ import { LANGUAGES, LANGUAGE_ORDER, type LanguageAdapter } from '../languages';
 import { fontFileFor } from '../engine/generate';
 import { fontFamilyFor } from './service';
 import { Segmented, Toggle } from './controls';
+import { LibraryPicker } from './LibraryPicker';
 
 interface Props {
   cfg: WorksheetConfig; adapter: LanguageAdapter; text: string; unitCount: number;
@@ -37,6 +38,11 @@ export function ContentPanel({ cfg, adapter, text, unitCount, setText, setLangua
         })}
       </div>
 
+      <LibraryPicker adapter={adapter} onLoad={(set, append) => {
+        update({ mode: set.mode, guide: 'auto' });
+        setText(append && text.trim() ? `${text.replace(/\s+$/, '')}\n${set.lines}` : set.lines);
+      }} />
+
       <h2 className="panel-title">Practice</h2>
       <Segmented label="Practice mode" value={cfg.mode} options={MODES} onChange={(mode) => update({ mode, guide: 'auto' })} />
 
@@ -60,8 +66,20 @@ export function ContentPanel({ cfg, adapter, text, unitCount, setText, setLangua
         <input ref={fileRef} type="file" accept=".txt,text/plain" hidden onChange={(e) => { void openFile(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       {cfg.mode !== 'text' && <Toggle checked={cfg.dedupe} onChange={(dedupe) => update({ dedupe })} label="Remove duplicates (keeps first-seen order)" />}
-      {adapter.marksLabel && (
-        <Toggle checked={cfg.marks === 'show'} onChange={(v) => update({ marks: v ? 'show' : 'hide' })} label={`Show ${adapter.marksLabel.toLowerCase()}`} />
+      {adapter.marks && (
+        <div className="field">
+          <label htmlFor="marks">{adapter.marks.label}</label>
+          <select id="marks" value={cfg.marks} onChange={(e) => update({ marks: e.target.value as WorksheetConfig['marks'] })}>
+            <option value="show">As typed</option>
+            {adapter.marks.partialLabel && <option value="partial">{adapter.marks.partialLabel}</option>}
+            <option value="hide">Hide all</option>
+            <option value="progressive">Each item with, then without</option>
+          </select>
+          {adapter.marks.note && <small className="hint">{adapter.marks.note}</small>}
+        </div>
+      )}
+      {adapter.digits && (
+        <Toggle checked={cfg.nativeDigits} onChange={(nativeDigits) => update({ nativeDigits })} label={`Write numbers with ${adapter.name.split(' ')[0]} digits (${adapter.digits.slice(1, 4)}…)`} />
       )}
 
       <details className="about">

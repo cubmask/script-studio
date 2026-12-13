@@ -23,10 +23,10 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 | FR-17 | Presets & persistence | Settings, text per language, named presets in localStorage | S | Survive reload; nothing sent to a server | ✅ |
 | FR-18 | Themes & responsive UI | Light/dark; desktop 3-pane, tablet 2-pane, phone tabs | M | No horizontal overflow at 390–1440 px | ✅ |
 | FR-19 | Honest capability notices | Per-language notes on stroke order, transliteration, audio | M | Unsupported features stated, never faked | ✅ |
-| FR-20 | Character families & inventories | Arabic positional tables, Amharic 7-order tables, Thai classes, jamo sets, kana tables | S | Verified against cited references | ⏳ R2 |
-| FR-21 | Transliteration & pronunciation | Revised Romanisation, Hepburn, Persian romanisation, IPA where reliable | S | Algorithmic only where deterministic; ambiguous readings asked of the user | ⏳ R2 |
-| FR-22 | Partial niqqud / progressive vowelling | Pointed → unpointed sequences | S | Same vocabulary in both forms on one sheet | ⏳ R2 |
-| FR-23 | Furigana layout, vertical Japanese | | S | | ⏳ R2/R4 |
+| FR-20 | Character families & inventories | Arabic positional tables, Amharic 7-order tables, Thai classes, jamo sets, kana tables | S | Verified against cited references | ✅ R2: 116 built-in sets (65 Unicode-chart inventories, 49 authored beginner sets, each labelled with its source) |
+| FR-21 | Transliteration & pronunciation | Revised Romanisation, Hepburn, Persian romanisation, IPA where reliable | S | Algorithmic only where deterministic; ambiguous readings asked of the user | ◐ R2: Korean RR, Japanese Hepburn (kana only), Amharic (SERA-style learner romanisation). Arabic, Persian, Hebrew, Thai and Vietnamese are not romanised automatically, with the reason shown; IPA not offered |
+| FR-22 | Partial niqqud / progressive vowelling | Pointed → unpointed sequences | S | Same vocabulary in both forms on one sheet | ✅ R2: show / partial / hide / progressive for Arabic, Persian, Hebrew; tone marks for Vietnamese |
+| FR-23 | Furigana layout, vertical Japanese | | S | | ◐ R2: readings above, below, beside or in an answer key; true per-character furigana and vertical text not built |
 | FR-24 | CSV import with column mapping | UTF-8, native text, mapping of alternate headers | S | Round-trips all fields | ⏳ R3 |
 | FR-25 | Anki CSV export | Schema from the brief | S | Imports into Anki | ⏳ R3 |
 | FR-26 | Stroke-order demos | KanjiVG (CC BY-SA) for kana/kanji; others only with verified data | C | No invented sequences | ⏳ R4 |
@@ -40,3 +40,11 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 
 ## Release 1 acceptance criteria (from §17 of the brief)
 1 eight languages ✅ · 2 custom text ✅ · 3 character/word/sentence sheets ✅ · 4 RTL ✅ · 5 contextual shaping ✅ · 6 combining marks ✅ · 7 language guides ✅ · 8 configurable positions ✅ · 9 preview updates ✅ · 10 downloadable PDF ✅ · 11 legible PDF ✅ on screen raster; physical print not verified · 12 imported vocabulary preserved ✅ for typed/.txt input, CSV is R3 · 13 honest notices ✅ · 14 layouts ✅ · 15 source and docs ✅ · 16 end-to-end validation ✅ · 17 extensible architecture ✅.
+
+## Release 2 additions
+| ID | Requirement | Status |
+|---|---|---|
+| FR-30 | Annotation position: above, below, beside the row, or an answer key at the end | ✅ |
+| FR-31 | Native digits on request (Arabic-Indic, Persian, Thai) | ✅ |
+| FR-32 | Library sets load into the editor or append to it, with source shown | ✅ |
+| FR-33 | No exam (JLPT, TOPIK) labels on any list, since no official list is bundled | ✅ |

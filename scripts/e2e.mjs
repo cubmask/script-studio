@@ -52,6 +52,85 @@ try {
     }
   }
 
+  // Release 2: every library set loads and renders without warnings
+  const waitRender = async () => {
+    await page.waitForFunction(() => !document.querySelector('.pages')?.classList.contains('busy') && document.querySelector('.page svg use'), null, { timeout: 60000 });
+    await page.waitForTimeout(200);
+  };
+  const snapshot = () => page.evaluate(() => ({
+    pages: document.querySelectorAll('.page').length,
+    glyphUses: document.querySelectorAll('.page svg use').length,
+    warnings: Array.from(document.querySelectorAll('.notices p')).map((p) => p.textContent),
+    text: Array.from(document.querySelectorAll('.page svg g[data-text]')).map((t) => t.getAttribute('data-text')).join(' '),
+  }));
+  let setCount = 0;
+  for (const lang of langs) {
+    await page.locator('.lang', { hasText: lang }).click();
+    const ids = await page.locator('#library option').evaluateAll((os) => os.map((o) => o.value));
+    for (const id of ids) {
+      await page.selectOption('#library', id);
+      await page.getByRole('button', { name: 'Use this set' }).click();
+      await waitRender();
+      const info = await snapshot();
+      setCount++;
+      const bad = info.glyphUses === 0 || info.warnings.length > 0;
+      results.push({ lang, librarySet: id, previewPages: info.pages, glyphUses: info.glyphUses, warnings: info.warnings, ok: !bad });
+      if (bad) { errors.push(`library ${lang}/${id}: glyphs=${info.glyphUses} ${info.warnings.join(' | ')}`); }
+    }
+    console.log(`library ${lang.padEnd(16)} ${ids.length} sets rendered`);
+  }
+  console.log(`library sets rendered: ${setCount}`);
+
+  // Release 2 feature screenshots and PDFs
+  const feature = async (slug) => {
+    await waitRender();
+    await page.locator('.page').first().screenshot({ path: path.join(out, `r2-${slug}-preview.png`) });
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: 'Download PDF' }).click()]);
+    await dl.saveAs(path.join(out, `r2-${slug}.pdf`));
+    const info = await snapshot();
+    results.push({ feature: slug, ...info });
+    console.log(`feature ${slug.padEnd(26)} pages=${info.pages} glyphs=${info.glyphUses} ${info.warnings.join(' | ')}`);
+    return info;
+  };
+  const useSet = async (lang, titleRe) => {
+    await page.locator('.lang', { hasText: lang }).click();
+    const id = await page.locator('#library option').evaluateAll((os, re) => os.find((o) => new RegExp(re).test(o.textContent))?.value, titleRe);
+    if (!id) throw new Error(`no set matching ${titleRe} for ${lang}`);
+    await page.selectOption('#library', id);
+    await page.getByRole('button', { name: 'Use this set' }).click();
+  };
+  await useSet('Korean', 'word|Word');
+  await page.getByLabel(/Add automatic/).check();
+  const ko = await feature('korean-rr-above');
+  if (!/[a-z]/.test(ko.text)) errors.push('Korean romanisation not shown');
+  await page.selectOption('#ann', 'beside');
+  await feature('korean-beside');
+  await page.selectOption('#ann', 'key');
+  const key = await feature('korean-answer-key');
+  if (!/Answer key/.test(key.text)) errors.push('Answer key page missing');
+  await page.selectOption('#ann', 'above');
+  await page.getByLabel(/Add automatic/).uncheck();
+  await useSet('Japanese', 'Hiragana');
+  await page.getByLabel(/Add automatic/).check();
+  await feature('japanese-hiragana-romaji');
+  await page.getByLabel(/Add automatic/).uncheck();
+  await useSet('Amharic', 'Family table');
+  await feature('amharic-families');
+  await useSet('Arabic', 'ositional');
+  await feature('arabic-positional-forms');
+  await useSet('Hebrew', 'word|Word');
+  await page.selectOption('#marks', 'progressive');
+  await feature('hebrew-progressive-niqqud');
+  await page.selectOption('#marks', 'show');
+  await useSet('Vietnamese', 'word|Word');
+  await page.selectOption('#marks', 'hide');
+  await feature('vietnamese-tones-hidden');
+  await page.selectOption('#marks', 'show');
+  await useSet('Thai', 'umber');
+  await page.getByLabel(/digits/).check();
+  await feature('thai-native-digits');
+  await page.getByLabel(/digits/).uncheck();
+
   // Responsive layouts
   for (const [name, w, h] of [['desktop', 1440, 900], ['tablet-landscape', 1180, 820], ['tablet-portrait', 800, 1280], ['phone', 390, 844]]) {
     await page.setViewportSize({ width: w, height: h });

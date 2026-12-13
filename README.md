@@ -4,6 +4,8 @@ Printable handwriting and script-practice worksheets for **Arabic, Hebrew, Persi
 
 **Release 1** (this version): custom native-script input · Characters / Words / Text modes · 13 writing guides with a recommended guide per script · configurable model, dark-trace, light-trace and blank positions with 0–100 % opacity and faded/outline/dotted tracing · rows per item · A4 and US Letter, portrait and landscape · title and Name/Date/Class header · page numbers · live preview with zoom and page navigation · vector PDF download · browser print · `word | reading | meaning` annotations printed verbatim · show/hide harakat and niqqud · presets, light/dark theme, desktop/tablet/phone layouts.
 
+**Release 2**: a learning library of 116 sets (script inventories, character families, positional forms, vowels and marks, look-alikes, beginner words, numbers, days, phrases) · partial, hidden and progressive harakat, niqqud and Vietnamese tone marks · automatic romanisation where it is deterministic (Korean Revised Romanization, Hepburn for kana, Amharic) · readings above, below, beside, or in an answer key · native digits for Arabic, Persian and Thai.
+
 ## Quick start
 ```bash
 npm ci
@@ -11,7 +13,7 @@ npm run dev          # http://localhost:5173
 ```
 Build and checks:
 ```bash
-npm test             # 69 unit/layout/PDF tests
+npm test             # 132 unit/layout/PDF tests
 npm run build        # type-check + production build in dist/
 npm run test:e2e     # Chrome end-to-end (set CHROME_PATH if Chrome isn't at /usr/bin/google-chrome)
 npm run samples      # writes sample PDFs for every language and mode to out/samples
@@ -23,6 +25,8 @@ Text is shaped with **HarfBuzz** (WebAssembly) so Arabic joining, Thai and Hebre
 ```
 src/engine/      framework-free engine: fonts/shaping, content parsing, layout, SVG, PDF
 src/languages/   one adapter per language (rules, fonts, guides, samples, capability notes)
+src/library/     built-in learning sets per language, each with its source
+src/translit/    romanisation: Korean RR, Japanese Hepburn (kana), Amharic
 src/ui/          React workspace
 tests/           Vitest suites        scripts/  e2e + sample rendering
 public/fonts/    OFL fonts + licences docs/  analysis, requirements, architecture, UX, test report, deployment
@@ -33,5 +37,5 @@ public/fonts/    OFL fonts + licences docs/  analysis, requirements, architectur
 ## Documents
 1. [Reference analysis](docs/01-reference-analysis.md) · 2. [Requirements](docs/02-requirements.md) · 3. [Architecture](docs/03-architecture.md) · 4. [UX design](docs/04-ux-design.md) · 6. [Test report](docs/06-test-report.md) · 7. [Deployment](docs/07-deployment.md) · [Fonts and licences](FONTS.md)
 
-## Not in Release 1
-Character-family tables, transliteration/IPA, furigana layout, CSV import, Anki export, stroke order, audio, handwriting canvas and recall/dictation modes are planned for Releases 2–4. The app labels these as not yet available rather than imitating them. PDF text is drawn as outlines, so it isn't selectable.
+## Not built yet
+IPA, romanisation for Arabic, Persian, Hebrew and Thai, true furigana, vertical Japanese, CSV import, Anki export, stroke order, audio, handwriting canvas and recall/dictation modes are planned for Releases 3–4. The app labels these as not yet available rather than imitating them. PDF text is drawn as outlines, so it isn't selectable.

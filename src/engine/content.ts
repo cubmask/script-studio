@@ -17,11 +17,22 @@ export function parseEntries(input: string): ContentUnit[] {
   return out;
 }
 
-export function buildUnits(input: string, mode: PracticeMode, adapter: LanguageAdapter, cfg: Pick<WorksheetConfig, 'marks' | 'dedupe'>): ContentUnit[] {
-  const entries = parseEntries(adapter.normalize(input)).map((e) => ({
-    ...e,
-    text: cfg.marks === 'hide' && adapter.stripMarks ? adapter.stripMarks(e.text) : e.text,
-  }));
+type UnitOptions = Pick<WorksheetConfig, 'marks' | 'dedupe'> & Partial<Pick<WorksheetConfig, 'transliterate' | 'nativeDigits'>>;
+
+/** Replaces ASCII digits with the script's own digits. */
+export const toNativeDigits = (t: string, digits: string) => t.replace(/[0-9]/g, (d) => digits[Number(d)]);
+
+export function buildUnits(input: string, mode: PracticeMode, adapter: LanguageAdapter, cfg: UnitOptions): ContentUnit[] {
+  const strip = adapter.stripMarks;
+  const marksOn = !!adapter.marks && !!strip;
+  const prep = (t: string) => {
+    let out = t;
+    if (cfg.nativeDigits && adapter.digits) out = toNativeDigits(out, adapter.digits);
+    if (marksOn && cfg.marks === 'hide') out = strip!(out, 'all');
+    if (marksOn && cfg.marks === 'partial') out = strip!(out, adapter.marks!.partialLabel ? 'partial' : 'all');
+    return out;
+  };
+  const entries = parseEntries(adapter.normalize(input)).map((e) => ({ ...e, text: prep(e.text) }));
   let units: ContentUnit[] = [];
   if (mode === 'character') {
     for (const e of entries) {
@@ -41,9 +52,22 @@ export function buildUnits(input: string, mode: PracticeMode, adapter: LanguageA
       } else units.push(...adapter.words(e.text).map((w) => ({ text: w })));
     }
   } else {
-    units = entries.map((e) => ({ text: e.text.replace(/\s+/gu, ' ') }));
+    units = entries.map((e) => ({ ...e, text: e.text.replace(/\s+/gu, ' ') }));
   }
   units = units.filter((u) => u.text.length > 0);
   if (cfg.dedupe && mode !== 'text') units = dedupe(units, (u) => u.text);
+  // Progressive diacritics: each item first with its marks, then without (e.g. pointed → unpointed Hebrew).
+  if (marksOn && cfg.marks === 'progressive') {
+    units = units.flatMap((u) => {
+      const bare = strip!(u.text, 'all');
+      return bare === u.text ? [u] : [u, { ...u, text: bare }];
+    });
+  }
+  if (cfg.transliterate && adapter.transliteration) {
+    units = units.map((u) => {
+      const auto = adapter.transliteration!.romanize(u);
+      return auto && auto !== u.reading && auto !== u.text ? { ...u, auto } : u;
+    });
+  }
   return units;
 }

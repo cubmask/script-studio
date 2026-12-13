@@ -1,4 +1,4 @@
-# Part 6 — Test report (Release 1)
+# Part 6 — Test report
 
 Run on 13 Dec 2026 in a Linux container: Node 22.23, Google Chrome (headless, via playwright-core 1.66), Poppler `pdftoppm` for PDF rasterising. Evidence files are in `docs/evidence/`.
 
@@ -51,3 +51,38 @@ Run on 13 Dec 2026 in a Linux container: Node 22.23, Google Chrome (headless, vi
 - **First load of Japanese** downloads an 8.7 MB font (Klee One); Noto Sans JP is 9.6 MB.
 - **Pronunciation data**: the romanised readings in the starter samples were written by hand from standard sources and are labelled as sample data; they are not an official or verified dataset.
 - Readings and meanings print in a small line above each word, not as true furigana/above-character annotations.
+
+---
+
+# Release 2 — language intelligence
+
+Run on 13 Dec 2026, same environment. Evidence: `docs/evidence/r2/`.
+
+## Summary
+| Suite | Command | Result |
+|---|---|---|
+| Unit, layout and PDF tests (R1 + R2) | `npm test` | **132 / 132 passed** (69 R1, 63 R2) |
+| Type check and production build | `npm run build` | Pass |
+| End-to-end, R1 checks | `npm run test:e2e` | 24 / 24 language × mode runs, 4 / 4 layouts, 0 console errors |
+| End-to-end, every built-in library set loaded through the UI | part of e2e | **116 / 116** render with glyphs and no warnings |
+| End-to-end, R2 feature runs with PDF download | part of e2e | 9 / 9 (Korean RR above / beside / answer key, Japanese rōmaji, Amharic family table, Arabic positional forms, Hebrew progressive niqqud, Vietnamese tones hidden, Thai digits) |
+| Visual inspection of the R2 PDFs | `docs/evidence/r2/contact-sheet.png` | Pass |
+
+## Per-language results (Release 2 features)
+| Language | Library | Marks control | Romanisation | Result |
+|---|---|---|---|---|
+| Arabic | 15 sets: alphabet, positional forms (ZWJ-forced), shape families, non-joining letters, harakat, lām-alif, words, numbers, days, phrases | Show / keep shadda and tanwīn / hide / progressive | Not automatic (unvowelled text hides vowels); library words carry hand-checked readings | **Pass** |
+| Hebrew | 11 sets incl. final forms and look-alikes | Show / keep dagesh and shin-sin dots / hide / progressive | Not automatic; niqqud never added automatically | **Pass** |
+| Persian | 12 sets incl. پ چ ژ گ and ZWNJ words | As Arabic | Not automatic | **Pass** |
+| Thai | 16 sets incl. middle / high / low consonant classes, vowels, tone marks, digits | n/a | Not automatic (tones and hidden vowels need a dictionary) | **Pass** |
+| Vietnamese | 14 sets incl. tones and vowel letters | Tone marks show / hide / progressive (vowel letters ă â ê ô ơ ư kept) | Not applicable (Latin script) | **Pass** |
+| Amharic | 15 sets: 34 core families × 7 orders, family table, each order, labialised forms, homophones, numerals | n/a | Automatic learner romanisation (ä u i a e ə o) | **Pass** |
+| Korean | 15 sets: jamo, double consonants, 가–하 grid, batchim, words | n/a | Automatic Revised Romanization with liaison, nasalisation, ㄹ and ㅎ rules (44 cases tested) | **Pass** |
+| Japanese | 18 sets: kana tables, dakuten, yōon, radicals, kanji with on/kun readings, compounds | n/a | Automatic Hepburn for kana only; kanji are never guessed | **Pass** |
+
+## Limitations found in Release 2
+- Automatic Amharic romanisation cannot know where the sixth order is silent inside a word (for example አንድ comes out as "anəd"); type your own reading after a `|` when that matters.
+- Japanese romanisation needs kana. Kanji-only items get no automatic reading unless one is typed.
+- Readings print as a line above, below or beside the item; they are not placed over individual characters as true furigana.
+- Library vocabulary was written for this app from common beginner material and is labelled as such. It is not an official or exam list.
+- Arabic positional forms are produced by forcing joins with ZWJ; this matches what the font draws in real words but isn't a separate dataset.

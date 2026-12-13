@@ -1,5 +1,6 @@
 import type { LanguageAdapter } from './types';
-import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, NO_TRANSLIT, letterGraphemes, nfc } from './common';
+import { vietnameseLibrary } from '../library/vietnamese';
+import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, letterGraphemes, nfc } from './common';
 import { graphemes } from '../engine/text';
 
 export const vietnamese: LanguageAdapter = {
@@ -13,17 +14,20 @@ export const vietnamese: LanguageAdapter = {
   // Capitals with stacked vowel + tone marks reach highest; g/y/ạ reach lowest.
   metrics: { extentSample: 'ẪỖẬẶỸgjyỵ', bodyTop: 'xmno', ascTop: 'dhkl', descBottom: 'gpqy' },
   normalize: nfc, // composes decomposed input so each letter+diacritics is one unit
+  marks: { label: 'Tone marks', note: 'Only the five tone marks (huyền, sắc, hỏi, ngã, nặng) are removed. Vowel-identity marks (ă â ê ô ơ ư) and đ are always kept.' },
+  stripMarks: (t) => t.normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/gu, '').normalize('NFC'),
   characters: (t) => letterGraphemes(t, 'vi'),
   // Spaces separate syllables in Vietnamese, not words: list multi-syllable words one per line.
   words: (t) => t.split(/[\s\p{P}]+/u).filter((w) => /\p{L}/u.test(w)),
   cells: (u) => graphemes(u, 'vi'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: NO_TRANSLIT, audio: NO_AUDIO },
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'Vietnamese is already written in Latin letters, so no romanisation is needed. IPA is not generated because it differs by region.' }, audio: NO_AUDIO },
   notes: [
     'Input is normalised to NFC so stacked vowel and tone marks (ầ, ặ, ỡ) render as single, correctly placed letters.',
     'Spaces separate syllables, so put multi-syllable words (cảm ơn) one per line in Word mode.',
-    'Vowel-quality vs tone-mark training, tone pairs and Northern/Southern guidance arrive in Release 2.',
+    'Tone marks can be hidden for tone-reconstruction practice while vowel marks stay. Pronunciation differs between Northern and Southern speech; no IPA is generated.',
   ],
   defaults: { rowHeightMm: 18 },
+  library: vietnameseLibrary,
   samples: {
     character: 'a ă â b c d đ e ê g h i k l m n o ô ơ p q r s t u ư v x y',
     word: 'ma\nmá\nmà\nmả\nmã\nmạ\ncảm ơn | | thank you\ntiếng Việt | | Vietnamese language',

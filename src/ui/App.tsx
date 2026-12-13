@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, type DocumentModel, type LanguageId, type WorksheetConfig } from '../engine/types';
 import { LANGUAGES } from '../languages';
-import { ensureFonts, generate } from '../engine/generate';
-import { registry, loadJSON, saveJSON } from './service';
+import { ensureFonts, ensureStrokes, generate } from '../engine/generate';
+import { registry, strokes, loadJSON, saveJSON } from './service';
 import { ContentPanel } from './ContentPanel';
 import { SettingsPanel } from './SettingsPanel';
 import { PreviewPanel } from './PreviewPanel';
@@ -45,9 +45,9 @@ export function App() {
     setStatus((s) => ({ ...s, busy: true }));
     const t = setTimeout(async () => {
       try {
-        await ensureFonts(registry, cfg);
+        await Promise.all([ensureFonts(registry, cfg), ensureStrokes(strokes, text, cfg)]);
         if (id !== genId.current) return;
-        const d = generate(registry, text, cfg);
+        const d = generate(registry, text, cfg, strokes);
         if (id !== genId.current) return;
         setDoc(d);
         setStatus({ busy: false });

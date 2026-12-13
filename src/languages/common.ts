@@ -8,10 +8,10 @@ export const spaceWords = (text: string) => text.split(/[\s\p{P}\p{S}]+/u).filte
 
 export const NO_STROKE_ORDER: Capability = {
   supported: false,
-  note: 'No verified stroke-order data is bundled yet, so no stroke sequence is shown. Tracing and copying work normally.',
+  note: 'No openly licensed, verified stroke-order dataset for this script is bundled, so no stroke sequence is shown (none is inferred from font outlines). Tracing, copying and the handwriting canvas work normally.',
 };
-export const NO_AUDIO: Capability = {
-  supported: false,
-  note: 'Audio playback is planned for Release 4, with a check for an installed voice before it is offered.',
+export const DEVICE_SPEECH: Capability = {
+  supported: true,
+  note: 'Audio uses a text-to-speech voice installed on this device or browser. The app checks for a voice in this language before offering playback; many devices have none for some languages, and synthetic voices can mispronounce, so treat audio as a rough guide.',
 };
 export const FONT_LICENSE = 'OFL-1.1';

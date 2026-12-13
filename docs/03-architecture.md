@@ -67,6 +67,8 @@ DocumentModel { pages: PageModel[]; title; warnings; guide }
 PageModel { width; height; items: (LinePrim | RectPrim | GlyphsPrim)[] }   // pt, y down
 GlyphsPrim { fontKey; scale; glyphs: {gid,x,y}[]; color; opacity; style: fill|outline|dotted; text }
 ```
+Worksheet config gained `activity` (trace | recall | recognition | dictation | progressive) and `strokeOrder` in R4.
+
 Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`, `ss.theme`. Collections (R3) live in IndexedDB (`script-studio` → `collections`), one record per collection:
 ```ts
 Collection { id; language; name; entries: CorpusEntry[]; created; updated }
@@ -88,6 +90,12 @@ CorpusEntry { id; native; transliteration?; pronunciation?; english?; family?; t
 | `corpus/anki.ts` | Card types, entry kind (character / word / sentence), stable Card_IDs, Anki file headers |
 | `corpus/store.ts` | IndexedDB store with in-memory fallback |
 | `corpus/presets.ts` | Preset file export and validated import |
+| `engine/strokes.ts` | Lazy per-block loading of KanjiVG stroke data; parsed strokes with start/end points |
+| `engine/svgpath.ts` | SVG path normaliser (relative, smooth and quadratic commands → absolute cubics) and sampling |
+| `practice/strokeCheck.ts` | Order, count and direction check of drawn strokes against stroke data |
+| `practice/speech.ts` | Voice selection per language (never another language), speech helpers |
+| `practice/quiz.ts` | Multiple-choice questions from the learner's own readings and meanings |
+| `ui/practice/*` | Practice window: WritePad (Pointer Events canvas), StrokeDemo, Quiz, Dictation, AudioStatus |
 | `languages/*` | Script rules, fonts, guides, samples, capability notes |
 | `library/*` | Built-in learning sets per language, each labelled with its source |
 | `translit/*` | Deterministic romanisers: Korean RR (with sound-change rules), Japanese Hepburn for kana, Amharic fidel |
@@ -110,6 +118,8 @@ CorpusEntry { id; native; transliteration?; pronunciation?; english?; family?; t
 - **ADR-3 Glyph outlines instead of embedded text in the PDF.** Guarantees the shaped result is exactly what prints, in every viewer, without relying on the viewer's shaping. Cost: no selectable text. Planned: an invisible text layer (ToUnicode) in a later release.
 - **ADR-4 Guides measured from the font.** Guide lines are placed from the ink of reference letters in the chosen font (e.g. Hebrew ב/ל/ק, Thai อ/ป/ฎ, Arabic س/ا/ن), and row size from the actual content, so swapping fonts never misaligns guides or clips marks.
 - **ADR-5 Never invent linguistic data.** No automatic readings, tones or stroke order in R1; user-supplied readings are printed verbatim; unsupported features are labelled.
+- **ADR-9 Stroke data from KanjiVG only (R4).** `scripts/build-strokes.py` copies each character's stroke paths and number positions unchanged from a pinned KanjiVG commit into 100 JSON blocks (7.9 MB in total, loaded per block only when needed). The layout model gained `path` and `circle` primitives drawn identically by SVG and PDF. No stroke order is derived from fonts; scripts without an openly licensed verified dataset get none.
+- **ADR-10 Speech only through the browser's voices (R4).** No speech service of our own. A voice is used only if its language matches; online voices need the learner's consent because the browser or OS vendor receives the text.
 - **ADR-8 Collections in IndexedDB, not a server (R3).** Keeps lesson material on the device as the brief requires, and holds far more than localStorage. If the browser refuses storage, an in-memory store is used and the manager says so. Collections feed worksheets through the existing `text | reading | meaning` syntax, so imported readings print verbatim through the same path as typed ones.
 - **ADR-7 Romanise only where the script makes it deterministic (R2).** Korean Hangul, Japanese kana and Ethiopic fidel spell their sound; Arabic, Persian and Hebrew without vowels, and Thai (hidden vowels and tones), do not, so they get no automatic romanisation and the UI says why. Generated text is stored separately (`auto`) and the footer marks it as automatic.
 - **ADR-6 Cell vs line guides.** Square cells for em-box scripts (CJK, Hangul) and optionally Ethiopic; writing lines for connected and mark-stacking scripts; choosing cells for a connected script shows a warning.

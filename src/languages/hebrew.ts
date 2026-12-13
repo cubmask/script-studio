@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { hebrewLibrary } from '../library/hebrew';
-import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
 import { graphemes } from '../engine/text';
 
 /** Niqqud, dagesh/mappiq, rafe, shin/sin dots, qamats qatan, plus cantillation marks. Maqaf and sof pasuq are kept. */
@@ -36,7 +36,7 @@ export const hebrew: LanguageAdapter = {
   characters: (t) => letterGraphemes(t, 'he'),
   words: spaceWords,
   cells: (u) => graphemes(u, 'he'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation: unpointed Hebrew does not show its vowels. Library sets carry checked readings; type your own after a "|".' }, audio: NO_AUDIO },
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation: unpointed Hebrew does not show its vowels. Library sets carry checked readings; type your own after a "|".' }, audio: DEVICE_SPEECH },
   notes: [
     'Final forms (ך ם ן ף ץ) are separate letters and print exactly as typed.',
     'Niqqud: as typed, partial, none, or each word pointed then unpointed. Unpointed words are ambiguous, so readings come only from you or the library.',

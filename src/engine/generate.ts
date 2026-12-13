@@ -4,6 +4,7 @@ import { FontRegistry } from './fonts';
 import { LANGUAGES, UI_FONT } from '../languages';
 import { buildUnits } from './content';
 import { layoutWorksheet } from './layout';
+import type { StrokeRegistry } from './strokes';
 
 export function fontFileFor(cfg: WorksheetConfig): string {
   const a = LANGUAGES[cfg.language];
@@ -14,9 +15,15 @@ export async function ensureFonts(reg: FontRegistry, cfg: WorksheetConfig) {
   await Promise.all([reg.load(fontFileFor(cfg)), reg.load(UI_FONT)]);
 }
 
-export function generate(reg: FontRegistry, input: string, cfg: WorksheetConfig): DocumentModel & { unitCount: number } {
+/** Loads stroke data for the characters in `input` when the worksheet asks for stroke order. */
+export async function ensureStrokes(strokes: StrokeRegistry | undefined, input: string, cfg: WorksheetConfig) {
+  if (strokes && cfg.strokeOrder && LANGUAGES[cfg.language].capabilities.strokeOrder.supported) await strokes.ensure(input);
+}
+
+export function generate(reg: FontRegistry, input: string, cfg: WorksheetConfig, strokes?: StrokeRegistry): DocumentModel & { unitCount: number } {
   const a = LANGUAGES[cfg.language];
   const units = buildUnits(input, cfg.mode, a, cfg);
-  const model = layoutWorksheet(units, cfg, a, { registry: reg, scriptFont: fontFileFor(cfg), uiFont: UI_FONT });
+  const useStrokes = cfg.strokeOrder && a.capabilities.strokeOrder.supported ? strokes : undefined;
+  const model = layoutWorksheet(units, cfg, a, { registry: reg, scriptFont: fontFileFor(cfg), uiFont: UI_FONT, strokes: useStrokes });
   return { ...model, unitCount: units.length };
 }

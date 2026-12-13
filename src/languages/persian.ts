@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { persianLibrary } from '../library/persian';
-import { FONT_LICENSE, NO_AUDIO, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
 import { stripArabicMarks } from './arabic';
 import { graphemes } from '../engine/text';
 
@@ -20,7 +20,7 @@ export const persian: LanguageAdapter = {
   characters: (t) => letterGraphemes(t, 'fa'),
   words: spaceWords,
   cells: (u) => graphemes(u, 'fa'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation, because written Persian omits short vowels. Library sets use a learner romanisation (â = long a, x = kh); type your own after a "|".' }, audio: NO_AUDIO },
+  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation, because written Persian omits short vowels. Library sets use a learner romanisation (â = long a, x = kh); type your own after a "|".' }, audio: DEVICE_SPEECH },
   notes: [
     'Shaped with the Persian language system, so the zero-width non-joiner (as in می‌خواهم) breaks joining correctly.',
     'Arabic pronunciation rules are never applied. Persian short vowels are not written, so there is no automatic romanisation; library sets carry checked readings.',

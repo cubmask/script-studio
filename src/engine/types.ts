@@ -27,6 +27,13 @@ export type TraceStyle = 'fill' | 'outline' | 'dotted';
 export type MarksMode = 'show' | 'partial' | 'hide' | 'progressive';
 export type AnnotationMode = 'above' | 'below' | 'beside' | 'key' | 'none';
 export type HeaderMode = 'fields' | 'title' | 'both' | 'none';
+/**
+ * What the learner does with each item.
+ * trace = model / tracing / blank positions as configured; recall = write from a prompt (reading or meaning), no model;
+ * recognition = read the item, write its sound and meaning; dictation = write what you hear (numbered blanks);
+ * progressive = trace, then copy, then recall, as three parts of one sheet. All but trace add an answer key.
+ */
+export type Activity = 'trace' | 'recall' | 'recognition' | 'dictation' | 'progressive';
 
 export interface WorksheetConfig {
   language: LanguageId;
@@ -66,6 +73,9 @@ export interface WorksheetConfig {
   transliterate: boolean;
   /** Write 0–9 with the script's own digits (Arabic-Indic, Persian, Thai). */
   nativeDigits: boolean;
+  activity: Activity;
+  /** Add a verified stroke-order strip above each item where stroke data exists (Japanese, KanjiVG). */
+  strokeOrder: boolean;
 }
 
 export const DEFAULT_CONFIG: WorksheetConfig = {
@@ -96,6 +106,8 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
   annotation: 'above',
   transliterate: false,
   nativeDigits: false,
+  activity: 'trace',
+  strokeOrder: false,
 };
 
 /** One practice item after parsing user input. User-supplied data is preserved verbatim. */
@@ -136,7 +148,13 @@ export interface GlyphsPrim {
   /** Original text, kept for accessibility, search and tests. */
   text: string;
 }
-export type Primitive = LinePrim | RectPrim | GlyphsPrim;
+/** A stroked vector path (absolute M/L/C/Z in its own units) placed with translate + uniform scale. */
+export interface PathPrim {
+  type: 'path'; d: string; tx: number; ty: number; scale: number;
+  color: string; width: number; opacity?: number; dash?: number[];
+}
+export interface CirclePrim { type: 'circle'; cx: number; cy: number; r: number; fill: string }
+export type Primitive = LinePrim | RectPrim | GlyphsPrim | PathPrim | CirclePrim;
 
 export interface PageModel { width: number; height: number; items: Primitive[] }
 

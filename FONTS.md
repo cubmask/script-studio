@@ -20,3 +20,6 @@ All bundled fonts are licensed under the SIL Open Font License 1.1, which allows
 | NotoSansJP.ttf | Noto Sans JP | Japanese | github.com/notofonts/noto-cjk |
 
 Code dependencies: HarfBuzz/harfbuzzjs (MIT), pdf-lib (MIT), bidi-js (MIT), React (MIT).
+
+## Stroke-order data
+`public/strokes/ja/` holds stroke paths and stroke-number positions extracted unchanged from **KanjiVG** (https://kanjivg.tagaini.net), copyright Ulrich Apel, licensed under **Creative Commons Attribution-Share Alike 3.0**. The licence text is in `public/strokes/ja/LICENSE-KanjiVG.txt`, and the source commit is recorded in `public/strokes/ja/index.json`. The extracted data in that folder is distributed under the same CC BY-SA 3.0 licence. The rest of Script Studio is not a derivative of it and keeps its own licence. The app credits KanjiVG wherever stroke order is shown.

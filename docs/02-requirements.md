@@ -29,10 +29,10 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 | FR-23 | Furigana layout, vertical Japanese | | S | | ◐ R2: readings above, below, beside or in an answer key; true per-character furigana and vertical text not built |
 | FR-24 | CSV import with column mapping | UTF-8, native text, mapping of alternate headers | S | Round-trips all fields | ✅ R3: CSV, TSV and TXT; separator detection; header detection; per-column mapping; script check; tested with native-script files in all 8 languages |
 | FR-25 | Anki CSV export | Schema from the brief | S | Imports into Anki | ◐ R3: schema, Anki 2.1.54+ file headers and stable Card_IDs built and tested; not yet imported into a real Anki install |
-| FR-26 | Stroke-order demos | KanjiVG (CC BY-SA) for kana/kanji; others only with verified data | C | No invented sequences | ⏳ R4 |
-| FR-27 | Audio | Web Speech API with per-language voice detection | C | Disabled with a message when no voice | ⏳ R4 |
-| FR-28 | Handwriting canvas | Pointer/stylus canvas, undo, clear, compare | C | Separate from recognition | ⏳ R4 |
-| FR-29 | Recognition / recall / dictation / contrast modes | | C | | ⏳ R4 |
+| FR-26 | Stroke-order demos | KanjiVG (CC BY-SA) for kana/kanji; others only with verified data | C | No invented sequences | ✅ R4: Japanese kana and kanji (6,984 characters) from KanjiVG; worksheet strips and an animated demo. Other scripts: none bundled, stated in the app |
+| FR-27 | Audio | Web Speech API with per-language voice detection | C | Disabled with a message when no voice | ✅ R4: per-language voice check, consent before online voices; playback not tested with a real voice here (the test browser has none) |
+| FR-28 | Handwriting canvas | Pointer/stylus canvas, undo, clear, compare | C | Separate from recognition | ✅ R4: pen with pressure, palm rejection, eraser, undo, clear, model reveal, saved attempts beside the model, PNG; stroke order/direction check for single Japanese characters |
+| FR-29 | Recognition / recall / dictation / contrast modes | | C | | ◐ R4: recall, recognition, dictation and progressive worksheets with answer keys; on-screen quiz and dictation player. Contrast (look-alike) worksheets use the R2 similar-character sets in trace mode; no dedicated contrast layout |
 | NFR-01 | Local-first privacy | All shaping, layout and PDF in the browser; no network calls except same-origin fonts | M | Verified: no third-party requests | ✅ |
 | NFR-02 | Licensing | Only OFL fonts, MIT/Apache code | M | Licences shipped in `public/fonts/licenses` | ✅ |
 | NFR-03 | Extensibility | New language = one adapter + fonts | M | No language rules in UI or engine | ✅ |
@@ -60,3 +60,11 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 | FR-39 | Collection CSV export with the brief's column names, UTF-8 with BOM | ✅ |
 | FR-40 | Anki card types: Character → Sound, Sound → Character, Character → Meaning, Word → Pronunciation, Word → Meaning, Writing from memory, Confusion pairs, Sentence reading | ✅ |
 | FR-41 | Preset export and import as a JSON file, with unknown or mistyped settings dropped | ✅ |
+
+## Release 4 additions
+| ID | Requirement | Status |
+|---|---|---|
+| FR-42 | Stroke-order strip per item on worksheets: one box per stroke, earlier strokes grey, current stroke highlighted, start dot, direction arrow, number; preview and PDF | ✅ |
+| FR-43 | Activities: trace, write from memory, recognition, dictation, progressive (trace → copy → recall), each with an answer key where it has answers | ✅ |
+| FR-44 | Practice window: Write (canvas + stroke demo), Recognise and recall (multiple choice from the learner's own data), Listen and write (dictation player) | ✅ |
+| FR-45 | Stroke check reports order, count and direction only, and says it is not handwriting recognition | ✅ |

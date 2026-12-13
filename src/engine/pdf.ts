@@ -83,6 +83,14 @@ export async function documentToPdf(model: DocumentModel, reg: FontRegistry): Pr
         if (it.fill && it.stroke) ops.push(`${rgbOp(it.fill, 'rg')} ${rgbOp(it.stroke, 'RG')} ${n(it.width ?? 0.5)} w [] 0 d ${parts[0]} B`);
         else if (it.fill) ops.push(`${rgbOp(it.fill, 'rg')} ${parts[0]} f`);
         else if (it.stroke) ops.push(`${rgbOp(it.stroke, 'RG')} ${n(it.width ?? 0.5)} w [${(it.dash ?? []).map(n).join(' ')}] 0 d ${parts[0]} S`);
+      } else if (it.type === 'path') {
+        const gs = it.opacity !== undefined && it.opacity < 1 ? gstate(it.opacity) : null;
+        if (gs) usedGs.set(gs.name, gs.ref);
+        const dash = it.dash ? `[${it.dash.map((v) => n(v / it.scale)).join(' ')}] 0 d` : '[] 0 d';
+        ops.push(`q${gs ? ` /${gs.name} gs` : ''} ${rgbOp(it.color, 'RG')} ${it.scale.toPrecision(6)} 0 0 ${it.scale.toPrecision(6)} ${n(it.tx)} ${n(it.ty)} cm ${(it.width / it.scale).toPrecision(4)} w ${dash}\n${svgPathToPdf(it.d)}\nS Q`);
+      } else if (it.type === 'circle') {
+        const k = 0.5523 * it.r, { cx, cy, r } = it;
+        ops.push(`${rgbOp(it.fill, 'rg')} ${n(cx + r)} ${n(cy)} m ${n(cx + r)} ${n(cy + k)} ${n(cx + k)} ${n(cy + r)} ${n(cx)} ${n(cy + r)} c ${n(cx - k)} ${n(cy + r)} ${n(cx - r)} ${n(cy + k)} ${n(cx - r)} ${n(cy)} c ${n(cx - r)} ${n(cy - k)} ${n(cx - k)} ${n(cy - r)} ${n(cx)} ${n(cy - r)} c ${n(cx + k)} ${n(cy - r)} ${n(cx + r)} ${n(cy - k)} ${n(cx + r)} ${n(cy)} c f`);
       } else {
         const paint = it.style === 'fill' ? 'f' : 'S';
         const gs = it.opacity < 1 ? gstate(it.opacity) : null;

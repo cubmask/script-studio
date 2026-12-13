@@ -5,3 +5,9 @@ import { FontRegistry } from '../src/engine/fonts';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const fontDir = path.join(root, 'public', 'fonts');
 export const registry = () => new FontRegistry(async (f) => fs.readFileSync(path.join(fontDir, f)));
+import { StrokeRegistry } from '../src/engine/strokes';
+export const strokeDir = path.join(root, 'public', 'strokes', 'ja');
+export const strokes = () => new StrokeRegistry(async (b) => {
+  const f = path.join(strokeDir, `${b}.json`);
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
+});

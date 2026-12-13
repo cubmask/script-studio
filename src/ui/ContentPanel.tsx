@@ -1,4 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { PracticeDialog } from './practice/PracticeDialog';
+import { ACTIVITY_NAMES } from '../engine/layout';
 import type { LanguageId, PracticeMode, WorksheetConfig } from '../engine/types';
 import { LANGUAGES, LANGUAGE_ORDER, type LanguageAdapter } from '../languages';
 import { fontFileFor } from '../engine/generate';
@@ -16,11 +18,19 @@ interface Props {
 const MODES: { value: PracticeMode; label: string }[] = [
   { value: 'character', label: 'Characters' }, { value: 'word', label: 'Words' }, { value: 'text', label: 'Text' },
 ];
+const ACTIVITY_HINTS: Record<WorksheetConfig['activity'], string> = {
+  trace: 'Model, tracing and blank positions as set in Settings.',
+  recall: 'No model: each row starts with the reading or meaning, and the answers go in a key at the end.',
+  recognition: 'Each item once, with lines to write its sound and meaning; answers in a key.',
+  dictation: 'Numbered blank rows to write what you hear; the items are in the key. Use “Listen and write” to have them read aloud.',
+  progressive: 'Three parts on one sheet: trace, copy from a model, then write from memory.',
+};
 const UNIT_NAME: Record<PracticeMode, string> = { character: 'character', word: 'word', text: 'line' };
 
 export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, setLanguage, update }: Props) {
   const fontFamily = `${fontFamilyFor(fontFileFor(cfg))}, system-ui, sans-serif`;
   const fileRef = useRef<HTMLInputElement>(null);
+  const [practising, setPractising] = useState(false);
   const openFile = async (f: File | undefined) => {
     if (!f) return;
     const t = await f.text(); // read locally; nothing is uploaded
@@ -53,6 +63,18 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
 
       <h2 className="panel-title">Practice</h2>
       <Segmented label="Practice mode" value={cfg.mode} options={MODES} onChange={(mode) => update({ mode, guide: 'auto' })} />
+      <div className="field">
+        <label htmlFor="activity">Activity</label>
+        <select id="activity" value={cfg.activity} onChange={(e) => update({ activity: e.target.value as WorksheetConfig['activity'] })}>
+          {(Object.keys(ACTIVITY_NAMES) as WorksheetConfig['activity'][]).map((k) => <option key={k} value={k}>{ACTIVITY_NAMES[k]}</option>)}
+        </select>
+        <small className="hint">{ACTIVITY_HINTS[cfg.activity]}</small>
+      </div>
+      {adapter.capabilities.strokeOrder.supported
+        ? <Toggle checked={cfg.strokeOrder} onChange={(strokeOrder) => update({ strokeOrder })} label="Stroke-order strip above each item (KanjiVG)" />
+        : null}
+      <button className="practise-btn" onClick={() => setPractising(true)}>Practise on screen: write, recognise, listen…</button>
+      {practising && <PracticeDialog cfg={cfg} adapter={adapter} text={text} fontFamily={fontFamily} onClose={() => setPractising(false)} />}
 
       <div className="editor-head">
         <label htmlFor="content-text" className="panel-title">Your text</label>

@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { isCellGuide, type GuideId, type WorksheetConfig } from '../engine/types';
 import { resolveGuide } from '../engine/layout';
 import type { LanguageAdapter } from '../languages';
 import type { Presets } from './App';
 import { Field, Segmented, Slider, Stepper, Toggle } from './controls';
+import { presetsFromJson, presetsToJson } from '../corpus';
+import { downloadText } from './service';
 
 export const GUIDE_LABELS: Record<GuideId, string> = {
   square: 'Plain squares', cross: 'Cross-centred squares', diagonal: 'Squares with diagonals', nine: 'Nine-part squares',
@@ -14,11 +16,18 @@ export const GUIDE_LABELS: Record<GuideId, string> = {
 
 interface Props {
   cfg: WorksheetConfig; adapter: LanguageAdapter; update: (p: Partial<WorksheetConfig>) => void;
-  presets: Presets; savePreset: (n: string) => void; loadPreset: (n: string) => void; deletePreset: (n: string) => void;
+  presets: Presets; savePreset: (n: string) => void; loadPreset: (n: string) => void; deletePreset: (n: string) => void; importPresets: (p: Presets) => void;
 }
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-export function SettingsPanel({ cfg, adapter, update, presets, savePreset, loadPreset, deletePreset }: Props) {
+export function SettingsPanel({ cfg, adapter, update, presets, savePreset, loadPreset, deletePreset, importPresets }: Props) {
+  const presetFile = useRef<HTMLInputElement>(null);
+  const [presetMsg, setPresetMsg] = useState('');
+  const readPresets = async (f: File | undefined) => {
+    if (!f) return;
+    try { const p = presetsFromJson(await f.text()); importPresets(p); setPresetMsg(`Imported ${Object.keys(p).length} preset${Object.keys(p).length === 1 ? '' : 's'}.`); }
+    catch (e) { setPresetMsg((e as Error).message); }
+  };
   const guide = resolveGuide(cfg, adapter);
   const recommended = adapter.recommendedGuide[cfg.mode];
   const cell = isCellGuide(guide);
@@ -125,6 +134,12 @@ export function SettingsPanel({ cfg, adapter, update, presets, savePreset, loadP
           ))}
         </ul>
       )}
+      <div className="row-buttons">
+        <button disabled={!Object.keys(presets).length} onClick={() => downloadText('script-studio-presets.json', presetsToJson(presets), 'application/json')}>Export presets</button>
+        <button onClick={() => presetFile.current?.click()}>Import presets…</button>
+        <input ref={presetFile} type="file" accept=".json,application/json" hidden onChange={(e) => { void readPresets(e.target.files?.[0]); e.target.value = ''; }} />
+      </div>
+      {presetMsg && <small className="hint" role="status">{presetMsg}</small>}
     </div>
   );
 }

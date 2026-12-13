@@ -132,3 +132,50 @@ button.link.danger { color: var(--muted); font-size: 16px; }
 .library .panel-title { margin: 0; }
 .library .row-buttons { align-items: center; }
 .row-buttons button.primary-soft { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+
+/* Release 3: collections, import, Anki */
+.row-buttons button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.row-buttons button.danger { color: var(--error); border-color: var(--error); }
+.notice { margin: 0; padding: 8px 12px; border-radius: 8px; font-size: 13.5px; }
+.notice.warn { background: var(--warn-bg); color: var(--warn); }
+.notice.error { background: var(--error-bg); color: var(--error); }
+.notice.ok { background: var(--accent-soft); }
+.modal { border: 1px solid var(--border); border-radius: 14px; padding: 0; background: var(--surface); color: var(--text); width: min(720px, 96vw); max-height: 92vh; }
+.modal.wide { width: min(1180px, 97vw); }
+.modal::backdrop { background: rgba(10, 16, 24, 0.55); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.modal-head h2 { margin: 0; font-size: 17px; }
+.modal-body { padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.table-wrap { overflow: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+.preview-table, .entries { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.preview-table th, .preview-table td, .entries th, .entries td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: start; vertical-align: top; }
+.preview-table th { background: var(--surface-2); min-width: 130px; }
+.preview-table td { font-size: 16px; }
+.colname { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.check-list { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.check-list .warn { color: var(--warn); font-weight: 600; }
+.manager { display: grid; grid-template-columns: 220px 1fr; gap: 16px; min-height: 300px; }
+.collections-list ul { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.collections-list li button { width: 100%; display: flex; justify-content: space-between; gap: 8px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; text-align: start; }
+.collections-list li button.on { border-color: var(--accent); background: var(--accent-soft); }
+.collections-list small { color: var(--muted); }
+.collection { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters input[type="search"] { flex: 1 1 220px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.filters select { width: auto; flex: 0 1 160px; }
+.entries td input[type="text"] { min-height: 32px; padding: 3px 6px; border-color: transparent; background: transparent; min-width: 90px; }
+.entries td input[type="text"]:hover, .entries td input[type="text"]:focus { border-color: var(--border); background: var(--surface); }
+.entries .native-cell input { font-size: 20px; font-family: inherit; min-width: 120px; }
+.entries .add-row form { display: flex; gap: 6px; }
+.entries .add-row input { flex: 1; min-height: 34px; padding: 4px 8px; border: 1px dashed var(--border); border-radius: 6px; background: var(--surface); }
+.entries .add-row button { min-height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); margin-inline-start: 4px; }
+.anki { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.anki h3 { margin: 0; font-size: 15px; }
+.card-types { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 12px; }
+.steps { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; }
+.danger-zone { border-top: 1px dashed var(--border); padding-top: 10px; align-items: center; }
+@media (max-width: 760px) {
+  .manager { grid-template-columns: 1fr; }
+  .modal, .modal.wide { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; margin: 0; }
+}

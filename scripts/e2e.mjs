@@ -131,6 +131,89 @@ try {
   await feature('thai-native-digits');
   await page.getByLabel(/digits/).uncheck();
 
+  // Release 3: import a native-script CSV/TSV in every language, use it in a worksheet, export Anki + CSV
+  const fixtures = { Arabic: 'arabic.csv', Hebrew: 'hebrew.csv', 'Persian (Farsi)': 'persian.csv', Thai: 'thai.tsv', Vietnamese: 'vietnamese.csv', Amharic: 'amharic.csv', Korean: 'korean.csv', Japanese: 'japanese.csv' };
+  const expected = { Arabic: 4, Hebrew: 4, 'Persian (Farsi)': 3, Thai: 5, Vietnamese: 9, Amharic: 6, Korean: 4, Japanese: 4 };
+  await page.selectOption('#ann', 'above');
+  for (const [lang, file] of Object.entries(fixtures)) {
+    await page.locator('.lang', { hasText: lang }).click();
+    await page.getByRole('button', { name: 'Import CSV / TXT…' }).click();
+    await page.locator('dialog input[type=file]').setInputFiles(path.join('tests/fixtures', file));
+    const importBtn = page.locator('dialog').getByRole('button', { name: /^Import \d+ entr/ });
+    await importBtn.waitFor();
+    const label = await importBtn.textContent();
+    const warn = await page.locator('dialog .check-list .warn').count();
+    if (lang === 'Japanese') await page.locator('dialog').screenshot({ path: path.join(out, 'r3-import-dialog.png') });
+    await importBtn.click();
+    const status = await page.locator('dialog .notice.ok').textContent();
+    await page.getByRole('button', { name: 'Open collection' }).click();
+    await page.getByRole('button', { name: /Use all in worksheet/ }).waitFor();
+    if (lang === 'Japanese') await page.locator('dialog').screenshot({ path: path.join(out, 'r3-collection-manager.png') });
+    let ankiCards = null;
+    if (lang === 'Japanese' || lang === 'Amharic') {
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Download Anki CSV/ }).click()]);
+      const f = path.join(out, `r3-${lang.toLowerCase()}-anki.csv`);
+      await dl.saveAs(f);
+      const txt = fs.readFileSync(f, 'utf8');
+      ankiCards = txt.split(/\r\n/).filter((l) => l && !l.startsWith('#') && !l.startsWith('﻿#')).length;
+      if (!txt.startsWith('#separator:Comma')) errors.push(`${lang}: Anki file must start with its headers (no BOM)`);
+      if (!txt.includes('#columns:Card_ID,Language,Script,Exercise_Type,Front,Back')) errors.push(`${lang}: Anki header missing`);
+      const [dl2] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
+      await dl2.saveAs(path.join(out, `r3-${lang.toLowerCase()}-collection.csv`));
+    }
+    await page.getByRole('button', { name: /Use all in worksheet/ }).click();
+    await waitRender();
+    const info = await snapshot();
+    const n = Number(/Import (\d+)/.exec(label)[1]);
+    const ok = n === expected[lang] && warn === 0 && info.glyphUses > 0 && info.warnings.length === 0;
+    if (!ok) errors.push(`import ${lang}: entries=${n} warn=${warn} glyphs=${info.glyphUses} ${info.warnings.join(' | ')}`);
+    await page.locator('.page').first().screenshot({ path: path.join(out, `r3-${lang.split(' ')[0].toLowerCase()}-collection-preview.png`) });
+    results.push({ r3import: lang, file, entries: n, scriptWarnings: warn, status, glyphUses: info.glyphUses, ankiCards, ok });
+    console.log(`import ${lang.padEnd(16)} entries=${n} warn=${warn} glyphs=${info.glyphUses} anki=${ankiCards ?? '-'} ${status}`);
+  }
+  // Re-import into the same collection: duplicates are not added, existing values kept
+  await page.locator('.lang', { hasText: 'Korean' }).click();
+  await page.getByRole('button', { name: 'Manage…' }).click();
+  await page.locator('dialog').getByRole('button', { name: 'Import file…' }).click();
+  await page.locator('dialog input[type=file]').setInputFiles('tests/fixtures/korean.csv');
+  const again = await page.locator('dialog').getByRole('button', { name: /^Import \d+ entr/ }).textContent();
+  if (!/Import 0 entries/.test(again)) errors.push(`re-import should add 0, got: ${again}`);
+  results.push({ r3reimport: again });
+  console.log(`re-import korean: ${again}`);
+  await page.keyboard.press('Escape');
+  // Collections survive a reload (IndexedDB)
+  await page.reload();
+  await page.waitForSelector('.page svg', { timeout: 60000 });
+  await page.locator('.lang', { hasText: 'Thai' }).click();
+  const persisted = await page.locator('#my-col option').count();
+  if (persisted < 1) errors.push('collections did not survive reload');
+  results.push({ r3persistedAfterReload: persisted });
+  console.log(`collections for Thai after reload: ${persisted}`);
+  // Presets export/import
+  await page.getByLabel('Preset name').fill('Thai big');
+  await page.getByRole('button', { name: 'Save preset' }).click();
+  const [pdl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export presets' }).click()]);
+  const presetPath = path.join(out, 'r3-presets.json');
+  await pdl.saveAs(presetPath);
+  await page.getByRole('button', { name: 'Delete preset Thai big' }).click();
+  await page.locator('input[type=file][accept*="json"]').setInputFiles(presetPath);
+  await page.getByText('Imported 1 preset').waitFor();
+  const back = await page.getByRole('button', { name: 'Thai big' }).count();
+  if (!back) errors.push('preset import failed');
+  console.log(`preset export/import: ${back ? 'ok' : 'FAILED'}`);
+  results.push({ r3presets: !!back });
+  // Phone layout of the manager
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Content', exact: true }).click();
+  await page.getByRole('button', { name: 'Manage…' }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(out, 'r3-manager-phone.png') });
+  const modalOverflow = await page.evaluate(() => { const d = document.querySelector('dialog .modal-body'); return d ? d.scrollWidth > d.clientWidth + 1 : null; });
+  console.log(`manager on phone: body overflow=${modalOverflow}`);
+  results.push({ r3managerPhoneOverflow: modalOverflow });
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // Responsive layouts
   for (const [name, w, h] of [['desktop', 1440, 900], ['tablet-landscape', 1180, 820], ['tablet-portrait', 800, 1280], ['phone', 390, 844]]) {
     await page.setViewportSize({ width: w, height: h });

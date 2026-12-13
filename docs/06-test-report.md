@@ -86,3 +86,50 @@ Run on 13 Dec 2026, same environment. Evidence: `docs/evidence/r2/`.
 - Readings print as a line above, below or beside the item; they are not placed over individual characters as true furigana.
 - Library vocabulary was written for this app from common beginner material and is labelled as such. It is not an official or exam list.
 - Arabic positional forms are produced by forcing joins with ZWJ; this matches what the font draws in real words but isn't a separate dataset.
+
+---
+
+# Release 3: corpus management
+
+Run on 13 Dec 2026 in the same environment. Evidence is in `docs/evidence/r3/`. The test CSV/TSV/TXT files are in `tests/fixtures/`.
+
+## Summary
+| Suite | Command | Result |
+|---|---|---|
+| Unit, layout, PDF and corpus tests (R1 + R2 + R3) | `npm test` | **165 / 165 passed** (33 new for R3) |
+| Type check and production build | `npm run build` | Pass |
+| End-to-end, earlier releases | `npm run test:e2e` | R1 24 / 24, R2 116 / 116 library sets + 9 / 9 features, 0 console errors |
+| End-to-end import of a native-script file in each language, through the real file picker, then into a worksheet | part of e2e | **8 / 8**: every row imported, no script warnings, the worksheet renders with no warnings |
+| Re-import of the same file into the same collection | part of e2e | 0 entries added; existing data kept |
+| Collections after a page reload (IndexedDB) | part of e2e | Kept |
+| Anki CSV download (Japanese, Amharic) | part of e2e | Starts with Anki headers (no BOM), 13 columns, card counts match the dialog |
+| Preset export, delete and re-import | part of e2e | Pass |
+| Collection manager on a 390 px phone | part of e2e | No horizontal overflow |
+
+## Per-language import results
+| Language | Test file (what it exercises) | Rows | Script check | Worksheet from collection | Result |
+|---|---|---|---|---|---|
+| Arabic | `arabic.csv`: semicolon separator, fully vowelled words, space-separated tags | 4 / 4 | Pass | Renders, readings above | **Pass** |
+| Hebrew | `hebrew.csv`: lowercase headers, quoted comma, a quoted field with a line break, niqqud | 4 / 4 | Pass | Renders; the line break is shown as a space | **Pass** |
+| Persian | `persian.csv`: ZWNJ inside می‌خواهم | 3 / 3 | Pass | ZWNJ kept, joins correctly | **Pass** |
+| Thai | `thai.tsv`: tab separator, "Romanisation" header alias, consonant classes as families | 5 / 5 | Pass | Renders, stacked marks intact | **Pass** |
+| Vietnamese | `vietnamese.csv`: six-tone minimal set ma má mà mả mã mạ | 9 / 9 | Pass | Renders, tone marks intact | **Pass** |
+| Amharic | `amharic.csv` + `amharic.txt`: fidel families, the bar syntax in TXT | 6 / 6 | Pass | Renders in cells | **Pass** |
+| Korean | `korean.csv`: UTF-8 BOM, CRLF, "Word/Reading/Meaning" headers, quoted tag list | 4 / 4 | Pass | Renders | **Pass** |
+| Japanese | `japanese.csv`: "Kanji/Kana/Romaji/Meaning" headers | 4 / 4 | Pass | Prints "みず · mizu" readings | **Pass** |
+
+## What the automated tests check (R3)
+- CSV: delimiter detection; BOM; CRLF; doubled quotes; quoted separators and line breaks; write → read round trip.
+- Mapping: all the brief's headers; alternatives such as Kanji, Kana, Romaji, Word, Reading and Meaning; files without a header row use the native | reading | meaning order; a data row that happens to contain the word "book" is not taken as a header.
+- Import keeps the exact values (NFC only), skips and counts rows with no native text, and flags rows with no text in the selected script.
+- Merge: existing readings and meanings are never overwritten; empty fields are filled; differences are reported; NFC and NFD spellings count as the same entry; "keep both" is available; the input is not mutated.
+- Filters, facets, CSV export that re-imports to identical data, worksheet text, store isolation.
+- Anki: character, word and sentence classification in spaced and unspaced scripts; exact header lines; 13 columns; stable and unique Card_IDs; skipped-card counts; confusion pairs within a family; Vietnamese tone minimal pairs.
+- Preset files: round trip; unknown or mistyped settings and unknown languages are dropped; clear errors for other files.
+
+## Not tested / limitations (R3)
+- The Anki file has **not been imported into a real Anki installation** here. The format follows the Anki manual's text-import headers (2.1.54+) and is checked by tests; please try one import.
+- Non-UTF-8 files (for example a CSV saved by older Excel in a legacy code page) are rejected with a message asking for "CSV UTF-8". They are not converted.
+- Collections live in this browser only. There is no sync between devices; use CSV export/import or preset files to move them.
+- Large files: tested with small fixtures only. Files over 20 MB are refused. The manager shows the first 300 rows, while exports and worksheets use all rows.
+- Confusion-pair cards need a Character_Family value and a reading; the app does not guess which characters look alike.

@@ -5,9 +5,11 @@ import { fontFileFor } from '../engine/generate';
 import { fontFamilyFor } from './service';
 import { Segmented, Toggle } from './controls';
 import { LibraryPicker } from './LibraryPicker';
+import { CollectionsBar } from './CollectionsBar';
+import type { CorpusApi } from './corpusState';
 
 interface Props {
-  cfg: WorksheetConfig; adapter: LanguageAdapter; text: string; unitCount: number;
+  cfg: WorksheetConfig; adapter: LanguageAdapter; text: string; unitCount: number; corpus: CorpusApi;
   setText: (t: string) => void; setLanguage: (l: LanguageId) => void; update: (p: Partial<WorksheetConfig>) => void;
 }
 
@@ -16,7 +18,8 @@ const MODES: { value: PracticeMode; label: string }[] = [
 ];
 const UNIT_NAME: Record<PracticeMode, string> = { character: 'character', word: 'word', text: 'line' };
 
-export function ContentPanel({ cfg, adapter, text, unitCount, setText, setLanguage, update }: Props) {
+export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, setLanguage, update }: Props) {
+  const fontFamily = `${fontFamilyFor(fontFileFor(cfg))}, system-ui, sans-serif`;
   const fileRef = useRef<HTMLInputElement>(null);
   const openFile = async (f: File | undefined) => {
     if (!f) return;
@@ -43,6 +46,11 @@ export function ContentPanel({ cfg, adapter, text, unitCount, setText, setLangua
         setText(append && text.trim() ? `${text.replace(/\s+$/, '')}\n${set.lines}` : set.lines);
       }} />
 
+      <CollectionsBar adapter={adapter} corpus={corpus} fontFamily={fontFamily} text={text} onUse={(lines, append) => {
+        if (cfg.mode === 'text') update({ mode: 'word', guide: 'auto' });
+        setText(append && text.trim() ? `${text.replace(/\s+$/, '')}\n${lines}` : lines);
+      }} />
+
       <h2 className="panel-title">Practice</h2>
       <Segmented label="Practice mode" value={cfg.mode} options={MODES} onChange={(mode) => update({ mode, guide: 'auto' })} />
 
@@ -53,7 +61,7 @@ export function ContentPanel({ cfg, adapter, text, unitCount, setText, setLangua
       <textarea
         id="content-text" className="editor" value={text} onChange={(e) => setText(e.target.value)}
         dir={adapter.direction} lang={adapter.locale} spellCheck={false}
-        style={{ fontFamily: `${fontFamilyFor(fontFileFor(cfg))}, system-ui, sans-serif` }}
+        style={{ fontFamily }}
         placeholder={`Type or paste ${adapter.name} here…`} rows={9}
       />
       <p className="hint">

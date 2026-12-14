@@ -326,6 +326,81 @@ try {
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  // Generated dialogues and stories for recall tests
+  {
+    await page.locator('.lang', { hasText: 'Japanese' }).click();
+    const corpus = ['みず | mizu | water', 'えき | eki | station', 'こんにちは。 | konnichiwa | Hello.', 'えきはどこですか。 | eki wa doko desu ka | Where is the station?',
+      'えきはあそこです。 | eki wa asoko desu | It is over there.', 'みずをください。 | mizu o kudasai | Water, please.', 'ありがとうございます。 | arigatō gozaimasu | Thank you.'].join('\n');
+    await page.locator('#content-text').fill(corpus);
+    const apiCalls = [];
+    await page.route('https://api.anthropic.com/**', async (route) => {
+      const req = route.request();
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      apiCalls.push(JSON.parse(req.postData() ?? '{}'));
+      const script = { title: 'At the station', lines: [
+        { speaker: 'Ken', text: 'すみません、えきはどこですか。', reading: 'sumimasen, eki wa doko desu ka', meaning: 'Excuse me, where is the station?', targets: ['えき'] },
+        { speaker: 'Yui', text: 'えきはあそこです。', reading: 'eki wa asoko desu', meaning: 'It is over there.', targets: ['えき'] },
+        { speaker: 'Ken', text: 'ありがとうございます。', reading: 'arigatō gozaimasu', meaning: 'Thank you.', targets: [] },
+      ] };
+      return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({
+        id: 'msg_test', type: 'message', role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text: JSON.stringify(script) }],
+        stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 10, output_tokens: 10 } }) });
+    });
+    await page.getByRole('button', { name: /Generate a dialogue or story/ }).click();
+    const dlg = page.locator('dialog');
+    const counts = await dlg.locator('#cmp-src + small').textContent();
+    console.log(`compose corpus: ${counts}`);
+    await dlg.getByRole('button', { name: 'Generate', exact: true }).click();
+    await dlg.locator('.script-lines li').first().waitFor();
+    const offlineLines = await dlg.locator('.script-lines li').count();
+    const marks = await dlg.locator('.script-lines mark').count();
+    await dlg.screenshot({ path: path.join(out, 'compose-offline.png') });
+    console.log(`offline dialogue: ${offlineLines} lines, ${marks} highlighted words, api calls=${apiCalls.length}`);
+    if (offlineLines < 3 || !marks || apiCalls.length) errors.push('offline composer failed or used the network');
+    // Claude path with a mocked API: checks the browser request and the parsed result.
+    await dlg.getByRole('radio', { name: 'Write new with Claude' }).click();
+    await dlg.locator('#cmp-key').fill('sk-ant-test-key');
+    await dlg.getByRole('button', { name: /Generate/ }).click();
+    await dlg.locator('.compose-title', { hasText: 'At the station' }).waitFor({ timeout: 20000 });
+    const sent = apiCalls[0] ?? {};
+    console.log(`claude request: model=${sent.model} format=${sent.output_config?.format?.type} fallbacks=${sent.fallbacks} lines shown=${await dlg.locator('.script-lines li').count()}`);
+    if (sent.model !== 'claude-opus-5-5' || sent.output_config?.format?.type !== 'json_schema') errors.push('Claude request was not as expected');
+    const keyStored = await page.evaluate(() => localStorage.getItem('ss.claudeKey'));
+    if (keyStored) errors.push('API key was stored without "remember"');
+    await dlg.screenshot({ path: path.join(out, 'compose-claude.png') });
+    await dlg.getByRole('button', { name: /Save as collection/ }).click();
+    await dlg.getByRole('button', { name: /Fill the gaps/ }).click();
+    await waitRender();
+    const cloze = await page.evaluate(() => ({
+      text: Array.from(document.querySelectorAll('.page svg [aria-label], .page svg title, .page svg text')).map((n) => n.textContent ?? n.getAttribute('aria-label')).join(' '),
+      editor: document.querySelector('#content-text')?.value ?? '',
+      activity: document.querySelector('#activity')?.value,
+      pages: document.querySelectorAll('.page').length,
+    }));
+    console.log(`fill-the-gaps sheet: activity=${cloze.activity} pages=${cloze.pages} editor first line="${cloze.editor.split('\n')[0]}"`);
+    if (cloze.activity !== 'cloze' || !cloze.editor.includes('{えき}') || !cloze.editor.includes('| Ken')) errors.push('script did not reach the worksheet');
+    await page.locator('.page').first().screenshot({ path: path.join(out, 'compose-cloze-preview.png') });
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: 'Download PDF' }).click()]);
+    await dl.saveAs(path.join(out, 'compose-cloze.pdf'));
+    const saved = await page.locator('#my-col option').allTextContents();
+    console.log(`collections: ${saved.join(' / ')}`);
+    if (!saved.some((t) => t.includes('At the station'))) errors.push('generated script was not saved as a collection');
+    results.push({ compose: { offlineLines, marks, claudeModel: sent.model, clozePages: cloze.pages, saved } });
+    // Phone layout of the generator
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Content', exact: true }).click();
+    await page.getByRole('button', { name: /Generate a dialogue or story/ }).click();
+    await page.waitForTimeout(300);
+    const composeOverflow = await page.evaluate(() => { const d = document.querySelector('dialog .modal-body'); return d ? d.scrollWidth > d.clientWidth + 1 : null; });
+    await page.screenshot({ path: path.join(out, 'compose-phone.png') });
+    console.log(`generator on phone: overflow=${composeOverflow}`);
+    if (composeOverflow) errors.push('generator overflows on phone');
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.unroute('https://api.anthropic.com/**');
+  }
+
   // Responsive layouts
   for (const [name, w, h] of [['desktop', 1440, 900], ['tablet-landscape', 1180, 820], ['tablet-portrait', 800, 1280], ['phone', 390, 844]]) {
     await page.setViewportSize({ width: w, height: h });

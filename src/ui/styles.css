@@ -221,3 +221,18 @@ button.link.danger { color: var(--muted); font-size: 16px; }
   .practice-grid { grid-template-columns: 1fr; }
   .grid3 { grid-template-columns: 1fr; }
 }
+.compose { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 18px; align-items: start; }
+.compose-form { display: flex; flex-direction: column; gap: 10px; }
+.compose-result { min-height: 200px; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.compose-title { margin: 0; font-size: 17px; }
+.script-lines { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.script-lines li { display: flex; flex-direction: column; gap: 1px; }
+.script-lines .speaker { font-size: 12px; font-weight: 700; color: var(--accent); }
+.script-lines .native { font-size: 21px; line-height: 1.6; }
+.script-lines .gloss { font-size: 13px; color: var(--muted); }
+.script-lines mark { background: var(--accent-soft); color: inherit; border-radius: 3px; box-shadow: inset 0 -2px 0 var(--accent); }
+.use-as { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.use-as button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border: 1px solid var(--accent); background: var(--surface); border-radius: 8px; cursor: pointer; text-align: left; }
+.use-as button small { color: var(--muted); font-size: 12px; }
+input[type="password"] { min-height: 38px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+@media (max-width: 760px) { .compose { grid-template-columns: 1fr; } }

@@ -19,7 +19,7 @@ const COLORS = {
   guide: '#7fa6c4', guideInner: '#b7cfe2', guideStrong: '#5d87a8', label: '#555555', faint: '#999999',
   strokeDone: '#9aa6b2', strokeNow: '#b4381c',
 };
-export const ACTIVITY_NAMES = { trace: 'Tracing', recall: 'Write from memory', recognition: 'Recognition', dictation: 'Dictation', progressive: 'Trace, copy, recall' } as const;
+export const ACTIVITY_NAMES = { trace: 'Tracing', recall: 'Write from memory', recognition: 'Recognition', dictation: 'Dictation', progressive: 'Trace, copy, recall', cloze: 'Fill the gaps' } as const;
 
 export interface LayoutFonts {
   registry: FontRegistry;
@@ -272,7 +272,12 @@ export function layoutWorksheet(
       keyItems.push(u);
       return [{ height: annotationH + 3, render: (y) => label(p, ANN_SIZE + 1.5, rtl ? bx1 : bx0, y + 10, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
     }
-    const txt = annText(u);
+    // Dialogue lines always show who speaks, even when readings are hidden or in the key.
+    if (u.speaker && blocks.length && (annMode === 'none' || annMode === 'key' || !annText(u))) {
+      if (annMode === 'key' && annText(u)) keyItems.push(u);
+      return [{ height: annotationH, render: (y) => label(`${u.speaker}:`, ANN_SIZE + 1, rtl ? bx1 : bx0, y + 8, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
+    }
+    const txt = u.speaker ? `${u.speaker}:  ${annText(u)}` : annText(u);
     if (!txt || annMode === 'none' || !blocks.length) return blocks;
     if (annMode === 'key') { keyItems.push(u); return blocks; }
     const textBlock: Block = { height: annotationH, render: (y) => label(txt, ANN_SIZE, rtl ? bx1 : bx0, y + 8, rtl ? 'right' : 'left') };
@@ -471,7 +476,8 @@ export function layoutWorksheet(
   };
   const noModel = (c: WorksheetConfig): WorksheetConfig => ({ ...c, modelCount: 0, darkTraceCount: 0, lightTraceCount: 0 });
   const number = new Map(units.map((u, i) => [u, i + 1]));
-  const recallPrompt = (u: ContentUnit) => { const t = annText(u); return t ? `${number.get(u)}.  ${t}` : null; };
+  const who = (u: ContentUnit) => (u.speaker ? `${u.speaker}:  ` : '');
+  const recallPrompt = (u: ContentUnit) => { const t = annText(u); return t ? `${number.get(u)}.  ${who(u)}${t}` : null; };
   const recallPart = (title: string | null) => {
     const prompted = units.filter((u) => annText(u));
     const skipped = units.length - prompted.length;
@@ -518,6 +524,78 @@ export function layoutWorksheet(
     }
   };
 
+  // ---------- fill the gaps (cloze) ----------
+  /** Words blanked in a line: its {marked} targets, or else its longest word so every line tests something. */
+  const gapsOf = (u: ContentUnit): string[] => {
+    const marked = (u.gaps ?? []).filter((g) => u.text.includes(g));
+    if (marked.length) return marked;
+    const words = Array.from(new Intl.Segmenter(a.locale, { granularity: 'word' }).segment(u.text))
+      .filter((x) => x.isWordLike && !/^\p{N}+$/u.test(x.segment)).map((x) => x.segment);
+    if (words.length < 2) return [];
+    const longest = words.reduce((best, w) => (graphemes(w, a.locale).length > graphemes(best, a.locale).length ? w : best));
+    return [longest];
+  };
+  const usedGaps = new Map<ContentUnit, string[]>();
+  const cloze = () => {
+    if (cfg.mode !== 'text') warnings.push('Fill the gaps works on whole lines, so it lays the items out as text.');
+    const underscore = shape('_').advance || upem * 0.5;
+    // Line guides get an underscore gap a bit wider than the word; cell guides get one empty cell per grapheme.
+    const gapFor = (w: string) => (cellMode
+      ? '\u3000'.repeat(Math.max(2, a.cells(w).length))
+      : '_'.repeat(Math.max(4, Math.ceil((shape(w).advance * 1.3) / underscore))));
+    const lines = units.map((u) => {
+      const gaps = gapsOf(u);
+      usedGaps.set(u, gaps);
+      let t = u.text;
+      for (const g of gaps) t = t.replace(g, gapFor(g));
+      return { ...u, text: t };
+    });
+    const noGaps = units.filter((u) => !usedGaps.get(u)?.length).length;
+    if (noGaps) warnings.push(`${noGaps} of ${units.length} lines have only one word, so nothing is blanked in them. Mark recall words with {braces}.`);
+    keyItems.push(...units);
+    // Word bank: every blanked word once, shuffled with a fixed seed so the preview and the PDF match.
+    const bank = [...new Set(units.flatMap((u) => usedGaps.get(u) ?? []))];
+    let seed = bank.join('').length * 7919 + 17;
+    for (let i = bank.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) % 2147483648; const j = seed % (i + 1); [bank[i], bank[j]] = [bank[j], bank[i]]; }
+    if (bank.length) {
+      const size = 13, gapX = 14;
+      const rows: string[][] = [[]];
+      let used = 0;
+      for (const w of bank) {
+        const wW = labelWidth(w, size) + gapX;
+        if (used + wW > contentW - 16 && rows[rows.length - 1].length) { rows.push([]); used = 0; }
+        rows[rows.length - 1].push(w); used += wW;
+      }
+      const rowH = size * 1.9;
+      groups.push({
+        gapAfter: 10,
+        blocks: [{
+          height: 20 + rows.length * rowH + 8,
+          render: (y) => {
+            const out: Primitive[] = [{ type: 'rect', x: x0, y, w: contentW, h: 14 + rows.length * rowH + 8, stroke: COLORS.guide, width: 0.6 }];
+            out.push(...label('Word bank', 8, rtl ? x1 - 8 : x0 + 8, y + 11, rtl ? 'right' : 'left', COLORS.label));
+            rows.forEach((row, r) => {
+              let x = rtl ? x1 - 8 : x0 + 8;
+              const base = y + 14 + r * rowH + size * 1.2;
+              for (const w of row) {
+                const wW = labelWidth(w, size);
+                out.push(...label(w, size, x, base, rtl ? 'right' : 'left', COLORS.ink));
+                x += rtl ? -(wW + gapX) : wW + gapX;
+              }
+            });
+            return out;
+          },
+        }],
+      });
+    }
+    const byLine = new Map(lines.map((l, i) => [l, units[i]]));
+    promptOf = (l) => { const u = byLine.get(l)!; return `${number.get(u)}.  ${who(u)}${u.meaning ?? ''}`.trimEnd(); };
+    buildBody({ ...cfg, mode: 'text', modelCount: 1, darkTraceCount: 0, lightTraceCount: 0, blankCount: Math.max(1, cfg.blankCount) }, lines);
+    promptOf = null;
+    // The prompts registered the blanked copies; the key lists the full lines instead.
+    keyItems.splice(units.length);
+  };
+
   switch (cfg.activity ?? 'trace') {
     case 'trace':
       showStrokes = !!cfg.strokeOrder;
@@ -527,12 +605,15 @@ export function layoutWorksheet(
       recallPart(null);
       break;
     case 'dictation':
-      promptOf = (u) => `${number.get(u)}.`;
+      promptOf = (u) => `${number.get(u)}.  ${who(u)}`.trimEnd();
       buildBody(noModel(cfg), units);
       promptOf = null;
       break;
     case 'recognition':
       recognition();
+      break;
+    case 'cloze':
+      cloze();
       break;
     case 'progressive':
       showStrokes = !!cfg.strokeOrder;
@@ -613,7 +694,8 @@ export function layoutWorksheet(
       const base = y + 16;
       const kn = cfg.activity && cfg.activity !== 'trace' ? number.get(u) ?? i + 1 : i + 1;
       page!.items.push(...label(`${kn}.`, 8, x0, base, 'left', COLORS.faint));
-      const info = [u.reading, u.auto, u.meaning].filter(Boolean).join('  ·  ');
+      const gapList = usedGaps.get(u)?.length ? `[${usedGaps.get(u)!.join(', ')}]` : '';
+      const info = [gapList, u.speaker && `${u.speaker}:`, u.reading, u.auto, u.meaning].filter(Boolean).join('  ·  ');
       if (rtl) {
         page!.items.push(...label(u.text, 13, x1, base, 'right', COLORS.ink));
         page!.items.push(...label(info, 9, x0 + 20, base, 'left'));

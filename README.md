@@ -12,6 +12,8 @@ Printable handwriting and script-practice worksheets for **Arabic, Hebrew, Persi
 
 **Hindi, Urdu and Punjabi**: Hindi in Devanagari and Punjabi in Gurmukhi with a head-line (shirorekha) guide, conjuncts and subjoined letters kept in one grid cell, and optional letter-by-letter IAST transliteration · Urdu and Punjabi in Shahmukhi in Nastaliq (Noto Nastaliq Urdu, Gulzar) with a Nastaliq guide that has no Naskh tooth line, plus Noto Naskh for beginners · learning sets for each (alphabet, vowel signs, conjuncts or aspirates, numbers, days, words, expressions).
 
+**Dialogues and stories from your corpus**: **Generate a dialogue or story from my words…** turns your text box or any collection (words, phrases and sentences) into a complete dialogue or a full story for recall testing. *Arrange my sentences* works offline: it picks the sentences that use the most of your words, keeps your order and alternates speakers. *Write new with Claude* writes new sentences around your words (any level, topic and length, with readings and English), using your own Anthropic API key; only then is your corpus sent to Anthropic, straight from the browser. Either result becomes a recall test in one click: **Fill the gaps** (corpus words blanked, a shuffled word bank, a row to write the line, answer key), write from memory, dictation, or read and trace. Scripts can be saved as collections and tested again later. In the text box, a dialogue line is `text | reading | meaning | speaker` and words to test are marked `{like this}`.
+
 ## Quick start
 ```bash
 npm ci
@@ -19,7 +21,7 @@ npm run dev          # http://localhost:5173
 ```
 Build and checks:
 ```bash
-npm test             # 187 unit/layout/PDF/corpus/practice tests
+npm test             # 265 unit/layout/PDF/corpus/practice/compose tests
 npm run build        # type-check + production build in dist/
 npm run test:e2e     # Chrome end-to-end (set CHROME_PATH if Chrome isn't at /usr/bin/google-chrome)
 npm run samples      # writes sample PDFs for every language and mode to out/samples
@@ -35,6 +37,7 @@ src/library/     built-in learning sets per language, each with its source
 src/translit/    romanisation: Korean RR, Japanese Hepburn (kana), Amharic, Devanagari and Gurmukhi (IAST)
 src/corpus/      CSV/TXT import, collections, Anki export, preset files (no UI code)
 src/practice/    stroke check, voice selection, quiz building (no UI code)
+src/compose/     dialogue and story generation: corpus reading, offline arranger, Claude client, script <-> worksheet/collection
 public/strokes/  KanjiVG stroke data (CC BY-SA 3.0), rebuilt by scripts/build-strokes.py
 src/ui/          React workspace
 tests/           Vitest suites        scripts/  e2e + sample rendering

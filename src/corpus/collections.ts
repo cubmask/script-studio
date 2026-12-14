@@ -41,7 +41,8 @@ export function textToEntries(text: string, split: TxtSplit, adapter: LanguageAd
   const clean = adapter.normalize(text.replace(/^﻿/, ''));
   if (split === 'lines') {
     return parseEntries(clean).map((u) => ({
-      id: newId(), native: u.text, tags: [...extraTags],
+      id: newId(), native: u.text,
+      tags: dedupe([...extraTags, ...(u.speaker ? [`${SPEAKER_TAG}${u.speaker}`] : []), ...(u.gaps ?? []).map((g) => `${TARGET_TAG}${g}`)]),
       ...(u.reading ? { pronunciation: u.reading } : {}), ...(u.meaning ? { english: u.meaning } : {}),
     }));
   }
@@ -126,12 +127,31 @@ export function readingOf(e: Pick<CorpusEntry, 'pronunciation' | 'transliteratio
 }
 
 const bar = (s: string) => s.replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ');
-/** Editor text in the `native | reading | meaning` syntax, so worksheets print the user's own data verbatim. */
+/** Tags that carry a dialogue speaker and recall targets (set when a generated script is saved). */
+export const SPEAKER_TAG = 'speaker:';
+export const TARGET_TAG = 'target:';
+const tagged = (e: CorpusEntry, prefix: string) => e.tags.filter((t) => t.startsWith(prefix)).map((t) => t.slice(prefix.length)).filter(Boolean);
+/** Wraps the first occurrence of each target in {braces}, longest first, never inside a mark already placed. */
+export function markTargets(text: string, targets: string[]): string {
+  let out = text;
+  for (const t of [...targets].sort((a, b) => b.length - a.length)) {
+    const parts = out.split(/(\{[^{}]*\})/u);
+    const i = parts.findIndex((p) => !p.startsWith('{') && p.includes(t));
+    if (i >= 0) { parts[i] = parts[i].replace(t, `{${t}}`); out = parts.join(''); }
+  }
+  return out;
+}
+/**
+ * Editor text in the `native | reading | meaning | speaker` syntax, so worksheets print the user's own data verbatim.
+ * Recall targets saved as tags come back as {braces}.
+ */
 export function entriesToWorksheetText(entries: CorpusEntry[]): string {
   return entries.map((e) => {
-    const r = readingOf(e), m = e.english ?? '';
-    if (!r && !m) return bar(e.native);
-    return [bar(e.native), bar(r), bar(m)].join(' | ').replace(/(\s\|\s)+$/, '');
+    const r = readingOf(e), m = e.english ?? '', sp = tagged(e, SPEAKER_TAG)[0] ?? '';
+    const native = markTargets(bar(e.native).replace(/[{}]/g, ''), tagged(e, TARGET_TAG));
+    const fields = [native, bar(r), bar(m), bar(sp)];
+    while (fields.length > 1 && !fields[fields.length - 1]) fields.pop();
+    return fields.join(' | ');
   }).join('\n');
 }
 

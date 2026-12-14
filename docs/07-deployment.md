@@ -2,6 +2,8 @@
 
 Script Studio is a static site (HTML, JS, one WASM file, fonts). It needs no server code, database or secrets.
 
+The only outside request it can make is the optional *Write new with Claude* generator, which calls `https://api.anthropic.com` from the browser with a key the user types in. If you add a Content-Security-Policy, allow that host in `connect-src` or the generator falls back to an error message; everything else keeps working.
+
 ## Run locally
 ```bash
 npm ci            # Node 20+ (tested with Node 22)

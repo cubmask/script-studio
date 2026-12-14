@@ -3,16 +3,32 @@ import type { ContentUnit, PracticeMode, WorksheetConfig } from './types';
 import type { LanguageAdapter } from '../languages/types';
 import { dedupe, LIST_SEPARATORS } from './text';
 
-/** Line syntax: `native text | reading | meaning` — reading and meaning are optional. */
+const GAP = /\{([^{}]+)\}/gu;
+/** Removes `{gap}` marks from a text and returns the marked words (in order, without duplicates). */
+export function extractGaps(text: string): { text: string; gaps: string[] } {
+  const gaps: string[] = [];
+  const clean = text.replace(GAP, (_m, w: string) => { const t = w.trim(); if (t && !gaps.includes(t)) gaps.push(t); return t; });
+  return { text: clean, gaps };
+}
+
+/**
+ * Line syntax: `native text | reading | meaning | speaker` — everything after the text is optional.
+ * Words in {braces} are the line's recall targets (blanked in fill-the-gaps); the braces are not printed.
+ */
 export function parseEntries(input: string): ContentUnit[] {
   const out: ContentUnit[] = [];
   for (const raw of input.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    if (line.includes('|')) {
-      const [text, reading, meaning] = line.split('|').map((p) => p.trim());
-      if (text) out.push({ text, reading: reading || undefined, meaning: meaning || undefined });
-    } else out.push({ text: line });
+    const [first, reading, meaning, speaker] = line.includes('|') ? line.split('|').map((p) => p.trim()) : [line];
+    const { text, gaps } = extractGaps(first);
+    if (!text) continue;
+    const u: ContentUnit = { text };
+    if (reading) u.reading = reading;
+    if (meaning) u.meaning = meaning;
+    if (speaker) u.speaker = speaker;
+    if (gaps.length) u.gaps = gaps;
+    out.push(u);
   }
   return out;
 }
@@ -32,7 +48,7 @@ export function buildUnits(input: string, mode: PracticeMode, adapter: LanguageA
     if (marksOn && cfg.marks === 'partial') out = strip!(out, adapter.marks!.partialLabel ? 'partial' : 'all');
     return out;
   };
-  const entries = parseEntries(adapter.normalize(input)).map((e) => ({ ...e, text: prep(e.text) }));
+  const entries = parseEntries(adapter.normalize(input)).map((e) => ({ ...e, text: prep(e.text), ...(e.gaps ? { gaps: e.gaps.map(prep) } : {}) }));
   let units: ContentUnit[] = [];
   if (mode === 'character') {
     for (const e of entries) {

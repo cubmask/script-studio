@@ -32,9 +32,10 @@ export type HeaderMode = 'fields' | 'title' | 'both' | 'none';
  * What the learner does with each item.
  * trace = model / tracing / blank positions as configured; recall = write from a prompt (reading or meaning), no model;
  * recognition = read the item, write its sound and meaning; dictation = write what you hear (numbered blanks);
- * progressive = trace, then copy, then recall, as three parts of one sheet. All but trace add an answer key.
+ * progressive = trace, then copy, then recall, as three parts of one sheet;
+ * cloze = each line with its target words blanked out, a word bank, and a row to write the whole line. All but trace add an answer key.
  */
-export type Activity = 'trace' | 'recall' | 'recognition' | 'dictation' | 'progressive';
+export type Activity = 'trace' | 'recall' | 'recognition' | 'dictation' | 'progressive' | 'cloze';
 
 export interface WorksheetConfig {
   language: LanguageId;
@@ -118,6 +119,10 @@ export interface ContentUnit {
   meaning?: string;
   /** Automatic romanisation (never replaces a user-supplied reading). */
   auto?: string;
+  /** Who says this line in a dialogue (4th bar field). */
+  speaker?: string;
+  /** Words to blank out in the fill-the-gaps activity, marked {like this} in the text. */
+  gaps?: string[];
 }
 
 // ---------- Layout model (shared by SVG preview and PDF export) ----------

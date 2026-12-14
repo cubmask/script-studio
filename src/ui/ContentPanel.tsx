@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { PracticeDialog } from './practice/PracticeDialog';
+import { ComposeDialog } from './ComposeDialog';
 import { ACTIVITY_NAMES } from '../engine/layout';
 import type { LanguageId, PracticeMode, WorksheetConfig } from '../engine/types';
 import { LANGUAGES, LANGUAGE_ORDER, type LanguageAdapter } from '../languages';
@@ -24,6 +25,7 @@ const ACTIVITY_HINTS: Record<WorksheetConfig['activity'], string> = {
   recognition: 'Each item once, with lines to write its sound and meaning; answers in a key.',
   dictation: 'Numbered blank rows to write what you hear; the items are in the key. Use “Listen and write” to have them read aloud.',
   progressive: 'Three parts on one sheet: trace, copy from a model, then write from memory.',
+  cloze: 'Each line with its {marked} words blanked out, a word bank, and a row to write the whole line; answers in a key. Lines without marks lose their longest word.',
 };
 const UNIT_NAME: Record<PracticeMode, string> = { character: 'character', word: 'word', text: 'line' };
 
@@ -31,6 +33,7 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
   const fontFamily = `${fontFamilyFor(fontFileFor(cfg))}, system-ui, sans-serif`;
   const fileRef = useRef<HTMLInputElement>(null);
   const [practising, setPractising] = useState(false);
+  const [composing, setComposing] = useState(false);
   const openFile = async (f: File | undefined) => {
     if (!f) return;
     const t = await f.text(); // read locally; nothing is uploaded
@@ -65,7 +68,10 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
       <Segmented label="Practice mode" value={cfg.mode} options={MODES} onChange={(mode) => update({ mode, guide: 'auto' })} />
       <div className="field">
         <label htmlFor="activity">Activity</label>
-        <select id="activity" value={cfg.activity} onChange={(e) => update({ activity: e.target.value as WorksheetConfig['activity'] })}>
+        <select id="activity" value={cfg.activity} onChange={(e) => {
+          const activity = e.target.value as WorksheetConfig['activity'];
+          update(activity === 'cloze' && cfg.mode !== 'text' ? { activity, mode: 'text', guide: 'auto' } : { activity });
+        }}>
           {(Object.keys(ACTIVITY_NAMES) as WorksheetConfig['activity'][]).map((k) => <option key={k} value={k}>{ACTIVITY_NAMES[k]}</option>)}
         </select>
         <small className="hint">{ACTIVITY_HINTS[cfg.activity]}</small>
@@ -73,6 +79,15 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
       {adapter.capabilities.strokeOrder.supported
         ? <Toggle checked={cfg.strokeOrder} onChange={(strokeOrder) => update({ strokeOrder })} label="Stroke-order strip above each item (KanjiVG)" />
         : null}
+      <button className="practise-btn" onClick={() => setComposing(true)}>Generate a dialogue or story from my words…</button>
+      {composing && (
+        <ComposeDialog adapter={adapter} corpus={corpus} text={text} fontFamily={fontFamily} onClose={() => setComposing(false)}
+          onUse={(lines, title, activity) => {
+            update({ mode: 'text', guide: 'auto', activity, title });
+            setText(lines);
+            setComposing(false);
+          }} />
+      )}
       <button className="practise-btn" onClick={() => setPractising(true)}>Practise on screen: write, recognise, listen…</button>
       {practising && <PracticeDialog cfg={cfg} adapter={adapter} text={text} fontFamily={fontFamily} onClose={() => setPractising(false)} />}
 
@@ -87,7 +102,7 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
         placeholder={`Type or paste ${adapter.name} here…`} rows={9}
       />
       <p className="hint">
-        One item per line. Add a reading and meaning with bars: <code dir="ltr">word | reading | meaning</code>. Readings are printed exactly as you type them.
+        One item per line. Add a reading and meaning with bars: <code dir="ltr">word | reading | meaning</code>, and a dialogue speaker as a fourth field. Mark words to test with <code dir="ltr">{"{braces}"}</code>. Readings are printed exactly as you type them.
       </p>
       <div className="row-buttons">
         <button onClick={() => setText(adapter.samples[cfg.mode])}>Load {cfg.mode} sample</button>

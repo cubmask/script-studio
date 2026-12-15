@@ -25,7 +25,9 @@ try {
   await page.reload();
   await page.waitForSelector('.page svg', { timeout: 60000 });
 
-  const langs = ['Arabic', 'Hebrew', 'Persian (Farsi)', 'Urdu', 'Hindi', 'Punjabi (Gurmukhi)', 'Punjabi (Shahmukhi)', 'Thai', 'Vietnamese', 'Amharic', 'Korean', 'Japanese'];
+  const langs = ['Arabic', 'Hebrew', 'Persian (Farsi)', 'Urdu', 'Hindi', 'Punjabi (Gurmukhi)', 'Punjabi (Shahmukhi)', 'Thai', 'Vietnamese', 'Amharic', 'Korean', 'Japanese',
+    'French', 'German', 'Italian', 'Spanish', 'Danish', 'Swedish', 'Polish', 'Hungarian', 'Romanian', 'Greek', 'Russian', 'Turkish',
+    'Indonesian', 'Tagalog', 'Somali', 'Swahili', 'Twi', 'Yoruba', 'Xhosa', 'Zulu', 'Portuguese (Brazil)'];
   const modes = [['Characters', 'character'], ['Words', 'word'], ['Text', 'text']];
   for (const lang of langs) {
     await page.locator('.lang', { hasText: lang }).click();

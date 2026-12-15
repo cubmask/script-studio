@@ -213,3 +213,26 @@ Run on 13 Dec 2026 in the same environment. Evidence is in `docs/evidence/indic/
 - Transliteration keeps every inherent "a" (कमल → kamala) and does not mark Punjabi tone, by design; it is a spelling key.
 - Nastaliq rows are sized to the tallest word in the content, so with steep words the letters are smaller in the row.
 - Audio for these languages was not heard (no voices in the test browser).
+
+# 21 alphabetic languages and region grouping
+
+Run on 15 Dec 2026 in the same environment. Evidence is in `docs/evidence/alphabetic/`.
+
+| Suite | Command | Result |
+|---|---|---|
+| All unit tests | `npm test` | **450 / 450 passed** (37 new in `tests/alphabetic.test.ts`; existing per-language tests now run all 33 languages) |
+| Type check and production build | `npm run build` | Pass |
+| End-to-end | `npm run test:e2e` | All earlier checks pass; the 21 new languages × 3 modes render and download a PDF; every new library set renders; 0 console errors |
+| Visual check | manual | Stacked Yoruba marks (ẹ́, ọ̀), Polish ogonek, Greek tonos and Cyrillic print correctly; the grouped picker fits desktop and phone |
+
+## What the automated tests check
+- Every language appears in exactly one region; alphabet letter counts (French 26, German 30, Russian 33, Greek 24, Turkish 29, Hungarian 44 with double letters, Filipino 28 with ng, Yoruba 25 with gb ...).
+- Turkish capitals use İ; German capitals use ẞ; Romanian ş/ţ become ș/ț.
+- Hiding marks removes only tone or stress marks.
+- Russian and Greek romanisation cases (Щука → Shchuka, ευχαριστώ → efcharistó, Αγγλία → Anglía).
+- Voices: pt-BR is preferred for Brazilian Portuguese; fil-PH voices serve Tagalog.
+
+## Not tested / limitations
+- No native speaker reviewed the 21 learning sets.
+- Russian uses printed letterforms; the joined school cursive is not available as an openly licensed font.
+- Audio for these languages was not heard (no voices in the test browser).

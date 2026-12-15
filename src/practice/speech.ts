@@ -1,7 +1,7 @@
 // Text-to-speech through the browser's own voices. Nothing is sent anywhere by this code; note that some
 // browsers use online voices supplied by the operating system or browser vendor (marked "online" in the UI).
 
-const ALIASES: Record<string, string[]> = { he: ['he', 'iw'], fa: ['fa', 'pes'], am: ['am'], vi: ['vi'], th: ['th'], ar: ['ar'], ko: ['ko'], ja: ['ja'], hi: ['hi'], ur: ['ur'] };
+const ALIASES: Record<string, string[]> = { he: ['he', 'iw'], fa: ['fa', 'pes'], am: ['am'], vi: ['vi'], th: ['th'], ar: ['ar'], ko: ['ko'], ja: ['ja'], hi: ['hi'], ur: ['ur'], tl: ['tl', 'fil'], fil: ['fil', 'tl'], id: ['id', 'in'], tw: ['tw', 'ak'], ak: ['ak', 'tw'] };
 const norm = (tag: string) => tag.toLowerCase().replace(/_/g, '-');
 const primary = (tag: string) => norm(tag).split('-')[0];
 /** Punjabi is written in two scripts. A voice tagged pa-PK / pa-Arab / pnb reads Shahmukhi; any other pa voice reads Gurmukhi. */
@@ -19,6 +19,11 @@ export function pickVoice(voices: SpeechSynthesisVoice[], locale: string): Speec
     matches = voices.filter((v) => want.includes(primary(v.lang)));
   }
   if (!matches.length) return null;
+  // A regional locale (pt-BR) prefers voices from that region, then any voice of the language.
+  if (norm(locale).includes('-')) {
+    const regional = matches.filter((v) => norm(v.lang) === norm(locale));
+    if (regional.length) matches = regional;
+  }
   return matches.find((v) => v.localService) ?? matches[0];
 }
 

@@ -4,7 +4,10 @@
 export type LanguageId =
   | 'arabic' | 'hebrew' | 'persian' | 'urdu' | 'thai'
   | 'vietnamese' | 'amharic' | 'korean' | 'japanese'
-  | 'hindi' | 'punjabi' | 'shahmukhi';
+  | 'hindi' | 'punjabi' | 'shahmukhi'
+  | 'french' | 'italian' | 'german' | 'spanish' | 'portuguese' | 'swedish' | 'danish'
+  | 'hungarian' | 'romanian' | 'polish' | 'russian' | 'greek' | 'turkish'
+  | 'indonesian' | 'tagalog' | 'swahili' | 'somali' | 'yoruba' | 'twi' | 'xhosa' | 'zulu';
 
 export type Direction = 'ltr' | 'rtl';
 

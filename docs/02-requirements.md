@@ -78,3 +78,12 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 | FR-49 | Optional letter-by-letter transliteration for Devanagari and Gurmukhi, labelled as a spelling key and not a pronunciation guide; none for Urdu and Shahmukhi | ✅ |
 | FR-50 | Learning sets for all four; Shahmukhi deliberately limited to content that can be stated confidently | ✅ |
 | FR-51 | Audio never uses a Gurmukhi voice for Shahmukhi or the reverse | ✅ |
+
+## 21 alphabetic languages and region grouping
+
+| ID | Requirement | Status |
+|---|---|---|
+| FR-50 | French, German, Italian, Spanish, Brazilian Portuguese, Danish, Swedish, Polish, Hungarian, Romanian, Turkish, Indonesian, Tagalog, Swahili, Somali, Yoruba, Twi, Xhosa, Zulu (Latin), Russian (Cyrillic) and Greek, each with a learning library of at least 8 categories | ✅ |
+| FR-51 | Language picker grouped by region: Europe, Middle East, South Asia, East Asia, Southeast Asia, East / West / Southern Africa, Americas | ✅ |
+| FR-52 | Hideable tone marks (Yoruba), stress marks (Russian, Tagalog) and tonos (Greek) that never remove letters (ẹ ọ ṣ, ё й, ϊ, ñ stay) | ✅ |
+| FR-53 | Optional romanisation for Russian (BGN/PCGN style) and Greek (ELOT 743) | ✅ |

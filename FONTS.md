@@ -10,8 +10,9 @@ All bundled fonts are licensed under the SIL Open Font License 1.1, which allows
 | NotoSerifHebrew.ttf | Noto Serif Hebrew | Hebrew | github.com/notofonts/hebrew |
 | NotoSansThaiLooped.ttf | Noto Sans Thai Looped | Thai | github.com/notofonts/thai |
 | Sarabun-Regular.ttf | Sarabun | Thai | github.com/cadsondemak/Sarabun |
-| Andika-Regular.ttf | Andika (SIL) | Vietnamese | software.sil.org/andika |
-| NotoSans.ttf | Noto Sans | Vietnamese, interface labels | github.com/notofonts/latin-greek-cyrillic |
+| Andika-Regular.ttf | Andika (SIL) | Vietnamese and the Latin and Cyrillic languages | software.sil.org/andika |
+| NotoSans.ttf | Noto Sans | Vietnamese, the Latin, Cyrillic and Greek languages, interface labels |
+| NotoSerif.ttf | Noto Serif | Greek, Russian | github.com/notofonts/latin-greek-cyrillic | github.com/notofonts/latin-greek-cyrillic |
 | NotoSansEthiopic.ttf | Noto Sans Ethiopic | Amharic | github.com/notofonts/ethiopic |
 | AbyssinicaSIL-Regular.ttf | Abyssinica SIL | Amharic | software.sil.org/abyssinica |
 | NanumGothic-Regular.ttf | Nanum Gothic | Korean | hangeul.naver.com |

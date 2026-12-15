@@ -16,12 +16,17 @@ export const CLAUDE_MODELS = [
 export type ClaudeModel = (typeof CLAUDE_MODELS)[number]['id'];
 export const DEFAULT_MODEL: ClaudeModel = 'claude-opus-5-5';
 
+const LATIN = 'leave empty (the script is already Latin)';
 /** The romanisation each language's readings should use, matching what the app prints elsewhere. */
 const READING_SCHEME: Record<LanguageId, string> = {
   japanese: 'Hepburn romaji', korean: 'Revised Romanization of Korean', thai: 'Royal Thai General System (RTGS) with tone left unmarked',
-  vietnamese: 'leave empty (the script is already Latin)', arabic: 'simple learner transliteration (ā ī ū for long vowels)',
+  vietnamese: LATIN, arabic: 'simple learner transliteration (ā ī ū for long vowels)',
   persian: 'simple learner transliteration', urdu: 'simple learner transliteration', shahmukhi: 'simple learner transliteration',
   hebrew: 'simple learner transliteration', amharic: 'simple learner transliteration', hindi: 'IAST', punjabi: 'IAST',
+  russian: 'simple learner romanisation (zh, kh, ts, ch, sh, shch, ya, yu, yo)', greek: 'ELOT 743 romanisation',
+  french: LATIN, italian: LATIN, german: LATIN, spanish: LATIN, portuguese: LATIN, swedish: LATIN, danish: LATIN, hungarian: LATIN,
+  romanian: LATIN, polish: LATIN, turkish: LATIN, indonesian: LATIN, tagalog: LATIN, swahili: LATIN, somali: LATIN, yoruba: LATIN,
+  twi: LATIN, xhosa: LATIN, zulu: LATIN,
 };
 
 /** Caps what is sent so a huge collection doesn't make a huge request. */

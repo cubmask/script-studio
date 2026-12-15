@@ -3,7 +3,7 @@ import { PracticeDialog } from './practice/PracticeDialog';
 import { ComposeDialog } from './ComposeDialog';
 import { ACTIVITY_NAMES } from '../engine/layout';
 import type { LanguageId, PracticeMode, WorksheetConfig } from '../engine/types';
-import { LANGUAGES, LANGUAGE_ORDER, type LanguageAdapter } from '../languages';
+import { LANGUAGES, LANGUAGE_REGIONS, type LanguageAdapter } from '../languages';
 import { fontFileFor } from '../engine/generate';
 import { fontFamilyFor } from './service';
 import { Segmented, Toggle } from './controls';
@@ -42,16 +42,23 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
   return (
     <div className="panel-body">
       <h2 className="panel-title">Language</h2>
-      <div className="lang-grid" role="radiogroup" aria-label="Language">
-        {LANGUAGE_ORDER.map((id) => {
-          const a = LANGUAGES[id];
-          return (
-            <button key={id} role="radio" aria-checked={cfg.language === id} className={cfg.language === id ? 'lang on' : 'lang'} onClick={() => setLanguage(id)}>
-              <span className="native" lang={a.locale} dir={a.direction}>{a.nativeName}</span>
-              <span className="english">{a.name}</span>
-            </button>
-          );
-        })}
+      <div className="lang-regions" role="radiogroup" aria-label="Language">
+        {LANGUAGE_REGIONS.map(({ region, languages }) => (
+          <section key={region} className="lang-region" aria-label={region}>
+            <h3 className="lang-region-title">{region}</h3>
+            <div className="lang-grid">
+              {languages.map((id) => {
+                const a = LANGUAGES[id];
+                return (
+                  <button key={id} role="radio" aria-checked={cfg.language === id} className={cfg.language === id ? 'lang on' : 'lang'} onClick={() => setLanguage(id)}>
+                    <span className="native" lang={a.locale} dir={a.direction}>{a.nativeName}</span>
+                    <span className="english">{a.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </div>
 
       <LibraryPicker adapter={adapter} onLoad={(set, append) => {

@@ -164,7 +164,7 @@ export function collectionToCsv(entries: CorpusEntry[]): string {
 
 /** Unicode script property names covering each ISO 15924 code used by the adapters. */
 const SCRIPT_PROPS: Record<string, string[]> = {
-  Arab: ['Arabic'], Hebr: ['Hebrew'], Thai: ['Thai'], Latn: ['Latin'], Ethi: ['Ethiopic'], Hang: ['Hangul'], Jpan: ['Hiragana', 'Katakana', 'Han'], Deva: ['Devanagari'], Guru: ['Gurmukhi'],
+  Arab: ['Arabic'], Hebr: ['Hebrew'], Thai: ['Thai'], Latn: ['Latin'], Ethi: ['Ethiopic'], Hang: ['Hangul'], Jpan: ['Hiragana', 'Katakana', 'Han'], Deva: ['Devanagari'], Guru: ['Gurmukhi'], Cyrl: ['Cyrillic'], Grek: ['Greek'],
 };
 /** Native texts that contain none of the selected language's script, e.g. a column mapped wrongly or the wrong language chosen. */
 export function foreignScriptEntries(entries: CorpusEntry[], adapter: LanguageAdapter): CorpusEntry[] {

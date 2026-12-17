@@ -22,14 +22,41 @@ export function PreviewPanel({ doc, cfg, status, onReset }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
 
-  const svgs = useMemo(() => doc?.pages.map((p, i) => pageToSvg(p, registry, { label: `Worksheet page ${i + 1} of ${doc.pages.length}` })) ?? [], [doc]);
+  // Long texts make hundreds of pages. Only the pages near the viewport are turned into SVG and put in the page;
+  // the rest are empty boxes of the right size, so the browser stays responsive while you edit.
+  const svgOf = useMemo(() => {
+    const cache = new Map<number, string>();
+    return (i: number) => {
+      if (!doc) return '';
+      let s = cache.get(i);
+      if (s === undefined) { s = pageToSvg(doc.pages[i], registry, { label: `Worksheet page ${i + 1} of ${doc.pages.length}` }); cache.set(i, s); }
+      return s;
+    };
+  }, [doc]);
   const pageW = doc?.pages[0]?.width ?? 595;
+  const pageH = doc?.pages[0]?.height ?? 842;
   const scale = zoom === 'fit' ? fitScale : zoom;
+  const pageHpx = pageH * PT_TO_PX * scale;
+  const STRIDE_GAP = 16;
+  const [visible, setVisible] = useState<[number, number]>([0, 2]);
+  const measure = () => {
+    const el = scroller.current; if (!el || !doc) return;
+    const stride = pageHpx + STRIDE_GAP;
+    const top = Math.max(0, el.scrollTop - 16);
+    const first = Math.floor(top / stride), last = Math.floor((top + el.clientHeight) / stride);
+    const n = doc.pages.length;
+    setVisible((v) => {
+      const next: [number, number] = [Math.max(0, first - 1), Math.min(n - 1, last + 1)];
+      return v[0] === next[0] && v[1] === next[1] ? v : next;
+    });
+    setCurrent(Math.min(n - 1, Math.floor((el.scrollTop + el.clientHeight / 3) / stride)));
+  };
+  useEffect(measure, [doc, pageHpx]);
 
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setFitScale(Math.max(0.2, (el.clientWidth - 32) / (pageW * PT_TO_PX))));
+    const ro = new ResizeObserver(() => { setFitScale(Math.max(0.2, (el.clientWidth - 32) / (pageW * PT_TO_PX))); measure(); });
     ro.observe(el);
     return () => ro.disconnect();
   }, [pageW]);
@@ -40,14 +67,7 @@ export function PreviewPanel({ doc, cfg, status, onReset }: Props) {
     setCurrent(i);
     scroller.current?.querySelectorAll('.page')[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const onScroll = () => {
-    const el = scroller.current; if (!el) return;
-    const pages = Array.from(el.querySelectorAll<HTMLElement>('.page'));
-    const mid = el.scrollTop + el.clientHeight / 3;
-    let idx = 0;
-    pages.forEach((p, i) => { if (p.offsetTop <= mid) idx = i; });
-    setCurrent(idx);
-  };
+  const onScroll = measure;
 
   const download = async () => {
     if (!doc) return;
@@ -68,7 +88,7 @@ export function PreviewPanel({ doc, cfg, status, onReset }: Props) {
     const root = document.getElementById('print-root')!;
     const w = doc.pages[0].width * PT_TO_MM, h = doc.pages[0].height * PT_TO_MM;
     root.innerHTML = `<style>@page { size: ${w.toFixed(1)}mm ${h.toFixed(1)}mm; margin: 0 }</style>` +
-      svgs.map((s) => `<div class="print-page" style="width:${w}mm;height:${h}mm">${s}</div>`).join('');
+      doc.pages.map((_, i) => svgOf(i)).map((s) => `<div class="print-page" style="width:${w}mm;height:${h}mm">${s}</div>`).join('');
     const clear = () => { root.innerHTML = ''; window.removeEventListener('afterprint', clear); };
     window.addEventListener('afterprint', clear);
     window.print();
@@ -109,9 +129,9 @@ export function PreviewPanel({ doc, cfg, status, onReset }: Props) {
       )}
       <div className={`pages ${status.busy ? 'busy' : ''}`} ref={scroller} onScroll={onScroll} aria-busy={status.busy}>
         {!doc && <p className="loading">Loading fonts and building the worksheet…</p>}
-        {svgs.map((s, i) => (
-          <div key={i} className="page" style={{ width: pageW * PT_TO_PX * scale }} dangerouslySetInnerHTML={{ __html: s }} />
-        ))}
+        {doc?.pages.map((_, i) => (i >= visible[0] && i <= visible[1]
+          ? <div key={i} className="page" style={{ width: pageW * PT_TO_PX * scale, height: pageHpx }} dangerouslySetInnerHTML={{ __html: svgOf(i) }} />
+          : <div key={i} className="page placeholder" style={{ width: pageW * PT_TO_PX * scale, height: pageHpx }} aria-hidden="true" />))}
       </div>
     </div>
   );

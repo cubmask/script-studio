@@ -73,6 +73,16 @@ describe('stroke-order strips on worksheets', () => {
     expect(d.pages[0].items.filter((i) => i.type === 'circle')).toHaveLength(boxes);
     expect(d.warnings.join()).not.toMatch(/stroke-order/);
   });
+  it('lines the strip and the reading up with the centred cell grid', async () => {
+    const d = await gen('パンを食べます。 | パンをたべます。 | eat bread.', { language: 'japanese', mode: 'text', guide: 'square', strokeOrder: true, annotation: 'above' } as Partial<WorksheetConfig>);
+    const items = d.pages[0].items;
+    const rects = items.filter((i): i is Extract<typeof i, { type: 'rect' }> => i.type === 'rect');
+    const strip = rects[0], grid = rects.filter((r) => r.w > strip.w * 1.5)[0];
+    expect(strip.x).toBeCloseTo(grid.x, 1);
+    const reading = items.find((i): i is GlyphsPrim => i.type === 'glyphs' && !!i.text && i.text.includes('eat bread'))!;
+    expect(reading.glyphs[0].x).toBeGreaterThanOrEqual(grid.x - 1);
+    expect(reading.glyphs[0].x).toBeLessThan(grid.x + 3);
+  });
   it('is off by default and never shown for other languages', async () => {
     expect((await gen('永', { language: 'japanese', mode: 'character' })).pages[0].items.some((i) => i.type === 'path')).toBe(false);
     expect(LANGUAGES.korean.capabilities.strokeOrder.supported).toBe(false);

@@ -203,6 +203,9 @@ export function layoutWorksheet(
   }
   const rtl = a.direction === 'rtl';
   const bx0 = rtl ? x0 + reserve : x0, bx1 = rtl ? x1 : x1 - reserve, bW = bx1 - bx0;
+  /** Left and right edges of the practice grid now being built. Cell grids are centred, so the labels and
+   *  stroke strips above each item follow the grid rather than the page margin. Set by buildBody. */
+  let ix0 = bx0, ix1 = bx1;
   // ---------- activity state ----------
   /** When set, each item gets this label instead of its annotation, and goes into the answer key. */
   let promptOf: ((u: ContentUnit) => string | null) | null = null;
@@ -226,20 +229,21 @@ export function layoutWorksheet(
       const data = reg2.get(ch);
       if (!data) { if (/[\p{L}]/u.test(ch)) missingStrokes.add(ch); continue; }
       const w = data.paths.length * box;
-      if (used > 0 && used + w > bW) { rows.push([]); used = 0; }
+      if (used > 0 && used + w > ix1 - ix0) { rows.push([]); used = 0; }
       for (let i = 0; i < data.paths.length; i++) {
-        if (used + box > bW) { rows.push([]); used = 0; }
+        if (used + box > ix1 - ix0) { rows.push([]); used = 0; }
         rows[rows.length - 1].push({ data, i });
         used += box;
       }
       used += box * 0.35;
     }
     if (!rows[0].length) return [];
+    const left = ix0;
     return rows.map((row) => ({
       height: box + 4,
       render: (y) => {
         const out: Primitive[] = [];
-        let x = bx0;
+        let x = left;
         let prev: Cell['data'] | null = null;
         for (const { data, i } of row) {
           if (prev && prev !== data) x += box * 0.35;
@@ -268,32 +272,36 @@ export function layoutWorksheet(
 
   /** Attaches a unit's reading / romanisation / meaning to its practice blocks according to cfg.annotation. */
   const withAnnotation = (u: ContentUnit, blocks: Block[]): Block[] => {
-    if (showStrokes) blocks = [...strokeStrip(u.text), ...blocks];
+    const L = ix0, R = ix1; // render() runs later, after other parts may have moved the grid
+    const strip = showStrokes ? strokeStrip(u.text) : [];
+    blocks = [...strip, ...blocks];
     if (promptOf) {
       const p = promptOf(u);
       if (!blocks.length || p === null) return blocks;
       keyItems.push(u);
-      return [{ height: annotationH + 3, render: (y) => label(p, ANN_SIZE + 1.5, rtl ? bx1 : bx0, y + 10, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
+      return [{ height: annotationH + 3, render: (y) => label(p, ANN_SIZE + 1.5, rtl ? R : L, y + 10, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
     }
     // Dialogue lines always show who speaks, even when readings are hidden or in the key.
     if (u.speaker && blocks.length && (annMode === 'none' || annMode === 'key' || !annText(u))) {
       if (annMode === 'key' && annText(u)) keyItems.push(u);
-      return [{ height: annotationH, render: (y) => label(`${u.speaker}:`, ANN_SIZE + 1, rtl ? bx1 : bx0, y + 8, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
+      return [{ height: annotationH, render: (y) => label(`${u.speaker}:`, ANN_SIZE + 1, rtl ? R : L, y + 8, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
     }
     const txt = u.speaker ? `${u.speaker}:  ${annText(u)}` : annText(u);
     if (!txt || annMode === 'none' || !blocks.length) return blocks;
     if (annMode === 'key') { keyItems.push(u); return blocks; }
-    const textBlock: Block = { height: annotationH, render: (y) => label(txt, ANN_SIZE, rtl ? bx1 : bx0, y + 8, rtl ? 'right' : 'left') };
+    // A little air between the reading and a stroke strip under it.
+    const textBlock: Block = { height: annotationH + (strip.length && annMode === 'above' ? 3 * MM / 2 : 0), render: (y) => label(txt, ANN_SIZE, rtl ? R : L, y + 8, rtl ? 'right' : 'left') };
     if (annMode === 'above') return [textBlock, ...blocks];
     if (annMode === 'below') return [...blocks, textBlock];
     const [first, ...rest] = blocks;
     return [{
       height: first.height,
-      render: (y) => [...first.render(y), ...label(txt, ANN_SIZE, rtl ? bx0 - 8 : bx1 + 8, y + first.height / 2 + 3, rtl ? 'right' : 'left')],
+      render: (y) => [...first.render(y), ...label(txt, ANN_SIZE, rtl ? L - 8 : R + 8, y + first.height / 2 + 3, rtl ? 'right' : 'left')],
     }, ...rest];
   };
 
   const buildBody = (cfg: WorksheetConfig, units: ContentUnit[]) => {
+  ix0 = bx0; ix1 = bx1;
   if (cellMode) {
     const g = guide as CellGuideId;
     const maxCell = Math.min(bW, (bodyBottom - margin) * 0.5);
@@ -301,6 +309,7 @@ export function layoutWorksheet(
     const rowGap = g === 'genko' ? c * 0.3 : 0;
     const cols = Math.max(1, Math.floor(bW / c));
     const gridX = bx0 + (bW - cols * c) / 2;
+    ix0 = gridX; ix1 = gridX + cols * c;
     const sBase = (c * cfg.glyphScale) / (a.emBox ? upem : extent);
     const colX = (col: number) => (a.direction === 'rtl' ? gridX + (cols - 1 - col) * c : gridX + col * c);
 

@@ -66,6 +66,13 @@ describe('stroke-order strips on worksheets', () => {
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
     expect(d.warnings).toEqual([]);
   });
+  it('also draws strips in Text mode, once per distinct character in the line', async () => {
+    // パ(3) ン(2) を(3) 食(9) べ(3) ま(3) す(2) 。(1, KanjiVG has it); the repeated パ in パパ is drawn once.
+    const d = await gen('パパンを食べます。 | パンをたべます。 | eat bread.', { language: 'japanese', mode: 'text', strokeOrder: true });
+    const boxes = 3 + 2 + 3 + 9 + 3 + 3 + 2 + 1;
+    expect(d.pages[0].items.filter((i) => i.type === 'circle')).toHaveLength(boxes);
+    expect(d.warnings.join()).not.toMatch(/stroke-order/);
+  });
   it('is off by default and never shown for other languages', async () => {
     expect((await gen('永', { language: 'japanese', mode: 'character' })).pages[0].items.some((i) => i.type === 'path')).toBe(false);
     expect(LANGUAGES.korean.capabilities.strokeOrder.supported).toBe(false);

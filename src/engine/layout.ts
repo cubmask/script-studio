@@ -127,26 +127,33 @@ export function layoutWorksheet(
     const runs: Run[] = [];
     for (const ch of text) {
       const neutral = /[\s\p{P}\p{N}]/u.test(ch);
-      const font = neutral && runs.length ? runs[runs.length - 1].font
+      // Spaces and punctuation stay with the run before them, so RTL phrases shape as one run. CJK has no
+      // bidi to protect, and its font's full-width spaces and · would leave gaps, so there they use the UI font.
+      const font = neutral && runs.length && !(a.emBox && reg.covers(uiFont, ch)) ? runs[runs.length - 1].font
         : reg.covers(uiFont, ch) ? uiFont : scriptFont;
       if (runs.length && runs[runs.length - 1].font === font) runs[runs.length - 1].text += ch;
       else runs.push({ font, text: ch });
     }
     const shaped = runs.map((r) => {
       const isScript = r.font === scriptFont;
-      const run = isScript ? reg.shapeLine(r.font, r.text, shapeOpts) : reg.shape(r.font, r.text, { direction: 'ltr' });
-      return { run, s: sizePt / reg.upem(r.font) };
+      // Labels are running text, so CJK uses proportional widths ('palt'): full-width kana and 。 look gappy at small sizes.
+      const run = isScript ? reg.shapeLine(r.font, r.text, a.emBox ? { ...shapeOpts, features: ['palt'] } : shapeOpts) : reg.shape(r.font, r.text, { direction: 'ltr' });
+      if (!(isScript && a.emBox)) return { run, s: sizePt / reg.upem(r.font), adv: run.advance };
+      // Kana sit lower and smaller in the em box than Latin letters, so they get a touch more size to match,
+      // and a proportional 。 or 、 at the end gets back a little of the space 'palt' took away.
+      const tail = /[。、]$/u.test(r.text) ? run.upem * 0.3 : 0;
+      return { run, s: (sizePt * 1.1) / reg.upem(r.font), adv: run.advance + tail };
     });
-    const total = shaped.reduce((acc, r) => acc + r.run.advance * r.s, 0);
+    const total = shaped.reduce((acc, r) => acc + r.adv * r.s, 0);
     if (align === 'measure') return [{ type: 'rect', x: 0, y: 0, w: total, h: 0 }];
     let cx = align === 'left' ? x : align === 'right' ? x - total : x - total / 2;
     const out: Primitive[] = [];
-    for (const { run, s } of shaped) {
+    for (const { run, s, adv } of shaped) {
       out.push({
         type: 'glyphs', fontKey: run.fontKey, scale: s, text: '', style: 'fill', color, opacity: 1,
         glyphs: run.glyphs.map((g) => ({ gid: g.gid, x: cx + g.x * s, y: baseline - g.y * s })),
       });
-      cx += run.advance * s;
+      cx += adv * s;
     }
     if (shaped.length) (out[0] as GlyphsPrim).text = text;
     return out;

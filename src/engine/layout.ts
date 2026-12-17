@@ -212,14 +212,17 @@ export function layoutWorksheet(
   // ---------- stroke-order strips (verified data only) ----------
   const strokeStrip = (text: string): Block[] => {
     const reg2 = fonts.strokes;
-    if (!reg2 || cfg.mode === 'text') return [];
+    if (!reg2) return [];
     const box = Math.max(8 * MM, Math.min(13 * MM, (cellMode ? cfg.cellMm : cfg.rowHeightMm) * MM * 0.62));
     const k = box / STROKE_BOX;
     type Cell = { data: NonNullable<ReturnType<StrokeRegistry['get']>>; i: number };
     const rows: Cell[][] = [[]];
     let used = 0;
+    // A line of text repeats characters; each one gets a single strip, in first-seen order.
+    const seen = new Set<string>();
     for (const ch of text) {
       if (/\s/u.test(ch)) continue;
+      if (cfg.mode === 'text') { if (seen.has(ch)) continue; seen.add(ch); }
       const data = reg2.get(ch);
       if (!data) { if (/[\p{L}]/u.test(ch)) missingStrokes.add(ch); continue; }
       const w = data.paths.length * box;

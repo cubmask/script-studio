@@ -84,7 +84,12 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
         <small className="hint">{ACTIVITY_HINTS[cfg.activity]}</small>
       </div>
       {adapter.capabilities.strokeOrder.supported
-        ? <Toggle checked={cfg.strokeOrder} onChange={(strokeOrder) => update({ strokeOrder })} label="Stroke-order strip above each item (KanjiVG)" />
+        ? <>
+            <Toggle checked={cfg.strokeOrder} onChange={(strokeOrder) => update({ strokeOrder })} label="Stroke-order strip above each item (KanjiVG)" />
+            {cfg.strokeOrder && cfg.activity !== 'trace' && cfg.activity !== 'progressive' && (
+              <small className="hint">Stroke-order strips appear only in the Tracing and Progressive activities, because the others test recall.</small>
+            )}
+          </>
         : null}
       <button className="practise-btn" onClick={() => setComposing(true)}>Generate a dialogue or story from my words…</button>
       {composing && (

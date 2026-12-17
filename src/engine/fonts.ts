@@ -24,7 +24,11 @@ export interface ShapedRun {
 
 interface LoadedFont { key: string; font: hb.Font; upem: number }
 
-export interface ShapeOptions { direction: Direction; script?: string; language?: string }
+export interface ShapeOptions {
+  direction: Direction; script?: string; language?: string;
+  /** OpenType features, e.g. ['palt'] for proportional CJK in running text. */
+  features?: string[];
+}
 
 export class FontRegistry {
   private fonts = new Map<string, LoadedFont>();
@@ -77,7 +81,7 @@ export class FontRegistry {
   }
 
   shape(key: string, text: string, opts: ShapeOptions): ShapedRun {
-    const cacheKey = `${key}\u0000${opts.direction}\u0000${opts.script ?? ''}\u0000${opts.language ?? ''}\u0000${text}`;
+    const cacheKey = `${key}\u0000${opts.direction}\u0000${opts.script ?? ''}\u0000${opts.language ?? ''}\u0000${opts.features?.join(',') ?? ''}\u0000${text}`;
     const hit = this.shapeCache.get(cacheKey);
     if (hit) return hit;
     const { font, upem } = this.get(key);
@@ -87,7 +91,8 @@ export class FontRegistry {
     buf.setDirection(opts.direction === 'rtl' ? hb.Direction.RTL : hb.Direction.LTR);
     if (opts.script) buf.setScript(opts.script);
     if (opts.language) buf.setLanguage(opts.language);
-    hb.shape(font, buf);
+    const features = opts.features?.map((f) => hb.Feature.fromString(f)).filter((f): f is hb.Feature => !!f);
+    hb.shape(font, buf, features?.length ? features : undefined);
     const items = buf.getGlyphInfosAndPositions();
     // HarfBuzz returns RTL runs in visual (left-to-right) order, so we can always lay out left to right.
     let x = 0; const glyphs: PlacedGlyph[] = []; let missing = 0;

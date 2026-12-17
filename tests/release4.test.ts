@@ -83,6 +83,15 @@ describe('stroke-order strips on worksheets', () => {
     expect(reading.glyphs[0].x).toBeGreaterThanOrEqual(grid.x - 1);
     expect(reading.glyphs[0].x).toBeLessThan(grid.x + 3);
   });
+  it('sets kana readings as proportional running text, not full-width boxes', async () => {
+    const d = await gen('パンを食べます。 | パンをたべます。 | eat bread.', { language: 'japanese', mode: 'text', annotation: 'above' } as Partial<WorksheetConfig>);
+    const items = d.pages[0].items.filter((i): i is GlyphsPrim => i.type === 'glyphs');
+    const kana = items.find((i) => i.text.startsWith('パンをたべます'))!;
+    const xs = kana.glyphs.slice(0, 7).map((g) => g.x);
+    const em = kana.scale * 1000; // Klee One has 1000 units per em
+    const meanStep = (xs[6] - xs[0]) / 6;
+    expect(meanStep).toBeLessThan(em * 0.97);
+  });
   it('is off by default and never shown for other languages', async () => {
     expect((await gen('永', { language: 'japanese', mode: 'character' })).pages[0].items.some((i) => i.type === 'path')).toBe(false);
     expect(LANGUAGES.korean.capabilities.strokeOrder.supported).toBe(false);

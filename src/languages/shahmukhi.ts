@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { shahmukhiLibrary } from '../library/shahmukhi';
-import { DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
+import { DEVICE_SPEECH, letterGraphemes, nfc, spaceWords, authoredStrokeOrder } from './common';
 import { stripArabicMarks } from './arabic';
 import { graphemes } from '../engine/text';
 import { NASTALIQ_FONTS, NASTALIQ_METRICS } from './urdu';
@@ -18,7 +18,7 @@ export const shahmukhi: LanguageAdapter = {
   characters: (t) => letterGraphemes(t, 'pa-Arab'),
   words: spaceWords,
   cells: (u) => graphemes(u, 'pa-Arab'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation: Shahmukhi leaves short vowels unwritten. Library sets carry learner readings; type your own after a "|".' }, audio: DEVICE_SPEECH },
+  capabilities: { strokeOrder: authoredStrokeOrder('the stand-alone letters (drawn in Naskh shapes, so Nastaliq joins look different)'), transliteration: { supported: false, note: 'No automatic romanisation: Shahmukhi leaves short vowels unwritten. Library sets carry learner readings; type your own after a "|".' }, audio: DEVICE_SPEECH },
   notes: [
     'Shahmukhi uses the Urdu letters plus ݨ (retroflex ṇ). It uses the same Nastaliq fonts and guides as Urdu.',
     'Spelling varies more than in Urdu (for example with or without ݨ), so the library is kept short: the alphabet, the Punjabi-specific letter, numbers and common words.',

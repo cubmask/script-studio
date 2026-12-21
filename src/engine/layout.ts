@@ -8,8 +8,9 @@ import { isCellGuide } from './types';
 import type { FontRegistry, ShapedRun } from './fonts';
 import type { LanguageAdapter } from '../languages/types';
 import { graphemes, wordSegments } from './text';
-import { STROKE_BOX, type StrokeRegistry } from './strokes';
+import { STROKE_BOX, type StrokeData, type StrokeRegistry } from './strokes';
 import { samplePath } from './svgpath';
+import { ghostOf } from './ghost';
 
 export const MM = 72 / 25.4;
 export const PAPER: Record<string, [number, number]> = { a4: [595.28, 841.89], letter: [612, 792] };
@@ -25,7 +26,7 @@ export interface LayoutFonts {
   registry: FontRegistry;
   scriptFont: string; // loaded font key for the language
   uiFont: string;     // loaded font key for Latin labels
-  /** Verified stroke-order data; only used when cfg.strokeOrder is on. */
+  /** Stroke-order data (KanjiVG for Japanese, authored guides for other scripts); only used when cfg.strokeOrder is on. */
   strokes?: StrokeRegistry;
 }
 
@@ -159,6 +160,33 @@ export function layoutWorksheet(
     return out;
   };
   const labelWidth = (text: string, sizePt: number) => (label(text, sizePt, 0, 0, 'measure')[0] as { w: number } | undefined)?.w ?? 0;
+  /** Breaks a label into lines no wider than `maxW`: at spaces where it can, inside a word only when one word is too wide. */
+  const wrapLabel = (text: string, sizePt: number, maxW: number): string[] => {
+    if (!text || maxW <= 0 || labelWidth(text, sizePt) <= maxW) return text ? [text] : [];
+    const out: string[] = [];
+    let cur = '';
+    const push = (t: string) => { if (t.trim()) out.push(t.trim()); };
+    // Spaces and the script's own word breaks (Thai and Japanese have no spaces).
+    const words = Array.from(new Intl.Segmenter(a.locale, { granularity: 'word' }).segment(text), (x) => x.segment);
+    for (const w of words) {
+      if (labelWidth(cur + w, sizePt) <= maxW) { cur += w; continue; }
+      push(cur);
+      cur = w.trimStart();
+      if (labelWidth(cur, sizePt) > maxW) {
+        let part = '';
+        for (const gr of graphemes(cur, a.locale)) {
+          if (labelWidth(part + gr, sizePt) <= maxW || !part) part += gr; else { push(part); part = gr; }
+        }
+        cur = part;
+      }
+    }
+    push(cur);
+    return out;
+  };
+  const LABEL_LEAD = 9.5;
+  /** A label that wraps onto as many lines as it needs; `baseline` is the first line's. */
+  const labelLines = (lines: string[], sizePt: number, x: number, baseline: number, align: 'left' | 'right', color = COLORS.label, lead = LABEL_LEAD) =>
+    lines.flatMap((t, i) => label(t, sizePt, x, baseline + i * lead, align, color));
 
   // ---------- cell guides ----------
   const drawCell = (g: CellGuideId, x: number, y: number, c: number): Primitive[] => {
@@ -219,7 +247,15 @@ export function layoutWorksheet(
   let showStrokes = false;
   const missingStrokes = new Set<string>();
 
-  // ---------- stroke-order strips (verified data only) ----------
+  // ---------- stroke-order strips ----------
+  /** Authored guides were drawn over a font's letter: show that letter faintly behind the strokes. */
+  const ghost = (data: StrokeData, x: number, y: number, k: number): GlyphsPrim | null => {
+    const g = ghostOf(reg, data);
+    return g && {
+      type: 'glyphs', fontKey: g.fontKey, scale: g.scale * k, text: '', style: 'fill', color: COLORS.trace, opacity: 0.12,
+      glyphs: g.glyphs.map((gl) => ({ gid: gl.gid, x: x + gl.x * k, y: y + gl.y * k })),
+    };
+  };
   const strokeStrip = (text: string): Block[] => {
     const reg2 = fonts.strokes;
     if (!reg2) return [];
@@ -245,18 +281,22 @@ export function layoutWorksheet(
       used += box * 0.35;
     }
     if (!rows[0].length) return [];
-    const left = ix0;
+    const left = ix0, right = ix1;
+    // Right-to-left scripts read the strip from the right, like the line below it.
+    const dir = rtl ? -1 : 1;
     return rows.map((row) => ({
       height: box + 4,
       render: (y) => {
         const out: Primitive[] = [];
-        let x = left;
+        let x = rtl ? right - box : left;
         let prev: Cell['data'] | null = null;
         for (const { data, i } of row) {
-          if (prev && prev !== data) x += box * 0.35;
+          if (prev && prev !== data) x += dir * box * 0.35;
           prev = data;
           out.push({ type: 'rect', x, y, w: box, h: box, stroke: COLORS.guideInner, width: 0.4 });
           out.push(line(x + box / 2, y, x + box / 2, y + box, COLORS.guideInner, 0.3, [1, 1.5]), line(x, y + box / 2, x + box, y + box / 2, COLORS.guideInner, 0.3, [1, 1.5]));
+          const gh = ghost(data, x, y, k);
+          if (gh) out.push(gh);
           for (let j = 0; j < i; j++) out.push({ type: 'path', d: data.paths[j], tx: x, ty: y, scale: k, color: COLORS.strokeDone, width: 0.9 });
           out.push({ type: 'path', d: data.paths[i], tx: x, ty: y, scale: k, color: COLORS.strokeNow, width: 1.3 });
           const st = data.ends[i].start;
@@ -270,40 +310,72 @@ export function layoutWorksheet(
             for (const da of [2.6, -2.6]) out.push(line(hx, hy, hx + Math.cos(ang + da) * L, hy + Math.sin(ang + da) * L, COLORS.strokeNow, 0.6));
           }
           out.push(...label(String(i + 1), 5.5, x + 1.2, y + 5.5, 'left', COLORS.label));
-          x += box;
+          x += dir * box;
         }
         return out;
       },
     }));
   };
 
-  /** Attaches a unit's reading / romanisation / meaning to its practice blocks according to cfg.annotation. */
-  const withAnnotation = (u: ContentUnit, blocks: Block[]): Block[] => {
+  /**
+   * Romanisation for each wrapped line of a text-mode item, so the reading sits over the line it belongs to.
+   * Only when the romanisation comes from the text itself (no typed reading) and every line has one.
+   */
+  const autoPerLine = (u: ContentUnit, lines: string[]): string[] | null => {
+    if (lines.length < 2 || !u.auto || u.reading || !a.transliteration || promptOf) return null;
+    const out = lines.map((ln) => a.transliteration!.romanize({ text: ln }));
+    return out.every((r): r is string => !!r) ? out : null;
+  };
+
+  /**
+   * Attaches a unit's reading / romanisation / meaning to its practice blocks according to cfg.annotation.
+   * `line` describes one wrapped line of a text-mode item: its own romanisation, and whether it continues the item.
+   */
+  const withAnnotation = (u: ContentUnit, blocks: Block[], line?: { auto: string; cont: boolean }): Block[] => {
     const L = ix0, R = ix1; // render() runs later, after other parts may have moved the grid
+    const W = R - L;
+    const side = rtl ? R : L, align = rtl ? 'right' as const : 'left' as const;
+    if (line?.cont) {
+      // A continuation line carries only its own romanisation.
+      if (!blocks.length || annMode === 'none' || annMode === 'key') return blocks;
+      return attach(blocks, wrapLabel(line.auto, ANN_SIZE, annMode === 'beside' ? reserve - 10 : W), false);
+    }
     const strip = showStrokes ? strokeStrip(u.text) : [];
     blocks = [...strip, ...blocks];
     if (promptOf) {
       const p = promptOf(u);
       if (!blocks.length || p === null) return blocks;
       keyItems.push(u);
-      return [{ height: annotationH + 3, render: (y) => label(p, ANN_SIZE + 1.5, rtl ? R : L, y + 10, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
+      const ls = wrapLabel(p, ANN_SIZE + 1.5, W);
+      return [{ height: annotationH + 3 + (ls.length - 1) * (LABEL_LEAD + 1.5), render: (y) => labelLines(ls, ANN_SIZE + 1.5, side, y + 10, align, COLORS.ink, LABEL_LEAD + 1.5) }, ...blocks];
     }
     // Dialogue lines always show who speaks, even when readings are hidden or in the key.
     if (u.speaker && blocks.length && (annMode === 'none' || annMode === 'key' || !annText(u))) {
       if (annMode === 'key' && annText(u)) keyItems.push(u);
-      return [{ height: annotationH, render: (y) => label(`${u.speaker}:`, ANN_SIZE + 1, rtl ? R : L, y + 8, rtl ? 'right' : 'left', COLORS.ink) }, ...blocks];
+      return [{ height: annotationH, render: (y) => label(`${u.speaker}:`, ANN_SIZE + 1, side, y + 8, align, COLORS.ink) }, ...blocks];
     }
-    const txt = u.speaker ? `${u.speaker}:  ${annText(u)}` : annText(u);
+    const ann = line ? annText({ ...u, auto: line.auto }) : annText(u);
+    const txt = u.speaker ? `${u.speaker}:  ${ann}` : ann;
     if (!txt || annMode === 'none' || !blocks.length) return blocks;
     if (annMode === 'key') { keyItems.push(u); return blocks; }
+    return attach(blocks, wrapLabel(txt, ANN_SIZE, annMode === 'beside' ? reserve - 10 : W), strip.length > 0);
+  };
+
+  /** Puts wrapped annotation lines above, below or beside a stack of practice blocks. */
+  const attach = (blocks: Block[], ls: string[], overStrip: boolean): Block[] => {
+    if (!ls.length) return blocks;
+    const L = ix0, R = ix1;
+    const side = rtl ? R : L, align = rtl ? 'right' as const : 'left' as const;
+    const extra = (ls.length - 1) * LABEL_LEAD;
     // A little air between the reading and a stroke strip under it.
-    const textBlock: Block = { height: annotationH + (strip.length && annMode === 'above' ? 3 * MM / 2 : 0), render: (y) => label(txt, ANN_SIZE, rtl ? R : L, y + 8, rtl ? 'right' : 'left') };
+    const textBlock: Block = { height: annotationH + extra + (overStrip && annMode === 'above' ? 3 * MM / 2 : 0), render: (y) => labelLines(ls, ANN_SIZE, side, y + 8, align) };
     if (annMode === 'above') return [textBlock, ...blocks];
     if (annMode === 'below') return [...blocks, textBlock];
     const [first, ...rest] = blocks;
+    const h = Math.max(first.height, ls.length * LABEL_LEAD + 4);
     return [{
-      height: first.height,
-      render: (y) => [...first.render(y), ...label(txt, ANN_SIZE, rtl ? L - 8 : R + 8, y + first.height / 2 + 3, rtl ? 'right' : 'left')],
+      height: h,
+      render: (y) => [...first.render(y), ...labelLines(ls, ANN_SIZE, rtl ? L - 8 : R + 8, y + first.height / 2 + 3 - extra / 2, align)],
     }, ...rest];
   };
 
@@ -363,6 +435,7 @@ export function layoutWorksheet(
           i = end;
           while (gs[i] === ' ') i++;
         }
+        const autos = autoPerLine(u, chunks.map((ch) => ch.join('')));
         for (const [ci, chunk] of chunks.entries()) {
           const blocks: Block[] = [];
           const rowsOf = (kind: SlotKind, n: number) => { for (let r = 0; r < n; r++) blocks.push(cellRow(chunk.map((t) => ({ text: t, kind })))); };
@@ -370,7 +443,8 @@ export function layoutWorksheet(
           rowsOf('dark', cfg.darkTraceCount);
           rowsOf('light', cfg.lightTraceCount);
           rowsOf('blank', Math.max(1, cfg.blankCount));
-          groups.push({ blocks: ci === 0 ? withAnnotation(u, blocks) : blocks, gapAfter: c * 0.25 });
+          const ann = autos ? withAnnotation(u, blocks, { auto: autos[ci], cont: ci > 0 }) : ci === 0 ? withAnnotation(u, blocks) : blocks;
+          groups.push({ blocks: ann, gapAfter: c * 0.25 });
         }
       }
     } else {
@@ -437,6 +511,7 @@ export function layoutWorksheet(
           }
         }
         if (cur.trim()) lines.push(cur.trim());
+        const autos = autoPerLine(u, lines);
         for (const [li, ln] of lines.entries()) {
           const run = shape(ln);
           const e = span(run);
@@ -449,7 +524,8 @@ export function layoutWorksheet(
           rowsOf('dark', cfg.darkTraceCount);
           rowsOf('light', cfg.lightTraceCount);
           rowsOf('blank', Math.max(1, cfg.blankCount));
-          groups.push({ blocks: li === 0 ? withAnnotation(u, blocks) : blocks, gapAfter: rowH * 0.3 });
+          const ann = autos ? withAnnotation(u, blocks, { auto: autos[li], cont: li > 0 }) : li === 0 ? withAnnotation(u, blocks) : blocks;
+          groups.push({ blocks: ann, gapAfter: rowH * 0.3 });
         }
       }
     } else {
@@ -643,7 +719,7 @@ export function layoutWorksheet(
       break;
   }
   if (cfg.strokeOrder && missingStrokes.size) {
-    warnings.push(`No verified stroke-order data for: ${[...missingStrokes].slice(0, 20).join(' ')}. These are shown without a stroke-order strip.`);
+    warnings.push(`No stroke-order guide for: ${[...missingStrokes].slice(0, 20).join(' ')}. These are shown without a stroke-order strip.`);
   }
 
   // ---------- header ----------

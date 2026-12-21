@@ -88,7 +88,7 @@ export function WritePad({ item, adapter, fontFamily, strokeData, cellScript }: 
     if (d) setStrokes((s) => [...s, d]);
   };
 
-  // Stroke check in KanjiVG's 109 box (only for single characters with verified data on a square pad).
+  // Stroke check in the stroke data's 109 box (KanjiVG or an authored guide) (only for single characters with verified data on a square pad).
   const verdicts = useMemo(() => {
     if (!strokeData || !check || n !== 1) return null;
     const user: Pt[][] = strokes.filter((s) => !s.erase).map((s) => s.pts.map((p) => [(p.x / w) * 109, (p.y / height) * 109] as Pt));
@@ -142,7 +142,7 @@ export function WritePad({ item, adapter, fontFamily, strokeData, cellScript }: 
       </div>
       {strokeData && n === 1 && (
         <div className="stroke-check">
-          <label className="toggle"><input type="checkbox" checked={check} onChange={(e) => setCheck(e.target.checked)} /><span>Check stroke order and direction (compares where each stroke starts and ends with KanjiVG; it does not recognise handwriting)</span></label>
+          <label className="toggle"><input type="checkbox" checked={check} onChange={(e) => setCheck(e.target.checked)} /><span>Check stroke order and direction (compares where each stroke starts and ends with the stroke-order guide; it does not recognise handwriting)</span></label>
           {verdicts && (
             <ul aria-live="polite">
               {verdicts.map((v) => <li key={v.index} className={v.ok ? 'ok' : 'bad'}>{v.issue === 'missing' ? `${strokeData.paths.length - v.index} ${strokeData.paths.length - v.index === 1 ? 'stroke' : 'strokes'} still to write` : `Stroke ${v.index + 1}: ${v.ok ? 'order and direction match' : VERDICT_TEXT[v.issue!]}${v.issue === 'order' ? ` (it matches stroke ${v.expected! + 1}${v.reversed ? ', drawn the opposite way' : ''})` : ''}`}</li>)}

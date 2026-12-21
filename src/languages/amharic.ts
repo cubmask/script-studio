@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { amharicLibrary } from '../library/amharic';
-import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, letterGraphemes, nfc, spaceWords, authoredStrokeOrder } from './common';
 import { graphemes } from '../engine/text';
 import { romanizeAmharic } from '../translit/ethiopic';
 
@@ -22,7 +22,7 @@ export const amharic: LanguageAdapter = {
   characters: (t) => letterGraphemes(t, 'am'),
   words: spaceWords, // splits on spaces and Ethiopic word space ፡ and full stop ።
   cells: (u) => graphemes(u, 'am'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: true, note: 'Automatic practical romanisation (turn on in Settings). It cannot show gemination, which Ethiopic script does not write.' }, audio: DEVICE_SPEECH },
+  capabilities: { strokeOrder: authoredStrokeOrder('the first-order fidel, plus the 2nd (u), 3rd (i) and 5th (e) orders; the other orders have no guide yet'), transliteration: { supported: true, note: 'Automatic practical romanisation (turn on in Settings). It cannot show gemination, which Ethiopic script does not write.' }, audio: DEVICE_SPEECH },
   notes: [
     'Each fidel is one syllable sign (consonant + vowel order) and gets its own cell.',
     'The library has all 34 core families in seven orders, order-by-order sets, labialised forms, homophone and look-alike sets.',

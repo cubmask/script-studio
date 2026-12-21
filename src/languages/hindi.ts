@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { hindiLibrary } from '../library/hindi';
-import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, nfc, spaceWords } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, nfc, spaceWords, authoredStrokeOrder } from './common';
 import { isLetterish } from '../engine/text';
 import { brahmicClusters } from './indic';
 import { romanizeDevanagari } from '../translit/indic';
@@ -27,7 +27,7 @@ export const hindi: LanguageAdapter = {
   characters: (t) => clusters(t).filter(isLetterish),
   words: spaceWords,
   cells: clusters,
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: true, note: 'Optional letter-by-letter IAST transliteration (turn on in Settings). It shows every inherent "a", so it is not a pronunciation guide; library words carry learner readings instead.' }, audio: DEVICE_SPEECH },
+  capabilities: { strokeOrder: authoredStrokeOrder('the vowels, consonants and vowel signs: the body first, then the vertical bar, then the headline'), transliteration: { supported: true, note: 'Optional letter-by-letter IAST transliteration (turn on in Settings). It shows every inherent "a", so it is not a pronunciation guide; library words carry learner readings instead.' }, audio: DEVICE_SPEECH },
   notes: [
     'Shaped with the Hindi language system: conjuncts (क्ष, त्र, ज्ञ), half forms, reph and vowel signs that sit before the consonant (कि) come from the font, never from character order.',
     'The head-line guide marks the shirorekha that letters hang from, with dotted lines for the zones above and below it.',

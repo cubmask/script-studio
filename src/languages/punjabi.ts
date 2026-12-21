@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { punjabiLibrary } from '../library/punjabi';
-import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, nfc, spaceWords } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, nfc, spaceWords, authoredStrokeOrder } from './common';
 import { isLetterish } from '../engine/text';
 import { brahmicClusters } from './indic';
 import { romanizeGurmukhi } from '../translit/indic';
@@ -26,7 +26,7 @@ export const punjabi: LanguageAdapter = {
   characters: (t) => clusters(t).filter(isLetterish),
   words: spaceWords,
   cells: clusters,
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: true, note: 'Optional letter-by-letter IAST transliteration (turn on in Settings). It does not show tone or dropped vowels, so it is not a pronunciation guide; library words carry learner readings instead.' }, audio: DEVICE_SPEECH },
+  capabilities: { strokeOrder: authoredStrokeOrder('the 35 letters and vowel signs: the body first, then the bar, then the headline'), transliteration: { supported: true, note: 'Optional letter-by-letter IAST transliteration (turn on in Settings). It does not show tone or dropped vowels, so it is not a pronunciation guide; library words carry learner readings instead.' }, audio: DEVICE_SPEECH },
   notes: [
     'Gurmukhi is the default Punjabi script here. Shahmukhi (Perso-Arabic, used in Pakistan) is a separate language entry with Nastaliq fonts.',
     'Subjoined (pairin) letters such as the ਰ in ਸ੍ਰੀ or the ਹ in ਪੜ੍ਹ stay in the same cell as the letter above them.',

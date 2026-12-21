@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { koreanLibrary } from '../library/korean';
-import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, letterGraphemes, nfc, spaceWords, authoredStrokeOrder } from './common';
 import { graphemes } from '../engine/text';
 import { JAMO_NAMES, romanizeKorean } from '../translit/korean';
 
@@ -22,7 +22,7 @@ export const korean: LanguageAdapter = {
   characters: (t) => letterGraphemes(t, 'ko'),
   words: spaceWords,
   cells: (u) => graphemes(u, 'ko'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: true, note: 'Automatic Revised Romanization (turn on in Settings), with the main sound-change rules.' }, audio: DEVICE_SPEECH },
+  capabilities: { strokeOrder: authoredStrokeOrder('every Hangul syllable, built from its jamo in standard order (top to bottom, left to right)'), transliteration: { supported: true, note: 'Automatic Revised Romanization (turn on in Settings), with the main sound-change rules.' }, audio: DEVICE_SPEECH },
   notes: [
     'One syllable block per square, as in 원고지 manuscript paper. Standalone jamo (ㄱ, ㅏ) print as learning letters.',
     'Hangul is read directly; Revised Romanization is optional and off by default. The library has jamo sets, 가–하 combination rows and batchim drills.',

@@ -8,7 +8,7 @@ Printable handwriting and script-practice worksheets for 33 languages, grouped b
 
 **Release 3**: import CSV, TSV or TXT with automatic column matching (Native_Text, Transliteration, Pronunciation, English, Character_Family, Topic, Level, Source, Tags and common alternatives) · collections kept in the browser with search, tags, topics, levels and inline editing · duplicates never overwrite your readings · use any collection or filtered part in a worksheet, or save it as a learning set · Anki CSV export with eight card types · CSV export · preset files.
 
-**Release 4**: verified stroke order for 6,984 Japanese kana and kanji from KanjiVG (worksheet strips and an animated demo) · activities: write from memory, recognition, dictation and trace-copy-recall, with answer keys · on-screen practice: a writing pad for mouse, touch and stylus with a stroke order and direction check, multiple-choice recognition and recall, and a dictation player using the device's own voices.
+**Release 4**: verified stroke order for 6,984 Japanese kana and kanji from KanjiVG (worksheet strips and an animated demo); draft writing guides authored for Script Studio for Hebrew, Arabic, Persian, Urdu, Shahmukhi, Thai, Hindi, Punjabi, Amharic, Korean, Greek and Russian · activities: write from memory, recognition, dictation and trace-copy-recall, with answer keys · on-screen practice: a writing pad for mouse, touch and stylus with a stroke order and direction check, multiple-choice recognition and recall, and a dictation player using the device's own voices.
 
 **21 alphabetic languages** (Latin, Cyrillic, Greek): one shared adapter (`src/languages/alphabetic.ts`) with Andika, Noto Sans and Noto Serif · learning sets for each (alphabet, capitals, diacritics, letter pairs, look-alikes, words, numbers, days, expressions, sentences) · hideable tone marks for Yoruba, stress marks for Russian and Tagalog, and tonos for Greek · optional romanisation for Russian (BGN/PCGN style) and Greek (ELOT 743) · Romanian cedilla letters converted to comma-below letters.
 
@@ -40,7 +40,8 @@ src/translit/    romanisation: Korean RR, Japanese Hepburn (kana), Amharic, Deva
 src/corpus/      CSV/TXT import, collections, Anki export, preset files (no UI code)
 src/practice/    stroke check, voice selection, quiz building (no UI code)
 src/compose/     dialogue and story generation: corpus reading, offline arranger, Claude client, script <-> worksheet/collection
-public/strokes/  KanjiVG stroke data (CC BY-SA 3.0), rebuilt by scripts/build-strokes.py
+public/strokes/  KanjiVG stroke data (CC BY-SA 3.0), rebuilt by scripts/build-strokes.py;
+                 guides/<script>.txt holds the authored writing guides for other scripts
 src/ui/          React workspace
 tests/           Vitest suites        scripts/  e2e + sample rendering
 public/fonts/    OFL fonts + licences docs/  analysis, requirements, architecture, UX, test report, deployment

@@ -92,15 +92,15 @@ describe('stroke-order strips on worksheets', () => {
     const meanStep = (xs[6] - xs[0]) / 6;
     expect(meanStep).toBeLessThan(em * 0.97);
   });
-  it('is off by default and never shown for other languages', async () => {
+  it('is off by default and never shown for Latin-script languages', async () => {
     expect((await gen('永', { language: 'japanese', mode: 'character' })).pages[0].items.some((i) => i.type === 'path')).toBe(false);
-    expect(LANGUAGES.korean.capabilities.strokeOrder.supported).toBe(false);
-    const ko = await gen('한', { language: 'korean', mode: 'character', strokeOrder: true });
-    expect(ko.pages[0].items.some((i) => i.type === 'path')).toBe(false);
+    expect(LANGUAGES.french.capabilities.strokeOrder.supported).toBe(false);
+    const fr = await gen('é', { language: 'french', mode: 'character', strokeOrder: true });
+    expect(fr.pages[0].items.some((i) => i.type === 'path')).toBe(false);
   });
   it('warns about characters without verified data instead of inventing strokes', async () => {
     const d = await gen('水Ａ', { language: 'japanese', mode: 'word', strokeOrder: true });
-    expect(d.warnings.join()).toMatch(/No verified stroke-order data for: Ａ/);
+    expect(d.warnings.join()).toMatch(/No stroke-order guide for: Ａ/);
   });
 });
 

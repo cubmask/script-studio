@@ -30,7 +30,7 @@ Settings gains a **Pronunciation and meaning** group: where readings go (above, 
 
 ## Activities and on-screen practice (Release 4)
 Under the practice mode, an **Activity** select (Tracing, Write from memory, Recognition, Dictation, Trace-copy-recall) explains each choice in one line. For Japanese, a toggle adds a **stroke-order strip** above each item. **Practise on screen** opens a window with three tabs:
-- **Write**: item picker, a writing pad over the script's guides with a faded model (reveal/hide, opacity), pen with stylus pressure, eraser, undo, clear, save attempt (shown beside the model for comparison) and PNG download. For a single Japanese character, an animated KanjiVG stroke demo sits beside the pad, and an optional check lists each stroke as matching or as drawn the wrong way, out of order or missing.
+- **Write**: item picker, a writing pad over the script's guides with a faded model (reveal/hide, opacity), pen with stylus pressure, eraser, undo, clear, save attempt (shown beside the model for comparison) and PNG download. For a single Japanese character (KanjiVG) or a letter of another non-Latin script (draft writing guide), an animated stroke demo sits beside the pad, and an optional check lists each stroke as matching or as drawn the wrong way, out of order or missing.
 - **Recognise and recall**: four-option questions (word → meaning, word → sound, sound → word, meaning → word), each type showing how many questions the data supports.
 - **Listen and write**: dictation with speed, repeats and pause; answers hidden until revealed.
 The voice check sits above the tabs: it names the voice, or says plainly that there is none for this language.

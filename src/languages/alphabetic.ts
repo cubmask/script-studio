@@ -41,6 +41,8 @@ export interface AlphabeticSpec {
   /** Defaults to the alphabet, the first five beginner words and the beginner sentences from the library. */
   samples?: LanguageAdapter['samples'];
   library: LibrarySet[];
+  /** Defaults to none (Latin letters have no bundled guide). */
+  strokeOrder?: Capability;
 }
 
 function samplesFrom(library: LibrarySet[], id: string): LanguageAdapter['samples'] {
@@ -75,7 +77,7 @@ export function alphabeticLanguage(s: AlphabeticSpec): LanguageAdapter {
     words: alphabeticWords,
     cells: (u) => graphemes(u, s.locale),
     capabilities: {
-      strokeOrder: NO_STROKE_ORDER,
+      strokeOrder: s.strokeOrder ?? NO_STROKE_ORDER,
       transliteration: tr ? { supported: true, note: tr.capability } : NO_ROMANISATION_LATIN,
       audio: DEVICE_SPEECH,
     },

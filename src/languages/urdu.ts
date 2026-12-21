@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { urduLibrary } from '../library/urdu';
-import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, letterGraphemes, nfc, spaceWords, authoredStrokeOrder } from './common';
 import { stripArabicMarks } from './arabic';
 import { graphemes } from '../engine/text';
 
@@ -25,7 +25,7 @@ export const urdu: LanguageAdapter = {
   characters: (t) => letterGraphemes(t, 'ur'),
   words: spaceWords,
   cells: (u) => graphemes(u, 'ur'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation: Urdu leaves short vowels unwritten, so readings would be guesses. Library sets carry learner readings; type your own after a "|".' }, audio: DEVICE_SPEECH },
+  capabilities: { strokeOrder: authoredStrokeOrder('the stand-alone letters (drawn in Naskh shapes, so Nastaliq joins look different), including ٹ ڈ ڑ ں ھ ہ ے'), transliteration: { supported: false, note: 'No automatic romanisation: Urdu leaves short vowels unwritten, so readings would be guesses. Library sets carry learner readings; type your own after a "|".' }, audio: DEVICE_SPEECH },
   notes: [
     'Nastaliq is the default, as in Urdu schoolbooks. Words slope down to the baseline and letters stack, so the Nastaliq guide has a baseline, ascender and descender lines and dotted thirds, with no Naskh tooth line. Rows are taller than for Arabic.',
     'Shaped with the Urdu language system, so Urdu digits (۴ ۶ ۷) take their Urdu forms. Noto Naskh is offered for beginners who find Nastaliq hard to read.',

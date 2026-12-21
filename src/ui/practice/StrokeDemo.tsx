@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { StrokeData } from '../../engine/strokes';
+import { STROKE_SOURCE, type StrokeData } from '../../engine/strokes';
+import { ghostOf } from '../../engine/ghost';
+import { registry } from '../service';
 
-/** Animated stroke order from KanjiVG paths: strokes appear one by one, numbered, with the start point marked. */
+/** Animated stroke order (KanjiVG or an authored guide): strokes appear one by one, numbered, with the start point marked. */
 export function StrokeDemo({ data }: { data: StrokeData }) {
+  const ghost = ghostOf(registry, data);
   const [step, setStep] = useState(data.paths.length);
   const [playing, setPlaying] = useState(false);
   const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,6 +22,9 @@ export function StrokeDemo({ data }: { data: StrokeData }) {
       <svg viewBox="0 0 109 109" role="img" aria-label={`Stroke order of ${data.char}: ${data.paths.length} strokes`}>
         <rect x="0.5" y="0.5" width="108" height="108" fill="#fff" stroke="#b7cfe2" />
         <path d="M54.5 0V109M0 54.5H109" stroke="#d6e3ee" strokeDasharray="2 2" />
+        {ghost && ghost.glyphs.map((g, i) => (
+          <path key={`h${i}`} d={registry.glyphPath(ghost.fontKey, g.gid)} fill="#eef1f4" transform={`translate(${g.x} ${g.y}) scale(${ghost.scale} ${-ghost.scale})`} />
+        ))}
         {data.paths.map((d, i) => <path key={`g${i}`} d={d} fill="none" stroke="#e3e8ee" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />)}
         {data.paths.slice(0, step).map((d, i) => (
           <path key={`s${i}-${i === cur && playing ? step : 'x'}`} d={d} pathLength={1} fill="none" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round"
@@ -34,7 +40,7 @@ export function StrokeDemo({ data }: { data: StrokeData }) {
           <button aria-label="Next stroke" disabled={step >= data.paths.length} onClick={() => { setPlaying(false); setStep((s) => Math.min(data.paths.length, s + 1)); }}>›</button>
           <span className="count">Stroke {Math.max(0, step)} of {data.paths.length}</span>
         </div>
-        <small className="hint">Source: KanjiVG (CC BY-SA 3.0).</small>
+        <small className="hint">{data.source === 'kanjivg' ? `Source: ${STROKE_SOURCE}.` : 'Writing guide authored for Script Studio.'}</small>
       </figcaption>
     </figure>
   );

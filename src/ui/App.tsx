@@ -45,7 +45,7 @@ export function App() {
     setStatus((s) => ({ ...s, busy: true }));
     const t = setTimeout(async () => {
       try {
-        await Promise.all([ensureFonts(registry, cfg), ensureStrokes(strokes, text, cfg)]);
+        await Promise.all([ensureFonts(registry, cfg), ensureStrokes(strokes, text, cfg, registry)]);
         if (id !== genId.current) return;
         const d = generate(registry, text, cfg, strokes);
         if (id !== genId.current) return;

@@ -16,8 +16,9 @@ export async function ensureFonts(reg: FontRegistry, cfg: WorksheetConfig) {
 }
 
 /** Loads stroke data for the characters in `input` when the worksheet asks for stroke order. */
-export async function ensureStrokes(strokes: StrokeRegistry | undefined, input: string, cfg: WorksheetConfig) {
-  if (strokes && cfg.strokeOrder && LANGUAGES[cfg.language].capabilities.strokeOrder.supported) await strokes.ensure(input);
+export async function ensureStrokes(strokes: StrokeRegistry | undefined, input: string, cfg: WorksheetConfig, reg?: FontRegistry) {
+  if (!strokes || !cfg.strokeOrder || !LANGUAGES[cfg.language].capabilities.strokeOrder.supported) return;
+  await Promise.all([strokes.ensure(input), ...(reg ? strokes.ghostFonts(input).map((f) => reg.load(f).catch(() => f)) : [])]);
 }
 
 export function generate(reg: FontRegistry, input: string, cfg: WorksheetConfig, strokes?: StrokeRegistry): DocumentModel & { unitCount: number } {

@@ -6,7 +6,7 @@ import { buildUnits } from '../../engine/content';
 import { resolveGuide } from '../../engine/layout';
 import { graphemes } from '../../engine/text';
 import { Modal } from '../Modal';
-import { strokes } from '../service';
+import { registry, strokes } from '../service';
 import { useSpeech } from '../useSpeech';
 import { AudioStatus } from './AudioStatus';
 import { WritePad } from './WritePad';
@@ -29,7 +29,7 @@ export function PracticeDialog({ cfg, adapter, text, fontFamily, onClose }: { cf
   useEffect(() => {
     let live = true;
     if (!strokeOK || !item) { setStrokeData([]); return; }
-    void strokes.ensure(item.text).then(() => {
+    void Promise.all([strokes.ensure(item.text), ...strokes.ghostFonts(item.text).map((f) => registry.load(f).catch(() => f))]).then(() => {
       if (!live) return;
       setStrokeData(graphemes(item.text, adapter.locale).map((g) => strokes.get(g)).filter((d): d is StrokeData => !!d));
     });
@@ -62,7 +62,7 @@ export function PracticeDialog({ cfg, adapter, text, fontFamily, onClose }: { cf
             <WritePad item={item} adapter={adapter} fontFamily={fontFamily} strokeData={single} cellScript={cellScript} />
             <aside className="stroke-side">
               {strokeOK && strokeData.length > 0 && strokeData.map((d) => <StrokeDemo key={d.char} data={d} />)}
-              {strokeOK && !strokeData.length && <p className="hint">KanjiVG has no stroke data for this item, so no stroke order is shown.</p>}
+              {strokeOK && !strokeData.length && <p className="hint">{adapter.id === 'japanese' ? 'KanjiVG has no stroke data for this item' : 'There is no writing guide for this item yet'}, so no stroke order is shown.</p>}
               {!strokeOK && <p className="hint">{adapter.capabilities.strokeOrder.note}</p>}
             </aside>
           </div>

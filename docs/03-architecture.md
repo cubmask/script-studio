@@ -90,7 +90,9 @@ CorpusEntry { id; native; transliteration?; pronunciation?; english?; family?; t
 | `corpus/anki.ts` | Card types, entry kind (character / word / sentence), stable Card_IDs, Anki file headers |
 | `corpus/store.ts` | IndexedDB store with in-memory fallback |
 | `corpus/presets.ts` | Preset file export and validated import |
-| `engine/strokes.ts` | Lazy per-block loading of KanjiVG stroke data; parsed strokes with start/end points |
+| `engine/strokes.ts` | Lazy loading of KanjiVG blocks and authored guide files; Hangul composition, NFD fallback; parsed strokes with start/end points |
+| `engine/guides.ts` | Parser for the authored guide format (`char: path \| path`, composites `char = A + B@dx,dy`), guide scripts and Hangul jamo boxes |
+| `engine/ghost.ts` | Faint font glyph drawn behind guide strokes, fitted to the 109 box |
 | `engine/svgpath.ts` | SVG path normaliser (relative, smooth and quadratic commands → absolute cubics) and sampling |
 | `practice/strokeCheck.ts` | Order, count and direction check of drawn strokes against stroke data |
 | `practice/speech.ts` | Voice selection per language (never another language), speech helpers |
@@ -119,6 +121,7 @@ CorpusEntry { id; native; transliteration?; pronunciation?; english?; family?; t
 - **ADR-4 Guides measured from the font.** Guide lines are placed from the ink of reference letters in the chosen font (e.g. Hebrew ב/ל/ק, Thai อ/ป/ฎ, Arabic س/ا/ن), and row size from the actual content, so swapping fonts never misaligns guides or clips marks.
 - **ADR-5 Never invent linguistic data.** No automatic readings, tones or stroke order in R1; user-supplied readings are printed verbatim; unsupported features are labelled.
 - **ADR-9 Stroke data from KanjiVG only (R4).** `scripts/build-strokes.py` copies each character's stroke paths and number positions unchanged from a pinned KanjiVG commit into 100 JSON blocks (7.9 MB in total, loaded per block only when needed). The layout model gained `path` and `circle` primitives drawn identically by SVG and PDF. No stroke order is derived from fonts; scripts without an openly licensed verified dataset get none.
+- **ADR-11 Authored writing guides for other scripts.** No openly licensed stroke-order dataset exists for Hebrew, Arabic, Thai, Devanagari, Gurmukhi, Ethiopic, Hangul, Greek or Cyrillic, so Script Studio ships its own hand-authored guides in `public/strokes/guides/<script>.txt` (109 box, as KanjiVG). Every guide is marked in the app as a first draft not yet checked by a teacher, and the font's own letter is drawn faintly behind so the true shape is always visible. Hangul syllables are composed from jamo at runtime; accented letters fall back to base + mark. This relaxes ADR-9 for these scripts only; Japanese still uses KanjiVG unchanged.
 - **ADR-10 Speech only through the browser's voices (R4).** No speech service of our own. A voice is used only if its language matches; online voices need the learner's consent because the browser or OS vendor receives the text.
 - **ADR-8 Collections in IndexedDB, not a server (R3).** Keeps lesson material on the device as the brief requires, and holds far more than localStorage. If the browser refuses storage, an in-memory store is used and the manager says so. Collections feed worksheets through the existing `text | reading | meaning` syntax, so imported readings print verbatim through the same path as typed ones.
 - **ADR-7 Romanise only where the script makes it deterministic (R2).** Korean Hangul, Japanese kana and Ethiopic fidel spell their sound; Arabic, Persian and Hebrew without vowels, and Thai (hidden vowels and tones), do not, so they get no automatic romanisation and the UI says why. Generated text is stored separately (`auto`) and the footer marks it as automatic.

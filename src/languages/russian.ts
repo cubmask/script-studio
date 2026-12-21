@@ -1,3 +1,4 @@
+import { authoredStrokeOrder } from './common';
 import { alphabeticLanguage, FONTS, stripCombining } from './alphabetic';
 import { russianLibrary } from '../library/russian';
 import { romanizeRussian } from '../translit/alphabetic';
@@ -20,5 +21,6 @@ export const russian = alphabeticLanguage({
     "Stress is not normally written. Learner texts mark it with an accent (вода́), which can be hidden in Settings.",
     "Ё is often printed as е in everyday text.",
   ],
+  strokeOrder: authoredStrokeOrder('the 33 printed capital and small letters (school cursive differs)'),
   library: russianLibrary,
 });

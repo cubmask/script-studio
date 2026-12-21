@@ -1,6 +1,6 @@
 import type { LanguageAdapter } from './types';
 import { arabicLibrary } from '../library/arabic';
-import { FONT_LICENSE, DEVICE_SPEECH, NO_STROKE_ORDER, letterGraphemes, nfc, spaceWords } from './common';
+import { FONT_LICENSE, DEVICE_SPEECH, letterGraphemes, nfc, spaceWords, authoredStrokeOrder } from './common';
 import { graphemes } from '../engine/text';
 
 /** Optional Arabic vowel layer: tanwin, fatha, damma, kasra, shadda, sukun, dagger alif and minor marks.
@@ -26,7 +26,7 @@ export const arabic: LanguageAdapter = {
   characters: (t) => letterGraphemes(t, 'ar'),
   words: spaceWords,
   cells: (u) => graphemes(u, 'ar'),
-  capabilities: { strokeOrder: NO_STROKE_ORDER, transliteration: { supported: false, note: 'No automatic romanisation: unvowelled Arabic does not show its vowels, so readings would be guesses. Library sets carry checked romanisations; for your own words type them after a "|".' }, audio: DEVICE_SPEECH },
+  capabilities: { strokeOrder: authoredStrokeOrder('the stand-alone Naskh letters: the body from the right first, then dots and hamza'), transliteration: { supported: false, note: 'No automatic romanisation: unvowelled Arabic does not show its vowels, so readings would be guesses. Library sets carry checked romanisations; for your own words type them after a "|".' }, audio: DEVICE_SPEECH },
   notes: [
     'Words are shaped with full contextual joining (initial, medial, final and isolated forms, lam-alif ligatures).',
     'In Character mode each letter is shown in its isolated form. The library has a positional-forms set (isolated, initial, medial, final).',

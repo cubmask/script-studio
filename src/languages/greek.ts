@@ -1,3 +1,4 @@
+import { authoredStrokeOrder } from './common';
 import { alphabeticLanguage, FONTS, stripCombining } from './alphabetic';
 import { greekLibrary } from '../library/greek';
 import { romanizeGreek } from '../translit/alphabetic';
@@ -20,5 +21,6 @@ export const greek = alphabeticLanguage({
     "Σ is written ς at the end of a word; type the form you want to practise.",
     "Andika has no Greek letters, so Greek offers Noto Sans and Noto Serif.",
   ],
+  strokeOrder: authoredStrokeOrder('the 24 capital and small letters, with tonos and dialytika'),
   library: greekLibrary,
 });

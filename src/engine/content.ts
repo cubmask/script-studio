@@ -33,7 +33,7 @@ export function parseEntries(input: string): ContentUnit[] {
   return out;
 }
 
-type UnitOptions = Pick<WorksheetConfig, 'marks' | 'dedupe'> & Partial<Pick<WorksheetConfig, 'transliterate' | 'nativeDigits'>>;
+type UnitOptions = Pick<WorksheetConfig, 'marks' | 'dedupe'> & Partial<Pick<WorksheetConfig, 'transliterate' | 'nativeDigits' | 'showPronunciation'>>;
 
 /** Replaces ASCII digits with the script's own digits. */
 export const toNativeDigits = (t: string, digits: string) => t.replace(/[0-9]/g, (d) => digits[Number(d)]);
@@ -82,7 +82,8 @@ export function buildUnits(input: string, mode: PracticeMode, adapter: LanguageA
   if (cfg.transliterate && adapter.transliteration) {
     units = units.map((u) => {
       const auto = adapter.transliteration!.romanize(u);
-      return auto && auto !== u.reading && auto !== u.text ? { ...u, auto } : u;
+      // A romanisation equal to the typed reading is dropped as a repeat, unless the reading is hidden.
+      return auto && (auto !== u.reading || cfg.showPronunciation === false) && auto !== u.text ? { ...u, auto } : u;
     });
   }
   return units;

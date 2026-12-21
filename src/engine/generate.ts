@@ -1,5 +1,5 @@
 // High-level API used by both the UI and the tests: input text + config -> DocumentModel / PDF.
-import type { DocumentModel, WorksheetConfig } from './types';
+import type { ContentUnit, DocumentModel, WorksheetConfig } from './types';
 import { FontRegistry } from './fonts';
 import { LANGUAGES, UI_FONT } from '../languages';
 import { buildUnits } from './content';
@@ -21,9 +21,22 @@ export async function ensureStrokes(strokes: StrokeRegistry | undefined, input: 
   await Promise.all([strokes.ensure(input), ...(reg ? strokes.ghostFonts(input).map((f) => reg.load(f).catch(() => f)) : [])]);
 }
 
+/** Drops the pronunciation or meaning from each item when Settings hides it. The text itself is never touched. */
+export function withoutHiddenNotes(units: ContentUnit[], cfg: Pick<WorksheetConfig, 'showPronunciation' | 'showMeaning'>): ContentUnit[] {
+  if (cfg.showPronunciation !== false && cfg.showMeaning !== false) return units;
+  return units.map((u) => {
+    const { reading, meaning, ...rest } = u;
+    return {
+      ...rest,
+      ...(reading !== undefined && cfg.showPronunciation !== false ? { reading } : {}),
+      ...(meaning !== undefined && cfg.showMeaning !== false ? { meaning } : {}),
+    };
+  });
+}
+
 export function generate(reg: FontRegistry, input: string, cfg: WorksheetConfig, strokes?: StrokeRegistry): DocumentModel & { unitCount: number } {
   const a = LANGUAGES[cfg.language];
-  const units = buildUnits(input, cfg.mode, a, cfg);
+  const units = withoutHiddenNotes(buildUnits(input, cfg.mode, a, cfg), cfg);
   const useStrokes = cfg.strokeOrder && a.capabilities.strokeOrder.supported ? strokes : undefined;
   const model = layoutWorksheet(units, cfg, a, { registry: reg, scriptFont: fontFileFor(cfg), uiFont: UI_FONT, strokes: useStrokes });
   return { ...model, unitCount: units.length };

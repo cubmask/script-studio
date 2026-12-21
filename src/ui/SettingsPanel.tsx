@@ -107,6 +107,9 @@ export function SettingsPanel({ cfg, adapter, update, presets, savePreset, loadP
           <option value="none">Hidden</option>
         </select>
       </Field>
+      <Toggle checked={cfg.showPronunciation} onChange={(showPronunciation) => update({ showPronunciation })} label="Show pronunciation" />
+      <Toggle checked={cfg.showMeaning} onChange={(showMeaning) => update({ showMeaning })} label="Show meaning" />
+      <small className="hint">Turn one off to leave that part out of the worksheet. Your text keeps it, so you can turn it back on.</small>
       {adapter.transliteration ? (
         <>
           <Toggle checked={cfg.transliterate} onChange={(transliterate) => update({ transliterate })} label={`Add automatic ${adapter.transliteration.name}`} />

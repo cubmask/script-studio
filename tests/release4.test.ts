@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { registry, strokes as strokeReg } from './helpers';
 import { DEFAULT_CONFIG, type GlyphsPrim, type WorksheetConfig } from '../src/engine/types';
-import { ensureFonts, ensureStrokes, generate } from '../src/engine/generate';
+import { ensureFonts, ensureStrokes, generate, withoutHiddenNotes } from '../src/engine/generate';
+import { buildUnits } from '../src/engine/content';
 import { documentToPdf } from '../src/engine/pdf';
 import { pageToSvg } from '../src/engine/svg';
 import { normalizePath, parsePath, samplePath } from '../src/engine/svgpath';
@@ -211,5 +212,33 @@ describe('recognition quiz', () => {
   });
   it('is deterministic for a seed', () => {
     expect(buildQuiz(items, 'native-to-meaning', 7)).toEqual(buildQuiz(items, 'native-to-meaning', 7));
+  });
+});
+
+describe('hiding pronunciation or meaning', () => {
+  const line = 'पानी | Keep aspirated consonants distinct · pānī | water';
+  const annotations = async (extra: Partial<WorksheetConfig>) => {
+    const doc = await gen(line, { language: 'hindi', fontId: LANGUAGES.hindi.fonts[0].id, ...LANGUAGES.hindi.defaults, mode: 'word', ...extra });
+    return doc.pages.flatMap((p) => p.items).filter((x): x is GlyphsPrim => x.type === 'glyphs' && !!x.text).map((x) => x.text).join(' ');
+  };
+  it('shows both by default', async () => {
+    const t = await annotations({});
+    expect(t).toContain('aspirated');
+    expect(t).toContain('water');
+  });
+  it('leaves the pronunciation out and keeps the meaning', async () => {
+    const t = await annotations({ showPronunciation: false });
+    expect(t).not.toContain('aspirated');
+    expect(t).toContain('water');
+  });
+  it('leaves the meaning out and keeps the pronunciation', async () => {
+    const t = await annotations({ showMeaning: false });
+    expect(t).toContain('aspirated');
+    expect(t).not.toContain('water');
+  });
+  it('keeps automatic romanisation when the typed reading is hidden', () => {
+    const [u] = withoutHiddenNotes(buildUnits('ਘਰ | ghara | house', 'word', LANGUAGES.punjabi, { marks: 'show', dedupe: true, transliterate: true, showPronunciation: false }), { showPronunciation: false, showMeaning: true });
+    expect(u).toMatchObject({ text: 'ਘਰ', auto: 'ghara', meaning: 'house' });
+    expect(u.reading).toBeUndefined();
   });
 });

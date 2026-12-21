@@ -74,6 +74,10 @@ export interface WorksheetConfig {
   pageNumbers: boolean;
   /** Where readings, romanisation and meanings appear. */
   annotation: AnnotationMode;
+  /** Print the typed pronunciation (the reading field) on the worksheet. */
+  showPronunciation: boolean;
+  /** Print the meaning on the worksheet. */
+  showMeaning: boolean;
   /** Add automatic romanisation where the adapter has a deterministic scheme. */
   transliterate: boolean;
   /** Write 0–9 with the script's own digits (Arabic-Indic, Persian, Thai). */
@@ -109,6 +113,8 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
   title: '',
   pageNumbers: true,
   annotation: 'above',
+  showPronunciation: true,
+  showMeaning: true,
   transliterate: false,
   nativeDigits: false,
   activity: 'trace',

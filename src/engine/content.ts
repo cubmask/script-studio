@@ -12,28 +12,39 @@ export function extractGaps(text: string): { text: string; gaps: string[] } {
 }
 
 /**
- * Line syntax: `native text | reading | meaning | speaker` — everything after the text is optional.
+ * Line syntax: `native text | pronunciation | meaning | speaker | transliteration` — everything after the text is optional.
+ * A pronunciation field written as `notes · transliteration` (how collections used to fill it) is split the same way.
  * Words in {braces} are the line's recall targets (blanked in fill-the-gaps); the braces are not printed.
  */
+/** How a pronunciation and a transliteration were joined in one field. */
+export const READING_JOIN = ' · ';
+
 export function parseEntries(input: string): ContentUnit[] {
   const out: ContentUnit[] = [];
   for (const raw of input.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    const [first, reading, meaning, speaker] = line.includes('|') ? line.split('|').map((p) => p.trim()) : [line];
+    const [first, typed, meaning, speaker, translitField] = line.includes('|') ? line.split('|').map((p) => p.trim()) : [line];
+    let reading = typed, translit = translitField;
+    if (!translit && typed?.includes(READING_JOIN)) {
+      const at = typed.lastIndexOf(READING_JOIN);
+      reading = typed.slice(0, at).trim();
+      translit = typed.slice(at + READING_JOIN.length).trim();
+    }
     const { text, gaps } = extractGaps(first);
     if (!text) continue;
     const u: ContentUnit = { text };
     if (reading) u.reading = reading;
     if (meaning) u.meaning = meaning;
     if (speaker) u.speaker = speaker;
+    if (translit) u.translit = translit;
     if (gaps.length) u.gaps = gaps;
     out.push(u);
   }
   return out;
 }
 
-type UnitOptions = Pick<WorksheetConfig, 'marks' | 'dedupe'> & Partial<Pick<WorksheetConfig, 'transliterate' | 'nativeDigits' | 'showPronunciation'>>;
+type UnitOptions = Pick<WorksheetConfig, 'marks' | 'dedupe'> & Partial<Pick<WorksheetConfig, 'transliterate' | 'nativeDigits' | 'showPronunciation' | 'showTransliteration'>>;
 
 /** Replaces ASCII digits with the script's own digits. */
 export const toNativeDigits = (t: string, digits: string) => t.replace(/[0-9]/g, (d) => digits[Number(d)]);
@@ -57,9 +68,9 @@ export function buildUnits(input: string, mode: PracticeMode, adapter: LanguageA
       else units.push(...chars.map((c) => ({ text: c })));
     }
   } else if (mode === 'word') {
-    const listLike = entries.length > 1 || entries.some((e) => e.reading || e.meaning) || LIST_SEPARATORS.test(entries[0]?.text ?? '');
+    const listLike = entries.length > 1 || entries.some((e) => e.reading || e.meaning || e.translit) || LIST_SEPARATORS.test(entries[0]?.text ?? '');
     for (const e of entries) {
-      if (e.reading || e.meaning) { units.push(e); continue; }
+      if (e.reading || e.meaning || e.translit) { units.push(e); continue; }
       if (listLike) {
         for (const item of e.text.split(LIST_SEPARATORS)) {
           const t = item.trim();
@@ -82,8 +93,9 @@ export function buildUnits(input: string, mode: PracticeMode, adapter: LanguageA
   if (cfg.transliterate && adapter.transliteration) {
     units = units.map((u) => {
       const auto = adapter.transliteration!.romanize(u);
-      // A romanisation equal to the typed reading is dropped as a repeat, unless the reading is hidden.
-      return auto && (auto !== u.reading || cfg.showPronunciation === false) && auto !== u.text ? { ...u, auto } : u;
+      // A romanisation equal to a typed reading is dropped as a repeat, unless that reading is hidden.
+      const repeat = (auto === u.reading && cfg.showPronunciation !== false) || (auto === u.translit && cfg.showTransliteration !== false);
+      return auto && !repeat && auto !== u.text ? { ...u, auto } : u;
     });
   }
   return units;

@@ -19,7 +19,7 @@ function shuffle<T>(xs: T[], r: () => number): T[] {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-const readingOf = (u: ContentUnit) => u.reading || u.auto || '';
+const readingOf = (u: ContentUnit) => u.translit || u.reading || u.auto || '';
 
 export function buildQuiz(items: ContentUnit[], kind: QuizKind, seed = Date.now()): Question[] {
   const r = rng(seed);

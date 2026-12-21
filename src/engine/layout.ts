@@ -227,7 +227,7 @@ export function layoutWorksheet(
   const groups: Group[] = [];
   const annotationH = 11;
   const ANN_SIZE = 7.5;
-  const annText = (u: ContentUnit) => [u.reading, u.auto, u.meaning].filter(Boolean).join('  ·  ');
+  const annText = (u: ContentUnit) => [u.reading, u.translit, u.auto, u.meaning].filter(Boolean).join('  ·  ');
   const annMode = cfg.annotation;
   const keyItems: ContentUnit[] = [];
   // "Beside" reserves a column at the end of each row for the annotation.
@@ -322,7 +322,7 @@ export function layoutWorksheet(
    * Only when the romanisation comes from the text itself (no typed reading) and every line has one.
    */
   const autoPerLine = (u: ContentUnit, lines: string[]): string[] | null => {
-    if (lines.length < 2 || !u.auto || u.reading || !a.transliteration || promptOf) return null;
+    if (lines.length < 2 || !u.auto || u.reading || u.translit || !a.transliteration || promptOf) return null;
     const out = lines.map((ln) => a.transliteration!.romanize({ text: ln }));
     return out.every((r): r is string => !!r) ? out : null;
   };
@@ -790,7 +790,7 @@ export function layoutWorksheet(
       const kn = cfg.activity && cfg.activity !== 'trace' ? number.get(u) ?? i + 1 : i + 1;
       page!.items.push(...label(`${kn}.`, 8, x0, base, 'left', COLORS.faint));
       const gapList = usedGaps.get(u)?.length ? `[${usedGaps.get(u)!.join(', ')}]` : '';
-      const info = [gapList, u.speaker && `${u.speaker}:`, u.reading, u.auto, u.meaning].filter(Boolean).join('  ·  ');
+      const info = [gapList, u.speaker && `${u.speaker}:`, u.reading, u.translit, u.auto, u.meaning].filter(Boolean).join('  ·  ');
       if (rtl) {
         page!.items.push(...label(u.text, 13, x1, base, 'right', COLORS.ink));
         page!.items.push(...label(info, 9, x0 + 20, base, 'left'));

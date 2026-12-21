@@ -114,7 +114,7 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
         placeholder={`Type or paste ${adapter.name} here…`} rows={9}
       />
       <p className="hint">
-        One item per line. Add a reading and meaning with bars: <code dir="ltr">word | reading | meaning</code>, and a dialogue speaker as a fourth field. Mark words to test with <code dir="ltr">{"{braces}"}</code>. Readings are printed exactly as you type them.
+        One item per line. Add a reading and meaning with bars: <code dir="ltr">word | reading | meaning</code>, a dialogue speaker as a fourth field and a transliteration as a fifth: <code dir="ltr">word | notes | meaning | speaker | translit</code>. Mark words to test with <code dir="ltr">{"{braces}"}</code>. Readings are printed exactly as you type them.
       </p>
       <div className="row-buttons">
         <button onClick={() => setText(adapter.samples[cfg.mode])}>Load {cfg.mode} sample</button>

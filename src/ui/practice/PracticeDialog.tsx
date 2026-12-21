@@ -56,7 +56,7 @@ export function PracticeDialog({ cfg, adapter, text, fontFamily, onClose }: { cf
             </select>
             <button aria-label="Next item" disabled={idx >= items.length - 1} onClick={() => setIdx(idx + 1)}>›</button>
             {speech.canSpeak && <button onClick={() => void speech.say(item.text)}>▶ Listen</button>}
-            {(item.reading || item.meaning) && <span className="hint">{[item.reading, item.meaning].filter(Boolean).join(' · ')}</span>}
+            {(item.reading || item.translit || item.meaning) && <span className="hint">{[item.reading, item.translit, item.meaning].filter(Boolean).join(' · ')}</span>}
           </div>
           <div className="practice-grid">
             <WritePad item={item} adapter={adapter} fontFamily={fontFamily} strokeData={single} cellScript={cellScript} />

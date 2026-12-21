@@ -21,14 +21,15 @@ export async function ensureStrokes(strokes: StrokeRegistry | undefined, input: 
   await Promise.all([strokes.ensure(input), ...(reg ? strokes.ghostFonts(input).map((f) => reg.load(f).catch(() => f)) : [])]);
 }
 
-/** Drops the pronunciation or meaning from each item when Settings hides it. The text itself is never touched. */
-export function withoutHiddenNotes(units: ContentUnit[], cfg: Pick<WorksheetConfig, 'showPronunciation' | 'showMeaning'>): ContentUnit[] {
-  if (cfg.showPronunciation !== false && cfg.showMeaning !== false) return units;
+/** Drops the pronunciation, transliteration or meaning from each item when Settings hides it. The text itself is never touched. */
+export function withoutHiddenNotes(units: ContentUnit[], cfg: Partial<Pick<WorksheetConfig, 'showPronunciation' | 'showTransliteration' | 'showMeaning'>>): ContentUnit[] {
+  if (cfg.showPronunciation !== false && cfg.showTransliteration !== false && cfg.showMeaning !== false) return units;
   return units.map((u) => {
-    const { reading, meaning, ...rest } = u;
+    const { reading, translit, meaning, ...rest } = u;
     return {
       ...rest,
       ...(reading !== undefined && cfg.showPronunciation !== false ? { reading } : {}),
+      ...(translit !== undefined && cfg.showTransliteration !== false ? { translit } : {}),
       ...(meaning !== undefined && cfg.showMeaning !== false ? { meaning } : {}),
     };
   });

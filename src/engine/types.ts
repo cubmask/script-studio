@@ -76,6 +76,8 @@ export interface WorksheetConfig {
   annotation: AnnotationMode;
   /** Print the typed pronunciation (the reading field) on the worksheet. */
   showPronunciation: boolean;
+  /** Print the typed transliteration on the worksheet. */
+  showTransliteration: boolean;
   /** Print the meaning on the worksheet. */
   showMeaning: boolean;
   /** Add automatic romanisation where the adapter has a deterministic scheme. */
@@ -114,6 +116,7 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
   pageNumbers: true,
   annotation: 'above',
   showPronunciation: true,
+  showTransliteration: true,
   showMeaning: true,
   transliterate: false,
   nativeDigits: false,
@@ -124,8 +127,11 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
 /** One practice item after parsing user input. User-supplied data is preserved verbatim. */
 export interface ContentUnit {
   text: string;
+  /** The typed pronunciation: a reading or pronunciation notes (2nd bar field). */
   reading?: string;
   meaning?: string;
+  /** The typed transliteration (5th bar field), kept apart so it can be shown without the pronunciation. */
+  translit?: string;
   /** Automatic romanisation (never replaces a user-supplied reading). */
   auto?: string;
   /** Who says this line in a dialogue (4th bar field). */

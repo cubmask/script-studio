@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { registry, strokes as strokeReg } from './helpers';
 import { DEFAULT_CONFIG, type GlyphsPrim, type WorksheetConfig } from '../src/engine/types';
 import { ensureFonts, ensureStrokes, generate, withoutHiddenNotes } from '../src/engine/generate';
-import { buildUnits } from '../src/engine/content';
+import { buildUnits, parseEntries } from '../src/engine/content';
+import { entriesToWorksheetText } from '../src/corpus/collections';
 import { documentToPdf } from '../src/engine/pdf';
 import { pageToSvg } from '../src/engine/svg';
 import { normalizePath, parsePath, samplePath } from '../src/engine/svgpath';
@@ -235,6 +236,29 @@ describe('hiding pronunciation or meaning', () => {
     const t = await annotations({ showMeaning: false });
     expect(t).toContain('aspirated');
     expect(t).not.toContain('water');
+  });
+  it('hides the pronunciation notes and keeps the transliteration', async () => {
+    const t = await annotations({ showPronunciation: false });
+    expect(t).not.toContain('aspirated');
+    expect(t).toContain('pānī');
+    expect(t).toContain('water');
+  });
+  it('hides the transliteration and keeps the pronunciation notes', async () => {
+    const t = await annotations({ showTransliteration: false });
+    expect(t).toContain('aspirated');
+    expect(t).not.toContain('pānī');
+  });
+  it('reads the transliteration from the 5th field, or from an old "notes · transliteration" field', () => {
+    expect(parseEntries('पानी | notes | water |  | pānī')[0]).toMatchObject({ reading: 'notes', meaning: 'water', translit: 'pānī' });
+    expect(parseEntries('पानी | Keep it short. · pānī | water')[0]).toMatchObject({ reading: 'Keep it short.', translit: 'pānī' });
+    expect(parseEntries('पानी | pānī | water')[0]).toMatchObject({ reading: 'pānī' });
+  });
+  it('writes a collection\'s pronunciation and transliteration into separate fields', () => {
+    const e = { id: 'x', native: 'वह कहता है', pronunciation: 'Keep nasal vowels nasal.', transliteration: 'vah kahtā hai', english: 'He says', tags: [] };
+    const text = entriesToWorksheetText([e]);
+    expect(text).toBe('वह कहता है | Keep nasal vowels nasal. | He says |  | vah kahtā hai');
+    expect(parseEntries(text)[0]).toMatchObject({ reading: 'Keep nasal vowels nasal.', translit: 'vah kahtā hai', meaning: 'He says' });
+    expect(entriesToWorksheetText([{ id: 'y', native: 'पानी', transliteration: 'pānī', tags: [] }])).toBe('पानी |  |  |  | pānī');
   });
   it('keeps automatic romanisation when the typed reading is hidden', () => {
     const [u] = withoutHiddenNotes(buildUnits('ਘਰ | ghara | house', 'word', LANGUAGES.punjabi, { marks: 'show', dedupe: true, transliterate: true, showPronunciation: false }), { showPronunciation: false, showMeaning: true });

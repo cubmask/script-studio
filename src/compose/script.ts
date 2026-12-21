@@ -7,10 +7,10 @@ import type { GeneratedScript, ScriptKind, ScriptLine } from './types';
 
 const clean = (s: string | undefined) => (s ?? '').replace(/\|/g, '/').replace(/[{}]/g, '').replace(/\s*\n\s*/g, ' ').trim();
 
-/** Editor lines: `text with {targets} | reading | meaning | speaker`. */
+/** Editor lines: `text with {targets} |  | meaning | speaker | romanisation`. The romanisation is a transliteration, as in saved collections. */
 export function scriptToWorksheetText(lines: ScriptLine[]): string {
   return lines.map((l) => {
-    const fields = [markTargets(clean(l.text), l.targets.map(clean)), clean(l.reading), clean(l.meaning), clean(l.speaker)];
+    const fields = [markTargets(clean(l.text), l.targets.map(clean)), '', clean(l.meaning), clean(l.speaker), clean(l.reading)];
     while (fields.length > 1 && !fields[fields.length - 1]) fields.pop();
     return fields.join(' | ');
   }).join('\n');

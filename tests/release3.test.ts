@@ -153,7 +153,7 @@ describe('collections', () => {
     expect(again.map(({ id, ...x }) => x)).toEqual(e.map(({ id, ...x }) => x));
   });
   it('writes worksheet text that keeps both reading forms', () => {
-    expect(entriesToWorksheetText(importFile('japanese.csv').entries.slice(0, 1))).toBe('水 | みず · mizu | water');
+    expect(entriesToWorksheetText(importFile('japanese.csv').entries.slice(0, 1))).toBe('水 | みず | water |  | mizu');
     expect(entriesToWorksheetText([{ id: 'x', native: 'ก', tags: [] }])).toBe('ก');
     expect(entriesToWorksheetText([{ id: 'x', native: 'ก', english: 'chicken', tags: [] }])).toBe('ก |  | chicken');
   });

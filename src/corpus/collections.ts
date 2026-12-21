@@ -43,7 +43,7 @@ export function textToEntries(text: string, split: TxtSplit, adapter: LanguageAd
     return parseEntries(clean).map((u) => ({
       id: newId(), native: u.text,
       tags: dedupe([...extraTags, ...(u.speaker ? [`${SPEAKER_TAG}${u.speaker}`] : []), ...(u.gaps ?? []).map((g) => `${TARGET_TAG}${g}`)]),
-      ...(u.reading ? { pronunciation: u.reading } : {}), ...(u.meaning ? { english: u.meaning } : {}),
+      ...(u.reading ? { pronunciation: u.reading } : {}), ...(u.translit ? { transliteration: u.translit } : {}), ...(u.meaning ? { english: u.meaning } : {}),
     }));
   }
   const body = clean.split(/\r?\n/).map((l) => l.split('|')[0]).join('\n');
@@ -142,14 +142,16 @@ export function markTargets(text: string, targets: string[]): string {
   return out;
 }
 /**
- * Editor text in the `native | reading | meaning | speaker` syntax, so worksheets print the user's own data verbatim.
+ * Editor text in the `native | pronunciation | meaning | speaker | transliteration` syntax, so worksheets print the user's own data verbatim.
+ * Pronunciation and transliteration stay in their own fields so each can be hidden on its own.
  * Recall targets saved as tags come back as {braces}.
  */
 export function entriesToWorksheetText(entries: CorpusEntry[]): string {
   return entries.map((e) => {
-    const r = readingOf(e), m = e.english ?? '', sp = tagged(e, SPEAKER_TAG)[0] ?? '';
+    const p = e.pronunciation ?? '', m = e.english ?? '', sp = tagged(e, SPEAKER_TAG)[0] ?? '';
+    const t = e.transliteration && e.transliteration !== p ? e.transliteration : '';
     const native = markTargets(bar(e.native).replace(/[{}]/g, ''), tagged(e, TARGET_TAG));
-    const fields = [native, bar(r), bar(m), bar(sp)];
+    const fields = [native, bar(p), bar(m), bar(sp), bar(t)];
     while (fields.length > 1 && !fields[fields.length - 1]) fields.pop();
     return fields.join(' | ');
   }).join('\n');

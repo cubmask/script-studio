@@ -12,7 +12,7 @@ import { fileNameFrom } from './fileName';
 
 interface Props {
   adapter: LanguageAdapter; corpus: CorpusApi; fontFamily: string; editorText: string; initialId?: string;
-  onClose: () => void; onUse: (text: string, append: boolean) => void; onImport: (targetId?: string) => void;
+  onClose: () => void; onUse: (text: string, append: boolean, name: string) => void; onImport: (targetId?: string) => void;
 }
 
 const SHOWN = ['transliteration', 'pronunciation', 'english', 'topic', 'level'] as const;
@@ -95,8 +95,8 @@ export function CollectionManager({ adapter, corpus, fontFamily, editorText, ini
             </p>
 
             <div className="row-buttons">
-              <button className="primary" disabled={!shown.length} onClick={() => onUse(entriesToWorksheetText(shown), false)}>Use {filtered ? 'these' : 'all'} in worksheet</button>
-              <button disabled={!shown.length} onClick={() => onUse(entriesToWorksheetText(shown), true)}>Add to my text</button>
+              <button className="primary" disabled={!shown.length} onClick={() => onUse(entriesToWorksheetText(shown), false, sel.name)}>Use {filtered ? 'these' : 'all'} in worksheet</button>
+              <button disabled={!shown.length} onClick={() => onUse(entriesToWorksheetText(shown), true, sel.name)}>Add to my text</button>
               {filtered && <button disabled={!shown.length} onClick={() => create(`${sel.name} (${[filter.tag, filter.topic, filter.level, filter.family, filter.query].filter(Boolean).join(', ')})`, shown.map((e) => ({ ...e, id: newId(), tags: [...e.tags] })))}>Save these as a new set</button>}
               <button disabled={!entries.length} onClick={() => downloadText(`${fileNameFrom(sel.name, 'collection')}.csv`, collectionToCsv(shown))}>Export CSV</button>
             </div>

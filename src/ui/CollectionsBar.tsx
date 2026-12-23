@@ -5,13 +5,14 @@ import type { CorpusApi } from './corpusState';
 import { CollectionManager } from './CollectionManager';
 import { ImportDialog } from './ImportDialog';
 
-interface Props { adapter: LanguageAdapter; corpus: CorpusApi; fontFamily: string; text: string; onUse: (text: string, append: boolean) => void }
+interface Props { adapter: LanguageAdapter; corpus: CorpusApi; fontFamily: string; text: string; title: string; onUse: (text: string, append: boolean, name: string) => void; onSaved: (name: string) => void }
 
 /** "My collections" block in the Content panel: pick a saved set, import a file, or save the editor text as a set. */
-export function CollectionsBar({ adapter, corpus, fontFamily, text, onUse }: Props) {
+export function CollectionsBar({ adapter, corpus, fontFamily, text, title, onUse, onSaved }: Props) {
   const mine = corpus.collections.filter((c) => c.language === adapter.id);
   const [selId, setSelId] = useState('');
-  const sel = mine.find((c) => c.id === selId) ?? mine[mine.length - 1];
+  // Until one is picked, show the collection the worksheet is named after, so the list and the title agree.
+  const sel = mine.find((c) => c.id === selId) ?? mine.find((c) => c.name === title) ?? mine[mine.length - 1];
   const [dialog, setDialog] = useState<null | { kind: 'import'; target?: string } | { kind: 'manage'; id?: string }>(null);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
@@ -21,6 +22,7 @@ export function CollectionsBar({ adapter, corpus, fontFamily, text, onUse }: Pro
     const entries = textToEntries(text, 'lines', adapter);
     const c = await corpus.save(newCollection(adapter.id, name || `My ${adapter.name.split(' ')[0]} set`, entries));
     setSelId(c.id); setSaving(false); setName(''); setMsg(`Saved “${c.name}” with ${entries.length} entries.`);
+    onSaved(c.name);
   };
   const opened = (c: Collection) => { setSelId(c.id); setDialog({ kind: 'manage', id: c.id }); };
 
@@ -33,7 +35,7 @@ export function CollectionsBar({ adapter, corpus, fontFamily, text, onUse }: Pro
             {mine.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.entries.length})</option>)}
           </select>
           <div className="row-buttons">
-            <button className="primary-soft" disabled={!sel?.entries.length} onClick={() => sel && onUse(entriesToWorksheetText(sel.entries), false)}>Use this collection</button>
+            <button className="primary-soft" disabled={!sel?.entries.length} onClick={() => sel && onUse(entriesToWorksheetText(sel.entries), false, sel.name)}>Use this collection</button>
             <button onClick={() => setDialog({ kind: 'manage', id: sel?.id })}>Manage…</button>
           </div>
         </>
@@ -56,7 +58,7 @@ export function CollectionsBar({ adapter, corpus, fontFamily, text, onUse }: Pro
       {dialog?.kind === 'manage' && (
         <CollectionManager adapter={adapter} corpus={corpus} fontFamily={fontFamily} editorText={text} initialId={dialog.id}
           onClose={() => setDialog(null)} onImport={(target) => setDialog({ kind: 'import', target })}
-          onUse={(t, append) => { onUse(t, append); setDialog(null); }} />
+          onUse={(t, append, name) => { onUse(t, append, name); setDialog(null); }} />
       )}
     </div>
   );

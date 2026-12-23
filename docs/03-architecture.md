@@ -69,7 +69,7 @@ GlyphsPrim { fontKey; scale; glyphs: {gid,x,y}[]; color; opacity; style: fill|ou
 ```
 Worksheet config gained `activity` (trace | recall | recognition | dictation | progressive) and `strokeOrder` in R4.
 
-Persistence (localStorage): `ss.config`, `ss.texts` (per language), `ss.presets`, `ss.theme`. Collections (R3) live in IndexedDB (`script-studio` → `collections`), one record per collection:
+Persistence (localStorage): `ss.config`, `ss.texts` and `ss.titles` (per language), `ss.presets`, `ss.theme`. Collections (R3) live in IndexedDB (`script-studio` → `collections`), one record per collection:
 ```ts
 Collection { id; language; name; entries: CorpusEntry[]; created; updated }
 CorpusEntry { id; native; transliteration?; pronunciation?; english?; family?; topic?; level?; source?; tags: string[] }

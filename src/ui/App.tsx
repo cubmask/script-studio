@@ -7,6 +7,7 @@ import { ContentPanel } from './ContentPanel';
 import { SettingsPanel } from './SettingsPanel';
 import { PreviewPanel } from './PreviewPanel';
 import { useCorpus } from './corpusState';
+import { titleForOtherText } from './title';
 
 type Tab = 'content' | 'settings' | 'preview';
 type Theme = 'light' | 'dark';
@@ -23,6 +24,8 @@ const DEFAULT_SIZE = { cellMm: DEFAULT_CONFIG.cellMm, rowHeightMm: DEFAULT_CONFI
 export function App() {
   const [cfg, setCfg] = useState<WorksheetConfig>(() => ({ ...DEFAULT_CONFIG, ...loadJSON('ss.config', withLanguage(DEFAULT_CONFIG, 'japanese')) }));
   const [texts, setTexts] = useState<Record<LanguageId, string>>(() => loadJSON('ss.texts', initialTexts()));
+  // Each language keeps its own title, as it keeps its own text.
+  const [titles, setTitles] = useState<Partial<Record<LanguageId, string>>>(() => loadJSON('ss.titles', {}));
   const [presets, setPresets] = useState<Presets>(() => loadJSON('ss.presets', {}));
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('ss.theme') as Theme) ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   const [tab, setTab] = useState<Tab>('content');
@@ -33,6 +36,8 @@ export function App() {
 
   useEffect(() => saveJSON('ss.config', cfg), [cfg]);
   useEffect(() => saveJSON('ss.texts', texts), [texts]);
+  useEffect(() => setTitles((all) => ({ ...all, [cfg.language]: cfg.title })), [cfg.language, cfg.title]);
+  useEffect(() => saveJSON('ss.titles', titles), [titles]);
   useEffect(() => saveJSON('ss.presets', presets), [presets]);
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('ss.theme', theme); }, [theme]);
 
@@ -59,9 +64,13 @@ export function App() {
   }, [cfg, text]);
 
   const update = useCallback((patch: Partial<WorksheetConfig>) => setCfg((c) => ({ ...c, ...patch })), []);
-  const setLanguage = useCallback((l: LanguageId) => setCfg((c) => withLanguage(c, l)), []);
+  const setLanguage = useCallback((l: LanguageId) => setCfg((c) => (c.language === l ? withLanguage(c, l) : { ...withLanguage(c, l), title: titles[l] ?? '' })), [titles]);
   const setText = useCallback((t: string) => setTexts((all) => ({ ...all, [cfg.language]: t })), [cfg.language]);
-  const reset = useCallback(() => setCfg(withLanguage({ ...DEFAULT_CONFIG, mode: cfg.mode }, cfg.language)), [cfg.language, cfg.mode]);
+  const reset = useCallback(() => {
+    // The text stays, so a title that came from its collection stays too.
+    const fromCollection = titleForOtherText(cfg.title, corpus.collections.map((c) => c.name)) !== cfg.title;
+    setCfg(withLanguage({ ...DEFAULT_CONFIG, mode: cfg.mode, title: fromCollection ? cfg.title : '' }, cfg.language));
+  }, [cfg.language, cfg.mode, cfg.title, corpus.collections]);
   const savePreset = useCallback((name: string) => setPresets((p) => ({ ...p, [name]: cfg })), [cfg]);
   const loadPreset = useCallback((name: string) => { const p = presets[name]; if (p) setCfg({ ...DEFAULT_CONFIG, ...p }); }, [presets]);
   const deletePreset = useCallback((name: string) => setPresets((p) => { const n = { ...p }; delete n[name]; return n; }), []);

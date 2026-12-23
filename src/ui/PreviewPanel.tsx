@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { DocumentModel, WorksheetConfig } from '../engine/types';
+import type { DocumentModel } from '../engine/types';
 import { pageToSvg } from '../engine/svg';
 import { documentToPdf } from '../engine/pdf';
 import { registry } from './service';
+import { fileNameFrom } from './fileName';
 
 interface Props {
   doc: (DocumentModel & { unitCount: number }) | null;
-  cfg: WorksheetConfig;
   status: { busy: boolean; error?: string };
   onReset: () => void;
 }
 const PT_TO_PX = 96 / 72;
 const PT_TO_MM = 25.4 / 72;
 
-export function PreviewPanel({ doc, cfg, status, onReset }: Props) {
+export function PreviewPanel({ doc, status, onReset }: Props) {
   const [zoom, setZoom] = useState<number | 'fit'>('fit');
   const [current, setCurrent] = useState(0);
   const [fitScale, setFitScale] = useState(0.8);
@@ -76,7 +76,7 @@ export function PreviewPanel({ doc, cfg, status, onReset }: Props) {
       const bytes = await documentToPdf(doc, registry);
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
       const a = document.createElement('a');
-      a.href = url; a.download = `script-studio-${cfg.language}-${cfg.mode}.pdf`;
+      a.href = url; a.download = `${fileNameFrom(doc.title)}.pdf`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (e) { setExportError((e as Error).message); }
@@ -89,7 +89,10 @@ export function PreviewPanel({ doc, cfg, status, onReset }: Props) {
     const w = doc.pages[0].width * PT_TO_MM, h = doc.pages[0].height * PT_TO_MM;
     root.innerHTML = `<style>@page { size: ${w.toFixed(1)}mm ${h.toFixed(1)}mm; margin: 0 }</style>` +
       doc.pages.map((_, i) => svgOf(i)).map((s) => `<div class="print-page" style="width:${w}mm;height:${h}mm">${s}</div>`).join('');
-    const clear = () => { root.innerHTML = ''; window.removeEventListener('afterprint', clear); };
+    // Browsers offer the page title as the file name for "Save as PDF".
+    const pageTitle = document.title;
+    document.title = fileNameFrom(doc.title);
+    const clear = () => { root.innerHTML = ''; document.title = pageTitle; window.removeEventListener('afterprint', clear); };
     window.addEventListener('afterprint', clear);
     window.print();
   };

@@ -9,7 +9,8 @@ import {
 import type { CorpusApi } from './corpusState';
 import { Modal } from './Modal';
 import { Segmented, Stepper, Toggle } from './controls';
-import { downloadText, fileSlug, loadJSON, saveJSON } from './service';
+import { downloadText, loadJSON, saveJSON } from './service';
+import { fileNameFrom } from './fileName';
 
 interface Props {
   adapter: LanguageAdapter; corpus: CorpusApi; text: string; fontFamily: string;
@@ -188,7 +189,7 @@ export function ComposeDialog({ adapter, corpus, text, fontFamily, onClose, onUs
               </div>
               <div className="row-buttons">
                 <button onClick={() => void save()}>Save as collection</button>
-                <button onClick={() => downloadText(`${fileSlug(script.title)}.txt`, scriptToPlainText(script, adapter), 'text/plain', false)}>Download .txt</button>
+                <button onClick={() => downloadText(`${fileNameFrom(script.title, 'script')}.txt`, scriptToPlainText(script, adapter), 'text/plain', false)}>Download .txt</button>
               </div>
               {saved && <p className="hint" role="status">{saved}</p>}
             </>

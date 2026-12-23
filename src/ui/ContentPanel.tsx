@@ -9,6 +9,7 @@ import { fontFamilyFor } from './service';
 import { Segmented, Toggle } from './controls';
 import { LibraryPicker } from './LibraryPicker';
 import { CollectionsBar } from './CollectionsBar';
+import { titleForCollection, titleForOtherText } from './title';
 import type { CorpusApi } from './corpusState';
 
 interface Props {
@@ -34,10 +35,16 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
   const fileRef = useRef<HTMLInputElement>(null);
   const [practising, setPractising] = useState(false);
   const [composing, setComposing] = useState(false);
+  const titleWithoutCollection = titleForOtherText(cfg.title, corpus.collections.map((c) => c.name));
+  /** Puts text that is not from a collection in the editor, in place of what was there. */
+  const replaceText = (t: string) => {
+    update({ title: titleWithoutCollection });
+    setText(t);
+  };
   const openFile = async (f: File | undefined) => {
     if (!f) return;
     const t = await f.text(); // read locally; nothing is uploaded
-    setText(t.replace(/^﻿/, ''));
+    replaceText(t.replace(/^﻿/, ''));
   };
   return (
     <div className="panel-body">
@@ -63,12 +70,14 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
 
       <LibraryPicker adapter={adapter} onLoad={(set, append) => {
         update({ mode: set.mode, guide: 'auto' });
-        setText(append && text.trim() ? `${text.replace(/\s+$/, '')}\n${set.lines}` : set.lines);
+        if (append && text.trim()) setText(`${text.replace(/\s+$/, '')}\n${set.lines}`);
+        else replaceText(set.lines);
       }} />
 
-      <CollectionsBar adapter={adapter} corpus={corpus} fontFamily={fontFamily} text={text} onUse={(lines, append) => {
-        if (cfg.mode === 'text') update({ mode: 'word', guide: 'auto' });
-        setText(append && text.trim() ? `${text.replace(/\s+$/, '')}\n${lines}` : lines);
+      <CollectionsBar adapter={adapter} corpus={corpus} fontFamily={fontFamily} text={text} title={cfg.title} onSaved={(name) => update({ title: titleForCollection(titleWithoutCollection, name, true) })} onUse={(lines, append, name) => {
+        const added = append && !!text.trim();
+        update({ title: titleForCollection(cfg.title, name, added), ...(cfg.mode === 'text' ? { mode: 'word', guide: 'auto' } : {}) });
+        setText(added ? `${text.replace(/\s+$/, '')}\n${lines}` : lines);
       }} />
 
       <h2 className="panel-title">Practice</h2>
@@ -117,9 +126,9 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
         One item per line. Add a reading and meaning with bars: <code dir="ltr">word | reading | meaning</code>, a dialogue speaker as a fourth field and a transliteration as a fifth: <code dir="ltr">word | notes | meaning | speaker | translit</code>. Mark words to test with <code dir="ltr">{"{braces}"}</code>. Readings are printed exactly as you type them.
       </p>
       <div className="row-buttons">
-        <button onClick={() => setText(adapter.samples[cfg.mode])}>Load {cfg.mode} sample</button>
+        <button onClick={() => replaceText(adapter.samples[cfg.mode])}>Load {cfg.mode} sample</button>
         <button onClick={() => fileRef.current?.click()}>Open .txt</button>
-        <button onClick={() => setText('')}>Clear</button>
+        <button onClick={() => replaceText('')}>Clear</button>
         <input ref={fileRef} type="file" accept=".txt,text/plain" hidden onChange={(e) => { void openFile(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       {cfg.mode !== 'text' && <Toggle checked={cfg.dedupe} onChange={(dedupe) => update({ dedupe })} label="Remove duplicates (keeps first-seen order)" />}

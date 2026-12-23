@@ -191,6 +191,53 @@ try {
   if (persisted < 1) errors.push('collections did not survive reload');
   results.push({ r3persistedAfterReload: persisted });
   console.log(`collections for Thai after reload: ${persisted}`);
+  // The title follows the collection in use, and each language keeps its own
+  const title = page.locator('#title');
+  const expectTitle = async (want, when) => {
+    await page.waitForTimeout(150);
+    const got = await title.inputValue();
+    results.push({ titleCheck: when, got });
+    if (got !== want) errors.push(`title ${when}: expected "${want}", got "${got}"`);
+  };
+  const saveSet = async (name) => {
+    await page.getByRole('button', { name: 'Save my text as a set' }).click();
+    await page.getByLabel('Set name', { exact: true }).fill(name);
+    await page.locator('.collections form').getByRole('button', { name: 'Save' }).click();
+    await page.locator('.collections [role=status]', { hasText: name }).waitFor();
+  };
+  await page.locator('.lang', { hasText: 'Hindi' }).click();
+  await title.fill('');
+  await saveSet('Hindi Script - Weekends & Hobbies');
+  await expectTitle('Hindi Script - Weekends & Hobbies', 'after saving the text as a set');
+  await saveSet('Hindi Script - Food');
+  await expectTitle('Hindi Script - Food', 'after saving again under another name');
+  await page.locator('#my-col').selectOption({ label: await page.locator('#my-col option', { hasText: 'Weekends' }).textContent() });
+  await page.getByRole('button', { name: 'Use this collection' }).click();
+  await page.locator('.lang', { hasText: 'Danish' }).click();
+  await expectTitle('', 'in a language with no title yet');
+  await title.fill('Typed title');
+  await saveSet('Danish - Daily routine');
+  await expectTitle('Typed title', 'typed by hand, after saving a set');
+  await page.getByRole('button', { name: 'Use this collection' }).click();
+  await expectTitle('Danish - Daily routine', 'after using a collection');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expectTitle('Danish - Daily routine', 'after Reset');
+  const [tdl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PDF' }).click()]);
+  results.push({ titlePdf: tdl.suggestedFilename() });
+  await page.locator('.lang', { hasText: 'Hindi' }).click();
+  await expectTitle('Hindi Script - Weekends & Hobbies', 'back in the first language');
+  const picked = await page.locator('#my-col option:checked').textContent();
+  if (!picked.includes('Weekends')) errors.push(`collection list shows "${picked}", not the collection in use`);
+  await page.getByRole('button', { name: /^Load \w+ sample/ }).click();
+  await expectTitle('', 'after a sample replaces the collection');
+  await title.fill('Typed title');
+  await page.getByRole('button', { name: 'Manage…' }).click();
+  await page.locator('dialog').getByRole('button', { name: 'Use all in worksheet' }).click();
+  await expectTitle('Hindi Script - Food', 'after using a collection from the manager');
+  await page.reload();
+  await page.waitForSelector('.page svg', { timeout: 60000 });
+  await expectTitle('Hindi Script - Food', 'after a reload');
+  await page.locator('.lang', { hasText: 'Thai' }).click();
   // Presets export/import
   await page.getByLabel('Preset name').fill('Thai big');
   await page.getByRole('button', { name: 'Save preset' }).click();

@@ -56,7 +56,7 @@ Priority: **M** must (Release 1), **S** should (R2–R3), **C** could (R4+). Sta
 | FR-35 | Duplicate handling: an existing entry's readings and meanings are never overwritten; empty fields are filled; differences are listed | ✅ |
 | FR-36 | Search and filter by tag, topic, level and character family; inline editing; add and delete entries | ✅ |
 | FR-37 | Extract words or characters from the editor text into a collection | ✅ |
-| FR-38 | Use a collection (or a filtered part) in a worksheet; save a filtered part or the editor text as a new learning set | ✅ |
+| FR-38 | Use a collection (or a filtered part) in a worksheet, with its name as the title; save a filtered part or the editor text as a new learning set | ✅ |
 | FR-39 | Collection CSV export with the brief's column names, UTF-8 with BOM | ✅ |
 | FR-40 | Anki card types: Character → Sound, Sound → Character, Character → Meaning, Word → Pronunciation, Word → Meaning, Writing from memory, Confusion pairs, Sentence reading | ✅ |
 | FR-41 | Preset export and import as a JSON file, with unknown or mistyped settings dropped | ✅ |

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { LanguageAdapter } from '../languages';
 import { buildAnkiCsv, CARD_TYPES, type CardType, type CorpusEntry } from '../corpus';
-import { downloadText, fileSlug } from './service';
+import { downloadText } from './service';
+import { fileNameFrom } from './fileName';
 
 export function AnkiExport({ entries, adapter, name }: { entries: CorpusEntry[]; adapter: LanguageAdapter; name: string }) {
   const [types, setTypes] = useState<CardType[]>(['char-sound', 'word-meaning', 'write-from-memory']);
@@ -32,7 +33,7 @@ export function AnkiExport({ entries, adapter, name }: { entries: CorpusEntry[];
         <label className="toggle"><input type="checkbox" checked={headers} onChange={(e) => setHeaders(e.target.checked)} /><span>Anki file headers (Anki 2.1.54 or later)</span></label>
       </div>
       <div className="row-buttons">
-        <button className="primary" disabled={!chosen.cards} onClick={() => downloadText(`${fileSlug(name)}-anki.csv`, chosen.csv, 'text/csv', !headers)}>Download Anki CSV ({chosen.cards} cards)</button>
+        <button className="primary" disabled={!chosen.cards} onClick={() => downloadText(`${fileNameFrom(name, 'collection')}-anki.csv`, chosen.csv, 'text/csv', !headers)}>Download Anki CSV ({chosen.cards} cards)</button>
       </div>
       <details>
         <summary>How to import into Anki</summary>

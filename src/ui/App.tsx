@@ -96,7 +96,7 @@ export function App() {
           <SettingsPanel cfg={cfg} adapter={adapter} update={update} presets={presets} savePreset={savePreset} loadPreset={loadPreset} deletePreset={deletePreset} importPresets={importPresets} />
         </section>
         <section className="panel preview-panel" aria-label="Live preview">
-          <PreviewPanel doc={doc} cfg={cfg} status={status} onReset={reset} />
+          <PreviewPanel doc={doc} status={status} onReset={reset} />
         </section>
       </main>
     </div>

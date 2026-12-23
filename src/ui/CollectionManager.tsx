@@ -7,7 +7,8 @@ import {
 import type { CorpusApi } from './corpusState';
 import { Modal } from './Modal';
 import { AnkiExport } from './AnkiExport';
-import { downloadText, fileSlug } from './service';
+import { downloadText } from './service';
+import { fileNameFrom } from './fileName';
 
 interface Props {
   adapter: LanguageAdapter; corpus: CorpusApi; fontFamily: string; editorText: string; initialId?: string;
@@ -97,7 +98,7 @@ export function CollectionManager({ adapter, corpus, fontFamily, editorText, ini
               <button className="primary" disabled={!shown.length} onClick={() => onUse(entriesToWorksheetText(shown), false)}>Use {filtered ? 'these' : 'all'} in worksheet</button>
               <button disabled={!shown.length} onClick={() => onUse(entriesToWorksheetText(shown), true)}>Add to my text</button>
               {filtered && <button disabled={!shown.length} onClick={() => create(`${sel.name} (${[filter.tag, filter.topic, filter.level, filter.family, filter.query].filter(Boolean).join(', ')})`, shown.map((e) => ({ ...e, id: newId(), tags: [...e.tags] })))}>Save these as a new set</button>}
-              <button disabled={!entries.length} onClick={() => downloadText(`${fileSlug(sel.name)}.csv`, collectionToCsv(shown))}>Export CSV</button>
+              <button disabled={!entries.length} onClick={() => downloadText(`${fileNameFrom(sel.name, 'collection')}.csv`, collectionToCsv(shown))}>Export CSV</button>
             </div>
 
             <div className="table-wrap">

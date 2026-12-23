@@ -36,7 +36,6 @@ export function downloadText(filename: string, text: string, mime = 'text/csv', 
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-export const fileSlug = (s: string) => s.normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'collection';
 
 // Stroke-order data (KanjiVG per block, authored guides per script), fetched from this site only when stroke order is used.
 import { StrokeRegistry } from '../engine/strokes';

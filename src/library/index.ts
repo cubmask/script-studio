@@ -8,6 +8,7 @@ import { vietnameseLibrary } from './vietnamese';
 import { amharicLibrary } from './amharic';
 import { koreanLibrary } from './korean';
 import { japaneseLibrary } from './japanese';
+import { mandarinLibrary } from './mandarin';
 import { hindiLibrary } from './hindi';
 import { urduLibrary } from './urdu';
 import { punjabiLibrary } from './punjabi';
@@ -36,7 +37,7 @@ import { zuluLibrary } from './zulu';
 
 export const LIBRARY: Record<LanguageId, LibrarySet[]> = {
   arabic: arabicLibrary, hebrew: hebrewLibrary, persian: persianLibrary, thai: thaiLibrary,
-  vietnamese: vietnameseLibrary, amharic: amharicLibrary, korean: koreanLibrary, japanese: japaneseLibrary,
+  vietnamese: vietnameseLibrary, amharic: amharicLibrary, korean: koreanLibrary, japanese: japaneseLibrary, mandarin: mandarinLibrary,
   urdu: urduLibrary, hindi: hindiLibrary, punjabi: punjabiLibrary, shahmukhi: shahmukhiLibrary,
   french: frenchLibrary, italian: italianLibrary, german: germanLibrary, spanish: spanishLibrary, portuguese: portugueseLibrary, indonesian: indonesianLibrary, tagalog: tagalogLibrary, swedish: swedishLibrary, danish: danishLibrary, hungarian: hungarianLibrary, romanian: romanianLibrary, polish: polishLibrary, turkish: turkishLibrary, russian: russianLibrary, greek: greekLibrary, swahili: swahiliLibrary, somali: somaliLibrary, yoruba: yorubaLibrary, twi: twiLibrary, xhosa: xhosaLibrary, zulu: zuluLibrary,
 };

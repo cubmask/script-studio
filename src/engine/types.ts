@@ -3,7 +3,7 @@
 
 export type LanguageId =
   | 'arabic' | 'hebrew' | 'persian' | 'urdu' | 'thai'
-  | 'vietnamese' | 'amharic' | 'korean' | 'japanese'
+  | 'vietnamese' | 'amharic' | 'korean' | 'japanese' | 'mandarin'
   | 'hindi' | 'punjabi' | 'shahmukhi'
   | 'french' | 'italian' | 'german' | 'spanish' | 'portuguese' | 'swedish' | 'danish'
   | 'hungarian' | 'romanian' | 'polish' | 'russian' | 'greek' | 'turkish'
@@ -85,7 +85,7 @@ export interface WorksheetConfig {
   /** Write 0–9 with the script's own digits (Arabic-Indic, Persian, Thai). */
   nativeDigits: boolean;
   activity: Activity;
-  /** Add a verified stroke-order strip above each item where stroke data exists (Japanese, KanjiVG). */
+  /** Add a verified stroke-order strip above each item where stroke data exists. */
   strokeOrder: boolean;
 }
 

@@ -3,7 +3,7 @@ import { STROKE_SOURCE, type StrokeData } from '../../engine/strokes';
 import { ghostOf } from '../../engine/ghost';
 import { registry } from '../service';
 
-/** Animated stroke order (KanjiVG or an authored guide): strokes appear one by one, numbered, with the start point marked. */
+/** Animated stroke order (a bundled dataset or an authored guide): strokes appear one by one, numbered, with the start point marked. */
 export function StrokeDemo({ data }: { data: StrokeData }) {
   const ghost = ghostOf(registry, data);
   const [step, setStep] = useState(data.paths.length);
@@ -40,7 +40,7 @@ export function StrokeDemo({ data }: { data: StrokeData }) {
           <button aria-label="Next stroke" disabled={step >= data.paths.length} onClick={() => { setPlaying(false); setStep((s) => Math.min(data.paths.length, s + 1)); }}>›</button>
           <span className="count">Stroke {Math.max(0, step)} of {data.paths.length}</span>
         </div>
-        <small className="hint">{data.source === 'kanjivg' ? `Source: ${STROKE_SOURCE}.` : 'Writing guide authored for Script Studio.'}</small>
+        <small className="hint">{data.source === 'guide' ? 'Writing guide authored for Script Studio.' : `Source: ${STROKE_SOURCE[data.source]}.`}</small>
       </figcaption>
     </figure>
   );

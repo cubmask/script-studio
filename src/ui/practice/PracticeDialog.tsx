@@ -6,7 +6,7 @@ import { buildUnits } from '../../engine/content';
 import { resolveGuide } from '../../engine/layout';
 import { graphemes } from '../../engine/text';
 import { Modal } from '../Modal';
-import { registry, strokes } from '../service';
+import { registry, strokesFor } from '../service';
 import { useSpeech } from '../useSpeech';
 import { AudioStatus } from './AudioStatus';
 import { WritePad } from './WritePad';
@@ -24,6 +24,7 @@ export function PracticeDialog({ cfg, adapter, text, fontFamily, onClose }: { cf
   const item = items[Math.min(idx, items.length - 1)];
   const speech = useSpeech(adapter.locale);
   const cellScript = isCellGuide(resolveGuide({ ...cfg, mode: 'character' }, adapter));
+  const strokes = strokesFor(adapter);
   const strokeOK = adapter.capabilities.strokeOrder.supported;
   const [strokeData, setStrokeData] = useState<StrokeData[]>([]);
   useEffect(() => {
@@ -34,7 +35,7 @@ export function PracticeDialog({ cfg, adapter, text, fontFamily, onClose }: { cf
       setStrokeData(graphemes(item.text, adapter.locale).map((g) => strokes.get(g)).filter((d): d is StrokeData => !!d));
     });
     return () => { live = false; };
-  }, [item, strokeOK, adapter.locale]);
+  }, [item, strokeOK, strokes, adapter.locale]);
   const single = item && graphemes(item.text, adapter.locale).length === 1 ? strokeData[0] ?? null : null;
 
   return (
@@ -62,7 +63,7 @@ export function PracticeDialog({ cfg, adapter, text, fontFamily, onClose }: { cf
             <WritePad item={item} adapter={adapter} fontFamily={fontFamily} strokeData={single} cellScript={cellScript} />
             <aside className="stroke-side">
               {strokeOK && strokeData.length > 0 && strokeData.map((d) => <StrokeDemo key={d.char} data={d} />)}
-              {strokeOK && !strokeData.length && <p className="hint">{adapter.id === 'japanese' ? 'KanjiVG has no stroke data for this item' : 'There is no writing guide for this item yet'}, so no stroke order is shown.</p>}
+              {strokeOK && !strokeData.length && <p className="hint">{adapter.strokeSet ? `${adapter.strokeSet.name} has no stroke data for this item` : 'There is no writing guide for this item yet'}, so no stroke order is shown.</p>}
               {!strokeOK && <p className="hint">{adapter.capabilities.strokeOrder.note}</p>}
             </aside>
           </div>

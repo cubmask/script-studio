@@ -33,7 +33,7 @@ export function entryKind(native: string, adapter: LanguageAdapter): EntryKind {
   if (SENTENCE_END.test(t)) return 'sentence';
   const spaced = t.split(/[\s፡]+/u).filter(Boolean).length;
   if (spaced >= 3) return 'sentence';
-  if (spaced === 1 && (adapter.script === 'Thai' || adapter.script === 'Jpan') && adapter.words(t).length >= 4) return 'sentence';
+  if (spaced === 1 && (adapter.script === 'Thai' || adapter.script === 'Jpan' || adapter.script === 'Hans') && adapter.words(t).length >= 4) return 'sentence';
   return 'word';
 }
 

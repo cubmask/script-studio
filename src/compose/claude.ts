@@ -19,7 +19,7 @@ export const DEFAULT_MODEL: ClaudeModel = 'claude-opus-5-5';
 const LATIN = 'leave empty (the script is already Latin)';
 /** The romanisation each language's readings should use, matching what the app prints elsewhere. */
 const READING_SCHEME: Record<LanguageId, string> = {
-  japanese: 'Hepburn romaji', korean: 'Revised Romanization of Korean', thai: 'Royal Thai General System (RTGS) with tone left unmarked',
+  japanese: 'Hepburn romaji', mandarin: 'Hanyu Pinyin with tone marks, written word by word, in Simplified characters unless the corpus is Traditional', korean: 'Revised Romanization of Korean', thai: 'Royal Thai General System (RTGS) with tone left unmarked',
   vietnamese: LATIN, arabic: 'simple learner transliteration (ā ī ū for long vowels)',
   persian: 'simple learner transliteration', urdu: 'simple learner transliteration', shahmukhi: 'simple learner transliteration',
   hebrew: 'simple learner transliteration', amharic: 'simple learner transliteration', hindi: 'IAST', punjabi: 'IAST',

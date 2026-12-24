@@ -8,10 +8,10 @@ export const registry = () => new FontRegistry(async (f) => fs.readFileSync(path
 import { StrokeRegistry } from '../src/engine/strokes';
 export const strokeDir = path.join(root, 'public', 'strokes', 'ja');
 export const guideDir = path.join(root, 'public', 'strokes', 'guides');
-export const strokes = () => new StrokeRegistry(async (b) => {
-  const f = path.join(strokeDir, `${b}.json`);
+export const strokes = (set: 'ja' | 'zh' = 'ja') => new StrokeRegistry(async (b) => {
+  const f = path.join(root, 'public', 'strokes', set, `${b}.json`);
   return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
 }, async (id) => {
   const f = path.join(guideDir, `${id}.txt`);
   return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
-});
+}, set === 'zh' ? 'hanzi' : 'kanjivg');

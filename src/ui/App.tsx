@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, type DocumentModel, type LanguageId, type WorksheetConfig } from '../engine/types';
 import { LANGUAGES } from '../languages';
 import { ensureFonts, ensureStrokes, generate } from '../engine/generate';
-import { registry, strokes, loadJSON, saveJSON } from './service';
+import { registry, strokesFor, loadJSON, saveJSON } from './service';
 import { ContentPanel } from './ContentPanel';
 import { SettingsPanel } from './SettingsPanel';
 import { PreviewPanel } from './PreviewPanel';
@@ -50,6 +50,7 @@ export function App() {
     setStatus((s) => ({ ...s, busy: true }));
     const t = setTimeout(async () => {
       try {
+        const strokes = strokesFor(LANGUAGES[cfg.language]);
         await Promise.all([ensureFonts(registry, cfg), ensureStrokes(strokes, text, cfg, registry)]);
         if (id !== genId.current) return;
         const d = generate(registry, text, cfg, strokes);

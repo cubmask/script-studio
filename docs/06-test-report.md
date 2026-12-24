@@ -236,3 +236,9 @@ Run on 15 Dec 2026 in the same environment. Evidence is in `docs/evidence/alphab
 - No native speaker reviewed the 21 learning sets.
 - Russian uses printed letterforms; the joined school cursive is not available as an openly licensed font.
 - Audio for these languages was not heard (no voices in the test browser).
+
+## Mandarin Chinese (December 2026)
+- `tests/mandarin.test.ts`: pinyin (readings by context, neutral tones, apostrophes, erhua, punctuation), every typed reading in the 20 learning sets checked against the automatic pinyin, stroke counts and Chinese versus Japanese order, font coverage, CSV import, voice choice.
+- End-to-end: all three modes, PDF download and all 20 learning sets render with no warnings.
+- Known: the 9 "Answer key" end-to-end checks that fail on `main` still fail; none of them involve Mandarin.
+- Not checked: the learning sets have not been reviewed by a native speaker, and no Mandarin voice was available to test audio.

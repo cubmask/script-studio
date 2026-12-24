@@ -26,7 +26,7 @@ export interface LayoutFonts {
   registry: FontRegistry;
   scriptFont: string; // loaded font key for the language
   uiFont: string;     // loaded font key for Latin labels
-  /** Stroke-order data (KanjiVG for Japanese, authored guides for other scripts); only used when cfg.strokeOrder is on. */
+  /** Stroke-order data (KanjiVG for Japanese, Make Me a Hanzi for Mandarin, authored guides for other scripts); only used when cfg.strokeOrder is on. */
   strokes?: StrokeRegistry;
 }
 

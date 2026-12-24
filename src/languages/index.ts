@@ -8,6 +8,7 @@ import { vietnamese } from './vietnamese';
 import { amharic } from './amharic';
 import { korean } from './korean';
 import { japanese } from './japanese';
+import { mandarin } from './mandarin';
 import { hindi } from './hindi';
 import { urdu } from './urdu';
 import { punjabi } from './punjabi';
@@ -36,7 +37,7 @@ import { zulu } from './zulu';
 
 /** Registry: adding a language = writing one adapter, adding it here and placing it in a region below. */
 export const LANGUAGES: Record<LanguageId, LanguageAdapter> = {
-  arabic, hebrew, persian, urdu, thai, vietnamese, amharic, korean, japanese, hindi, punjabi, shahmukhi,
+  arabic, hebrew, persian, urdu, thai, vietnamese, amharic, korean, japanese, mandarin, hindi, punjabi, shahmukhi,
   french, italian, german, spanish, portuguese, indonesian, tagalog, swedish, danish, hungarian, romanian, polish, turkish, russian, greek, swahili, somali, yoruba, twi, xhosa, zulu,
 };
 
@@ -48,7 +49,7 @@ export const LANGUAGE_REGIONS: { region: string; languages: LanguageId[] }[] = [
   { region: 'Europe', languages: ['french', 'german', 'italian', 'spanish', 'danish', 'swedish', 'polish', 'hungarian', 'romanian', 'greek', 'russian'] },
   { region: 'Middle East', languages: ['arabic', 'hebrew', 'persian', 'turkish'] },
   { region: 'South Asia', languages: ['hindi', 'urdu', 'punjabi', 'shahmukhi'] },
-  { region: 'East Asia', languages: ['japanese', 'korean'] },
+  { region: 'East Asia', languages: ['mandarin', 'japanese', 'korean'] },
   { region: 'Southeast Asia', languages: ['indonesian', 'tagalog', 'thai', 'vietnamese'] },
   { region: 'East Africa', languages: ['amharic', 'somali', 'swahili'] },
   { region: 'West Africa', languages: ['twi', 'yoruba'] },

@@ -1,11 +1,13 @@
 // Text-to-speech through the browser's own voices. Nothing is sent anywhere by this code; note that some
 // browsers use online voices supplied by the operating system or browser vendor (marked "online" in the UI).
 
-const ALIASES: Record<string, string[]> = { he: ['he', 'iw'], fa: ['fa', 'pes'], am: ['am'], vi: ['vi'], th: ['th'], ar: ['ar'], ko: ['ko'], ja: ['ja'], hi: ['hi'], ur: ['ur'], tl: ['tl', 'fil'], fil: ['fil', 'tl'], id: ['id', 'in'], tw: ['tw', 'ak'], ak: ['ak', 'tw'] };
+const ALIASES: Record<string, string[]> = { he: ['he', 'iw'], fa: ['fa', 'pes'], am: ['am'], vi: ['vi'], th: ['th'], ar: ['ar'], ko: ['ko'], ja: ['ja'], hi: ['hi'], ur: ['ur'], zh: ['zh', 'cmn'], tl: ['tl', 'fil'], fil: ['fil', 'tl'], id: ['id', 'in'], tw: ['tw', 'ak'], ak: ['ak', 'tw'] };
 const norm = (tag: string) => tag.toLowerCase().replace(/_/g, '-');
 const primary = (tag: string) => norm(tag).split('-')[0];
 /** Punjabi is written in two scripts. A voice tagged pa-PK / pa-Arab / pnb reads Shahmukhi; any other pa voice reads Gurmukhi. */
 const isShahmukhiVoice = (lang: string) => primary(lang) === 'pnb' || /^pa-(arab|pk)\b/.test(norm(lang));
+/** zh-HK, zh-MO and zh-yue voices speak Cantonese, so they never read Mandarin. */
+const isCantoneseVoice = (lang: string) => /^zh-(.*-)?(hk|mo|yue)\b/.test(norm(lang));
 const isShahmukhiLocale = (locale: string) => isShahmukhiVoice(locale);
 
 /** Best installed voice for a language, or null. Never falls back to another language or script. */
@@ -16,7 +18,7 @@ export function pickVoice(voices: SpeechSynthesisVoice[], locale: string): Speec
     matches = voices.filter((v) => (primary(v.lang) === 'pa' || primary(v.lang) === 'pnb') && isShahmukhiVoice(v.lang) === shahmukhi);
   } else {
     const want = ALIASES[primary(locale)] ?? [primary(locale)];
-    matches = voices.filter((v) => want.includes(primary(v.lang)));
+    matches = voices.filter((v) => want.includes(primary(v.lang)) && !isCantoneseVoice(v.lang));
   }
   if (!matches.length) return null;
   // A regional locale (pt-BR) prefers voices from that region, then any voice of the language.

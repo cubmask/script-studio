@@ -26,7 +26,7 @@ describe('language picker regions', () => {
   it('lists every language exactly once', () => {
     expect([...LANGUAGE_ORDER].sort()).toEqual(Object.keys(LANGUAGES).sort());
     expect(new Set(LANGUAGE_ORDER).size).toBe(LANGUAGE_ORDER.length);
-    expect(LANGUAGE_ORDER).toHaveLength(33);
+    expect(LANGUAGE_ORDER).toHaveLength(34);
   });
   it('places languages in the expected regions', () => {
     const regionOf = (id: LanguageId) => LANGUAGE_REGIONS.find((r) => r.languages.includes(id))!.region;

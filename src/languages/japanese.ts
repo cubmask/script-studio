@@ -5,7 +5,7 @@ import { graphemes, wordSegments } from '../engine/text';
 import { romanizeKana } from '../translit/japanese';
 
 export const japanese: LanguageAdapter = {
-  id: 'japanese', name: 'Japanese', nativeName: '日本語', direction: 'ltr', script: 'Jpan', locale: 'ja', joining: false, emBox: true,
+  id: 'japanese', name: 'Japanese', nativeName: '日本語', direction: 'ltr', script: 'Jpan', locale: 'ja', joining: false, emBox: true, strokeSet: { id: 'ja', name: 'KanjiVG' },
   fonts: [
     { id: 'klee', label: 'Klee One (textbook / kyōkasho style)', file: 'KleeOne-Regular.ttf', style: 'textbook', license: FONT_LICENSE, source: 'https://github.com/fontworks-fonts/Klee' },
     { id: 'notosansjp', label: 'Noto Sans JP (gothic)', file: 'NotoSansJP.ttf', style: 'print', license: FONT_LICENSE, source: 'https://github.com/notofonts/noto-cjk' },

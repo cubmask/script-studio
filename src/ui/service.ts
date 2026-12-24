@@ -37,12 +37,15 @@ export function downloadText(filename: string, text: string, mime = 'text/csv', 
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-// Stroke-order data (KanjiVG per block, authored guides per script), fetched from this site only when stroke order is used.
+// Stroke-order data (one bundled set per language that has one, authored guides per script), fetched from this site only when stroke order is used.
 import { StrokeRegistry } from '../engine/strokes';
-export const strokes = new StrokeRegistry(async (block) => {
-  const res = await fetch(`${base}strokes/ja/${block}.json`);
+import type { LanguageAdapter } from '../languages/types';
+const strokeRegistry = (set: 'ja' | 'zh') => new StrokeRegistry(async (block) => {
+  const res = await fetch(`${base}strokes/${set}/${block}.json`);
   return res.ok ? res.json() : null;
 }, async (id) => {
   const res = await fetch(`${base}strokes/guides/${id}.txt`);
   return res.ok ? res.text() : null;
-});
+}, set === 'zh' ? 'hanzi' : 'kanjivg');
+const strokeSets = { ja: strokeRegistry('ja'), zh: strokeRegistry('zh') };
+export const strokesFor = (adapter: LanguageAdapter) => strokeSets[adapter.strokeSet?.id ?? 'ja'];

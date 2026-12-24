@@ -46,6 +46,29 @@ export function parsePath(d: string): Seg[] {
   return out;
 }
 
+/** A polyline (M/L only) as a smooth curve through the same points; real corners, such as the turn in 口, stay sharp. */
+export function smoothPolyline(segs: Seg[]): Seg[] {
+  const p = segs.filter((s): s is Extract<Seg, { c: 'M' | 'L' }> => s.c === 'M' || s.c === 'L').map((s) => [s.x, s.y] as const);
+  if (p.length < 3 || p.length !== segs.length) return segs;
+  // Tangent at each point: along its neighbours, or none at the ends and at corners of more than about 50 degrees.
+  const tan = p.map(([x, y], i) => {
+    if (i === 0 || i === p.length - 1) return null;
+    const a = [x - p[i - 1][0], y - p[i - 1][1]], b = [p[i + 1][0] - x, p[i + 1][1] - y];
+    const la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]);
+    if (!la || !lb || (a[0] * b[0] + a[1] * b[1]) / (la * lb) < 0.64) return null;
+    const t = [a[0] / la + b[0] / lb, a[1] / la + b[1] / lb], lt = Math.hypot(t[0], t[1]);
+    return [t[0] / lt, t[1] / lt];
+  });
+  const out: Seg[] = [{ c: 'M', x: p[0][0], y: p[0][1] }];
+  for (let i = 1; i < p.length; i++) {
+    const [x0, y0] = p[i - 1], [x, y] = p[i], h = Math.hypot(x - x0, y - y0) / 3;
+    const chord = h ? [(x - x0) / (3 * h), (y - y0) / (3 * h)] : [0, 0];
+    const t0 = tan[i - 1] ?? chord, t1 = tan[i] ?? chord;
+    out.push({ c: 'C', x1: x0 + t0[0] * h, y1: y0 + t0[1] * h, x2: x - t1[0] * h, y2: y - t1[1] * h, x, y });
+  }
+  return out;
+}
+
 const f = (v: number) => (Math.round(v * 100) / 100).toString();
 export function segsToD(segs: Seg[]): string {
   return segs.map((s) => (s.c === 'Z' ? 'Z' : s.c === 'C' ? `C${f(s.x1)} ${f(s.y1)} ${f(s.x2)} ${f(s.y2)} ${f(s.x)} ${f(s.y)}` : `${s.c}${f(s.x)} ${f(s.y)}`)).join('');

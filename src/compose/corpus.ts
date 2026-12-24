@@ -12,6 +12,7 @@ const QUESTION_END = /[?？؟፧]["'”’」』)\]]*$/u;
 /** Question words and particles for scripts that often end questions without a question mark. */
 const QUESTION_HINTS: Partial<Record<string, RegExp>> = {
   japanese: /(か|の|かな)[。]?$/u,
+  mandarin: /(吗|呢|嗎)[。]?$/u,
   thai: /(ไหม|มั้ย|หรือ(เปล่า)?|อะไร|ที่ไหน|เท่าไร|เมื่อไร|ทำไม|ใคร|ยังไง|อย่างไร)(ครับ|คะ|ค่ะ|จ๊ะ)?$/u,
   korean: /(까|니|나요|어요|아요|에요)\?$/u,
 };

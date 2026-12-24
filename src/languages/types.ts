@@ -41,6 +41,8 @@ export interface LanguageAdapter {
   joining: boolean;
   /** True for scripts designed on a square em box (CJK, Hangul): centre glyphs by advance, not ink. */
   emBox?: boolean;
+  /** Bundled stroke-order dataset under public/strokes, for scripts that have one. */
+  strokeSet?: { id: 'ja' | 'zh'; name: string };
   fonts: FontOption[];
   recommendedGuide: Record<PracticeMode, GuideId>;
   /** Guides that make sense for this script; others are hidden in the UI. */

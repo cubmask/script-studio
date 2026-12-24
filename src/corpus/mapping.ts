@@ -2,9 +2,9 @@
 import { CORPUS_FIELDS, type CorpusField } from './types';
 
 const ALIASES: Record<CorpusField, string[]> = {
-  native: ['nativetext', 'native', 'text', 'word', 'words', 'term', 'character', 'characters', 'char', 'kanji', 'hangul', 'kana',
+  native: ['nativetext', 'native', 'text', 'word', 'words', 'term', 'character', 'characters', 'char', 'kanji', 'hanzi', 'chinese', 'simplified', 'hangul', 'kana',
     'expression', 'vocab', 'vocabulary', 'front', 'target', 'item', 'script', 'letter', 'phrase', 'sentence', 'fidel'],
-  transliteration: ['transliteration', 'translit', 'romanization', 'romanisation', 'romaji', 'rōmaji', 'romanized', 'romanised', 'rr', 'latin', 'roman'],
+  transliteration: ['transliteration', 'translit', 'romanization', 'romanisation', 'romaji', 'rōmaji', 'romanized', 'romanised', 'rr', 'pinyin', 'latin', 'roman'],
   pronunciation: ['pronunciation', 'reading', 'readings', 'ipa', 'kana', 'hiragana', 'furigana', 'phonetic', 'phonetics', 'pron', 'yomi', 'sound'],
   english: ['english', 'meaning', 'meanings', 'translation', 'gloss', 'definition', 'back', 'en', 'eng'],
   family: ['characterfamily', 'family', 'group', 'series', 'class'],

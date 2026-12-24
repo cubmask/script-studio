@@ -84,7 +84,7 @@ describe('writing guides for non-Latin scripts', () => {
     expect(composeHangul(t, 'A')).toBeNull();
   });
   it('every non-Latin language offers the strip; Latin-script ones do not', () => {
-    for (const id of ['hebrew', 'arabic', 'persian', 'urdu', 'shahmukhi', 'thai', 'hindi', 'punjabi', 'amharic', 'korean', 'greek', 'russian', 'japanese'] as const) {
+    for (const id of ['hebrew', 'arabic', 'persian', 'urdu', 'shahmukhi', 'thai', 'hindi', 'punjabi', 'amharic', 'korean', 'greek', 'russian', 'japanese', 'mandarin'] as const) {
       expect(LANGUAGES[id].capabilities.strokeOrder.supported, id).toBe(true);
     }
     for (const id of ['french', 'vietnamese', 'turkish', 'swahili'] as const) expect(LANGUAGES[id].capabilities.strokeOrder.supported, id).toBe(false);

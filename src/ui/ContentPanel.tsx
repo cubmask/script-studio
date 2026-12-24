@@ -94,7 +94,7 @@ export function ContentPanel({ cfg, adapter, text, unitCount, corpus, setText, s
       </div>
       {adapter.capabilities.strokeOrder.supported
         ? <>
-            <Toggle checked={cfg.strokeOrder} onChange={(strokeOrder) => update({ strokeOrder })} label={`Stroke-order strip above each item (${adapter.id === 'japanese' ? 'KanjiVG' : 'writing guide'})`} />
+            <Toggle checked={cfg.strokeOrder} onChange={(strokeOrder) => update({ strokeOrder })} label={`Stroke-order strip above each item (${adapter.strokeSet?.name ?? 'writing guide'})`} />
             {cfg.strokeOrder && cfg.activity !== 'trace' && cfg.activity !== 'progressive' && (
               <small className="hint">Stroke-order strips appear only in the Tracing and Progressive activities, because the others test recall.</small>
             )}

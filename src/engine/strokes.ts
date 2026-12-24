@@ -1,7 +1,9 @@
 // Stroke-order data, loaded on demand.
 // Japanese: KanjiVG (CC BY-SA 3.0), per 256-code-point block. Nothing is derived from font outlines.
+// Mandarin: Make Me a Hanzi centre lines (Arphic Public License), same block format, in its own registry because
+// the same character can be written in a different order, or a different shape, in Japan and China.
 // Other non-Latin scripts: writing guides authored for Script Studio (see guides.ts), one file per script.
-import { parsePath, samplePath, segsToD, type Seg } from './svgpath';
+import { parsePath, samplePath, segsToD, smoothPolyline, type Seg } from './svgpath';
 import { composeHangul, GUIDE_SCRIPTS, guideScriptOf, parseGuideFile, type GuideScript, type GuideTable } from './guides';
 
 export interface RawStrokes { s: string[]; n: [number, number][] }
@@ -15,12 +17,15 @@ export interface StrokeData {
   /** First and last point of each stroke (writing direction). */
   ends: { start: [number, number]; end: [number, number] }[];
   /** Where the data comes from. */
-  source: 'kanjivg' | 'guide';
+  source: 'kanjivg' | 'hanzi' | 'guide';
   /** For authored guides: the font the strokes were drawn over, to show the letter faintly behind them. */
   ghost?: { font: string; sample: string };
 }
 export const STROKE_BOX = 109;
-export const STROKE_SOURCE = 'KanjiVG (CC BY-SA 3.0, kanjivg.tagaini.net)';
+export const STROKE_SOURCE = {
+  kanjivg: 'KanjiVG (CC BY-SA 3.0, kanjivg.tagaini.net)',
+  hanzi: 'Make Me a Hanzi (Arphic Public License, github.com/skishore/makemeahanzi)',
+};
 
 export type BlockLoader = (block: string) => Promise<Record<string, RawStrokes> | null>;
 /** Returns the text of public/strokes/guides/<id>.txt, or null. */
@@ -34,7 +39,7 @@ export class StrokeRegistry {
   private guideFiles = new Map<string, Promise<GuideTable | null>>();
   private guides = new Map<string, GuideTable>();
   private parsed = new Map<string, StrokeData | null>();
-  constructor(private loader: BlockLoader, private guideLoader?: GuideLoader) {}
+  constructor(private loader: BlockLoader, private guideLoader?: GuideLoader, private source: 'kanjivg' | 'hanzi' = 'kanjivg') {}
 
   private blockOf(ch: string) { return (ch.codePointAt(0)! >> 8).toString(16).padStart(3, '0'); }
 
@@ -92,8 +97,8 @@ export class StrokeRegistry {
     const cps = [...ch];
     const raw = cps.length === 1 ? this.ready.get(this.blockOf(ch))?.[ch] : undefined;
     if (raw) {
-      const segs = raw.s.map(parsePath);
-      data = { char: ch, segs, paths: segs.map(segsToD), numbers: raw.n, ends: endsOf(segs), source: 'kanjivg' };
+      const segs = raw.s.map(parsePath).map((s) => (this.source === 'hanzi' ? smoothPolyline(s) : s));
+      data = { char: ch, segs, paths: segs.map(segsToD), numbers: raw.n, ends: endsOf(segs), source: this.source };
     } else {
       let g = this.guidePaths(ch);
       // A cluster such as क + ि: each code point's strokes, in the order they are typed.
